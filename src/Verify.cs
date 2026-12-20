@@ -1,0 +1,144 @@
+using System.Text.Json;
+using SoulsFormats;
+using static System.Console;
+using Event = SoulsFormats.EMEVD.Event;
+partial class Program
+{
+    static void Check(bool ok, string text)
+    {
+        if (!ok)
+            throw new Exception(text);
+    }
+    static int Int(byte[] a, int offset = 0) => BitConverter.ToInt32(a, offset);
+    static EMEVD Built(string name) => EMEVD.Read(target + evPath(name));
+    static void Verify()
+    {
+        var layout = JsonDocument.Parse(File.ReadAllText(sb + "EMEVD/Layouts/ER.json"));
+        var sizes = layout.RootElement.GetProperty("Classes").EnumerateArray().SelectMany(b => b.GetProperty("Instructions").EnumerateArray().Select(i => (b: b.GetProperty("Bank").GetInt32(), n: i.GetProperty("ID").GetInt32(), sizes: i.GetProperty("Lengths").EnumerateArray().Select(l => l.GetInt32()).ToArray()))).ToDictionary(x => (x.b, x.n), x => x.sizes);
+        int count = 0;
+        void Inspect(Event e, int? first = null)
+        {
+            var list = first.HasValue ? e.Instructions.Take(first.Value).ToList() : e.Instructions;
+            foreach (var i in list)
+            {
+                Check(sizes.TryGetValue((i.Bank, i.ID), out var allowed) && allowed.Contains(i.ArgData.Length), $"Length {i.Bank}[{i.ID}] = {i.ArgData.Length}");
+                if (i.Bank == 1003 && i.ID == 101)
+                    Check(e.Instructions.Count(x => x.Bank == 1014 && x.ID == i.ArgData[0]) == 1, "Branch label");
+                count++;
+            }
+        }
+        var n = Built(hub);
+        var lobby = n.Events.Single(e => e.ID == 11102491);
+        Inspect(lobby);
+        Inspect(n.Events.Single(e => e.ID == 11102493));
+        Inspect(n.Events.Single(e => e.ID == 11102492));
+        Inspect(n.Events.Single(e => e.ID == 11102490));
+        Inspect(Built(chapel).Events.Single(e => e.ID == 10012609));
+        var param = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        var npc = Table("NpcParam", param).Rows.ToDictionary(x => x.ID);
+        var items = Table("ItemLotParam_map", param).Rows.ToDictionary(x => x.ID);
+        var mobs = 0;
+        var bcount = 0;
+        int scenarios = 0;
+        for (int t = 0; t < 6; t++)
+        {
+            var d = stages[t];
+            var a = MSBE.Read(target + mapPath(d.Map));
+            var s = Built(d.Map);
+            var zero = s.Events.Single(e => e.ID == 0);
+            Inspect(zero, zero.Instructions.FindIndex(i => i.Bank == 1014 && i.ID == 19) + 1);
+            var e = s.Events.Single(x => x.ID == d.Base + 2420);
+            Inspect(e);
+            Inspect(s.Events.Single(x => x.ID == d.Base + 2421));
+            var warp = lobby.Instructions.Single(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + 997);
+            Check(a.Parts.Players.Count(p => p.EntityID == Int(warp.ArgData, 4)) == 1, "Warp target");
+            Check(warp.ArgData.Take(4).SequenceEqual(d.Map[1..].Split('_').Select(byte.Parse)), "Map bytes");
+            Check(!e.Instructions.Any(i => (i.Bank == 2003 && i.ID == 4) || (i.Bank == 2004 && i.ID == 47)), "Unwanted in-wave reward or heal");
+            var seq = new List<int>();
+            for (int w = 1; w <= 15; w++)
+            {
+                var move = s.Events.Single(x => x.ID == d.Base + 2430 + w);
+                Inspect(move);
+                Check(zero.Instructions.Count(i => i.Bank == 2000 && i.ID == 0 && Int(i.ArgData, 4) == move.ID) == 1, "Position event");
+                Check(e.Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == spawnSignal + w - 1), "Trigger");
+                var group = move.Instructions.Where(i => i.Bank == 2004 && i.ID == 5 && i.ArgData[4] == 1).Select(i => Int(i.ArgData)).ToArray();
+                Check(group.Length == d.Waves[w - 1].Length, "Group size");
+                seq.AddRange(group);
+                ValidateMoves(a, move, d, w, group);
+            }
+            var ids = seq.ToArray();
+            Check(ids.Distinct().Count() == d.Waves.Sum(x => x.Length), "Duplicates");
+            foreach (int id in ids)
+            {
+                var m = a.Parts.Enemies.Single(x => x.EntityID == id);
+                Check(Convert.ToInt32(npc[m.NPCParamID]["getSoul"].Value) == 0 && Convert.ToInt32(npc[m.NPCParamID]["estusFlaskRecoveryParamId"].Value) == -1, "NPC payouts");
+                Check(npc.ContainsKey(m.NPCParamID) && a.Models.Enemies.Any(x => x.Name == m.ModelName), "Unknown NPC");
+                Check(e.Instructions.Count(i => i.Bank == 4 && i.ID == 0 && Int(i.ArgData, 4) == id) == 1, "Kill gate");
+                mobs++;
+            }
+            Check(e.Instructions.Count(i => i.Bank == 2003 && i.ID == 11 && i.ArgData[0] == 1) == 3, "Boss bars");
+            bcount += 3;
+            for (int from = 0; from <= 15; from++)
+            {
+                var flags = new HashSet<int> { active + t };
+                for (int w = 0; w < from; w++)
+                    flags.Add(cleared + w);
+                var got = new List<int>();
+                int targetId = 0;
+                int guards = 0;
+                int spawned = 0;
+                for (int j = 0; j < e.Instructions.Count; j++)
+                {
+                    var i = e.Instructions[j];
+                    var arg = i.ArgData;
+                    switch ((i.Bank, i.ID))
+                    {
+                        case (1003, 101):
+                            if (flags.Contains(Int(arg, 4)) == (arg[1] == 1))
+                                j = e.Instructions.FindIndex(x => x.Bank == 1014 && x.ID == arg[0]);
+                            break;
+                        case (2003, 66):
+                            int flag = Int(arg, 4);
+                            if (flag >= spawnSignal && flag < spawnSignal + 15 && arg[8] == 1)
+                                spawned = d.Waves[flag - spawnSignal].Length;
+                            if (flag >= lastWave && flag < lastWave + 15 && arg[8] == 1)
+                            {
+                                int key = PartialLot(t, flag - lastWave + 1);
+                                Check(items.ContainsKey(key) && items.ContainsKey(key + 1), "Reward lot");
+                                Check(spawned == guards && guards == d.Waves[from + got.Count].Length, "Wave size");
+                                got.Add(key);
+                                spawned = guards = 0;
+                            }
+                            if (arg[8] == 1)
+                                flags.Add(Int(arg, 4));
+                            else
+                                flags.Remove(Int(arg, 4));
+                            break;
+                        case (2003, 22):
+                            flags.RemoveWhere(x => x >= Int(arg) && x <= Int(arg, 4));
+                            break;
+                        case (2004, 5):
+                            if (arg[4] == 1)
+                                spawned++;
+                            break;
+                        case (4, 0):
+                            if (Int(arg, 4) != 10000)
+                                guards++;
+                            break;
+                        case (2003, 4):
+                            throw new Exception("Early payment");
+                        case (2003, 14):
+                            targetId = Int(arg, 4);
+                            Check(flags.Contains(t == 5 ? won : Top(t + 1)), $"Unlock before warp tier={t} from={from}");
+                            break;
+                    }
+                }
+                Check(got.SequenceEqual(Enumerable.Range(from + 1, 15 - from).Select(w => lot + t * 1000 + w * 10)), "Replay");
+                Check(targetId == (t == 5 ? 11100980 : stages[t + 1].Base + 997), "Route");
+                scenarios++;
+            }
+        }
+        TestSettlement(n, items);
+        WriteLine($"VERIFIED {count} instruction layouts, {mobs} enemies, {bcount} boss bars, {scenarios} checkpoint paths (assuming victory).");
+    }
+}

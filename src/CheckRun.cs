@@ -1,0 +1,167 @@
+using SoulsFormats;
+using System.Numerics;
+using static System.Console;
+using Event = SoulsFormats.EMEVD.Event;
+partial class Program
+{
+    static int placements = 0;
+    static void ValidateMoves(MSBE a, Event e, Arena d, int wave, int[] group)
+    {
+        var zones = a.Regions.Others.Where(r => r.EntityID >= Zone(d, 0) && r.EntityID <= Zone(d, 7)).ToDictionary(r => (int)r.EntityID);
+        Check(zones.Count == 8, "Missing spawn zones");
+        foreach (var r in zones.Values)
+            Check(Vector3.Distance(r.Position, d.Start) > 7f, "Entry distance");
+        var ins = e.Instructions;
+        var rand = ins.Single(i => i.Bank == 2003 && i.ID == 17).ArgData;
+        Check(Int(rand) == randomSlot && Int(rand, 4) == randomSlot + 7 && rand[8] == 1, "Random range");
+        var variants = new HashSet<int>();
+        for (int slot = 0; slot < 8; slot++)
+        for (int mask = 0; mask < (1 << group.Length); mask++)
+        {
+            var positions = new Dictionary<int, int>();
+            int index = 0;
+            for (int j = 0; j < ins.Count; j++)
+            {
+                var i = ins[j];
+                var arg = i.ArgData;
+                switch ((i.Bank, i.ID))
+                {
+                    case (1003, 1):
+                        if (Int(arg, 4) != randomSlot + slot)
+                            j += arg[0];
+                        break;
+                    case (1003, 202):
+                        Check(Int(arg, 4) == 10000 && arg[1] == 1 && zones.ContainsKey(Int(arg, 8)), "Near check");
+                        if ((mask & (1 << index)) != 0)
+                            j += arg[0];
+                        index++;
+                        break;
+                    case (1000, 3):
+                        j += arg[0];
+                        break;
+                    case (2004, 41):
+                        positions.Add(Int(arg), Int(arg, 8));
+                        break;
+                }
+            }
+            Check(positions.Keys.SequenceEqual(group) && positions.Values.Distinct().Count() == group.Length, "Group overlap");
+            foreach (var (id, pos) in positions)
+            {
+                Check(zones.ContainsKey(pos), "Invalid zone");
+                foreach (var p in positions.Values.Where(x => x != pos))
+                    Check(Vector3.Distance(zones[p].Position, zones[pos].Position) > 5.0f, "Positions too close");
+            }
+            if (mask == 0)
+                variants.Add(positions[group[0]]);
+            placements++;
+        }
+        Check(variants.Count == 8, "Not enough spawn variants");
+    }
+    static List<int> Collect(Event e, HashSet<int> flags)
+    {
+        var awards = new List<int>();
+        var ins = e.Instructions;
+        int label(int n) => ins.FindIndex(i => i.Bank == 1014 && i.ID == n);
+        for (int j = 0; j < ins.Count; j++)
+        {
+            var i = ins[j];
+            var arg = i.ArgData;
+            switch ((i.Bank, i.ID))
+            {
+                case (1003, 101):
+                    if (flags.Contains(Int(arg, 4)) == (arg[1] == 1))
+                        j = label(arg[0]);
+                    break;
+                case (1000, 103):
+                    j = label(arg[0]);
+                    break;
+                case (1003, 1):
+                    if (flags.Contains(Int(arg, 4)) == (arg[1] == 1))
+                        j += arg[0];
+                    break;
+                case (2003, 66):
+                    if (arg[8] == 1)
+                        flags.Add(Int(arg, 4));
+                    else
+                        flags.Remove(Int(arg, 4));
+                    break;
+                case (2003, 22):
+                    flags.RemoveWhere(x => x >= Int(arg) && x <= Int(arg, 4));
+                    break;
+                case (2003, 4):
+                    awards.Add(Int(arg));
+                    break;
+            }
+        }
+        return awards;
+    }
+    static void TestSettlement(EMEVD hubFile, Dictionary<int, PARAM.Row> items)
+    {
+        var e = hubFile.Events.Single(x => x.ID == 11102493);
+        var entry = hubFile.Events.Single(x => x.ID == 11102490);
+        Check(!entry.Instructions.Any(i => i.Bank == 2003 && i.ID == 4 && Int(i.ArgData) == 2000), "Flasks at entry");
+        int cases = 0;
+        foreach (bool old in new[] { true, false })
+        {
+            for (int first = 0; first < 6; first++)
+            {
+                for (int total = 0; total <= 15 * (6 - first); total++)
+                {
+                    for (int outcome = 0; outcome < 3; outcome++)
+                    {
+                        if (outcome == 2 && total != 15 * (6 - first))
+                            continue;
+                        var flags = new HashSet<int> { attempt, firstTier + first };
+                        if (old)
+                            flags.Add(60000);
+                        if (outcome != 0)
+                            flags.Add(outcome == 2 ? finalClear : death);
+                        var expected = new List<int>();
+                        if (outcome != 0 && !old)
+                            expected.Add(2000);
+                        if (total > 0)
+                        {
+                            int t = first + (total - 1) / 15, w = (total - 1) % 15 + 1;
+                            flags.Add(lastTier + t);
+                            flags.Add(lastWave + w - 1);
+                            if (outcome != 0)
+                            {
+                                for (int p = first; p < t; p++)
+                                    expected.Add(PriorLot(p));
+                                if (total >= 15)
+                                    expected.Add(extra);
+                                if (total >= 30)
+                                    expected.Add(extra + 10);
+                                expected.Add(PartialLot(t, w));
+                            }
+                        }
+                        var got = Collect(e, flags);
+                        Check(got.SequenceEqual(expected), $"Payment at {first}/{total}/{outcome}: {string.Join(',', got)} expected {string.Join(',', expected)}");
+                        Check(flags.Contains(hubReady) && !flags.Contains(attempt) && !flags.Contains(death) && !flags.Contains(finalClear), "Receipt cleanup");
+                        Check(Collect(e, flags).Count == 0, "Repeat payout");
+                        cases++;
+                    }
+                }
+            }
+        }
+        int v(PARAM.Row r, string key) => Convert.ToInt32(r[key].Value);
+        for (int t = 0; t < 6; t++)
+        for (int w = 1; w <= 16; w++)
+        {
+            int key = w == 16 ? PriorLot(t) : PartialLot(t, w);
+            int count = Math.Min(w, 15);
+            var goods = new List<PARAM.Row>();
+            while (items.TryGetValue(key++, out var r))
+                goods.Add(r);
+            Check(v(goods[0], "lotItemId01") == runes[t] && v(goods[0], "lotItemNum01") == count + count / 5, "Rune stack");
+            if (count >= 5)
+                Check(v(goods[1], "lotItemId01") == 10100 + t && v(goods[1], "lotItemNum01") == count / 5, "Stone stack");
+            if (count == 15)
+                Check(v(goods[2], "lotItemId01") == 10160 + t && v(goods[2], "lotItemNum01") == 1, "Somber stone");
+            Check(goods.Count == 1 + (count >= 5 ? 1 : 0) + (count == 15 ? 1 : 0) + (w == 16 ? 0 : 1), "Lot boundary");
+            if (w < 16)
+                Check(v(goods.Last(), "lotItemCategory01") == 2 && v(goods.Last(), "lotItemBasePoint01") == Chance(t, w) && v(goods.Last(), "lotItemBasePoint02") == 1000 - Chance(t, w), "Rare roll");
+        }
+        WriteLine($"VERIFIED {placements} formation paths; {cases} end-of-run cases with second claim check, all 96 bundles.");
+    }
+}

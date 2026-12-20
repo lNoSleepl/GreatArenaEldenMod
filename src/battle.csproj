@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<TargetFramework>net11.0</TargetFramework>
+<OutputType>Exe</OutputType>
+<ImplicitUsings>enable</ImplicitUsings>
+<SmithRoot Condition="'$(SmithRoot)' == ''">../work/Smithbox/Libs</SmithRoot>
+<UseAppHost>false</UseAppHost>
+<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+<NuGetAudit>false</NuGetAudit>
+</PropertyGroup>
+<ItemGroup>
+<Compile Include="*.cs"/>
+<Reference Include="$(SmithRoot)/Andre*.dll;$(SmithRoot)/BouncyCastle.Cryptography.dll;$(SmithRoot)/CommunityToolkit.HighPerformance.dll;$(SmithRoot)/DotNext*.dll;$(SmithRoot)/ZstdNet.dll;$(SmithRoot)/NativeLibraryLoader.dll;$(SmithRoot)/Souls*.dll"/>
+</ItemGroup>
+</Project>

@@ -1,0 +1,203 @@
+using System.Numerics;
+using SoulsFormats;
+using static System.Console;
+using Inst = SoulsFormats.EMEVD.Instruction;
+using Event = SoulsFormats.EMEVD.Event;
+partial class Program
+{
+    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс оружия за забег;Возможное оружие;ID врагов" };
+    static Dictionary<char, (MSBE map, MSBE.Part.Enemy enemy)> sources;
+    static void Sources()
+    {
+        var ms = sourceMaps.Select(Map).ToList();
+        sources = pool.ToDictionary(p => p.Key, p => ms.SelectMany(m => m.Parts.Enemies.Select(e => (map: m, enemy: e))).First(x => x.enemy.NPCParamID == p.Value.Param));
+    }
+    static Vector3 Turn(Vector3 direction) => new(0, -MathF.Atan2(direction.X, direction.Z) * 180 / MathF.PI, 0);
+    static void Prefix(Event e, Action code)
+    {
+        var old = e.Instructions.ToList();
+        e.Instructions.Clear();
+        ev = e;
+        code();
+        foreach (var p in e.Parameters)
+            p.InstructionIndex += e.Instructions.Count;
+        e.Instructions.AddRange(old);
+    }
+    static void BuildArena(int t)
+    {
+        var d = stages[t];
+        var a = Map(d.Map);
+        var s = Script(d.Map);
+        int seq = 0;
+        var anchor = a.Parts.Enemies.Single(x => x.EntityID == d.Anchor);
+        var start = (MSBE.Part.Player)a.Parts.Players.FirstOrDefault(x => x.EntityID != 0)?.DeepCopy() ?? (MSBE.Part.Player)a.Parts.Players.First().DeepCopy();
+        start.InstanceID = 9780;
+        start.Name = start.ModelName + "_9780";
+        start.EntityID = (uint)(d.Base + 997);
+        start.Position = d.Start;
+        start.Rotation = Turn(d.Center - d.Start);
+        Array.Clear(start.EntityGroupIDs);
+        a.Parts.Players.Add(start);
+        var points = Ring(d, t);
+        AddZones(a, d, t, points);
+        List<int[]> groups = new();
+        var oldEnemies = a.Parts.Enemies.Where(x => x.EntityID != 0 && (x.EntityID % 1000 >= 800 && x.EntityID % 1000 < 900 || Vector3.Distance(x.Position, d.Center) < 40)).Select(x => (int)x.EntityID).ToList();
+        if (t == 5)
+            oldEnemies.AddRange([1052380800, 1052380899]);
+        for (int w = 1; w <= 15; w++)
+        {
+            string group = d.Waves[w - 1];
+            List<int> ids = new();
+            for (int i = 0; i < group.Length; i++)
+            {
+                char unit = group[i];
+                var (src, template) = sources[unit];
+                if (!a.Models.Enemies.Any(x => x.Name == template.ModelName))
+                    a.Models.Enemies.Add((MSBE.Model.Enemy)src.Models.Enemies.First(x => x.Name == template.ModelName).DeepCopy());
+                var e = (MSBE.Part.Enemy)template.DeepCopy();
+                e.EntityID = (uint)(d.Base + 4600 + seq);
+                e.InstanceID = 9600 + seq;
+                e.Name = e.ModelName + "_" + e.InstanceID;
+                e.Position = points[(w * 5 + i * 3) % 8];
+                e.Rotation = Turn(d.Start - e.Position);
+                e.CollisionPartName = anchor.CollisionPartName;
+                e.WalkRouteName = null;
+                e.PlatoonID = 0;
+                e.TalkID = 0;
+                e.BackupEventAnimID = -1;
+                e.ChrActivateCondParamID = 0;
+                e.ActivateTimeStartHour = 0;
+                e.ActivateTimeStartMinute = 0;
+                e.ActivateTimeEndHour = 0;
+                e.ActivateTimeEndMinute = 0;
+                e.MapStudioLayer = anchor.MapStudioLayer;
+                e.GameEditionDisable = 0;
+                Array.Clear(e.EntityGroupIDs);
+                Array.Clear(e.SpEffectSetParamID);
+                e.ThinkParamID = WaveBrain(template.ThinkParamID);
+                e.NPCParamID = EnemyStats(t, w, unit, seq++);
+                a.Parts.Enemies.Add(e);
+                ids.Add((int)e.EntityID);
+            }
+            groups.Add(ids.ToArray());
+            MakeLot(t, w, PartialLot(t, w), true);
+            if (w == 15)
+                MakeLot(t, w, PriorLot(t), false);
+            waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, $"{Chance(t, w) / 10.0:0.0}%", titles[0][Rare(t, w)], string.Join(" ", ids)));
+        }
+        var zero = s.Events.Single(x => x.ID == 0);
+        int combat = d.Base + 2420, watch = d.Base + 2421;
+        var pre = s.Events.FirstOrDefault(x => x.ID == 50);
+        if (pre != null)
+            Prefix(pre, () => EndIf(active + t));
+        if (zero.Instructions.Any(x => x.Bank == 1014 && x.ID == 19))
+            throw new Exception("Constructor label conflict");
+        Prefix(zero, () =>
+        {
+            foreach (int id in groups.SelectMany(x => x))
+            {
+                Enable(id, 0);
+                Brain(id, 0);
+            }
+            Goto(19, active + t, 0);
+            foreach (int id in oldEnemies.Distinct())
+            {
+                Enable(id, 0);
+                Brain(id, 0);
+            }
+            Reset(spawnSignal, spawnSignal + 14);
+            for (int w = 1; w <= 15; w++)
+                Init(d.Base + 2430 + w);
+            Init(combat);
+            Init(watch);
+            Stop();
+            Label(19);
+        });
+        for (int w = 1; w <= 15; w++)
+            PositionWave(s, d, w, groups[w - 1]);
+        New(s, watch, false);
+        Goto(0, death);
+        I(4, 0, (sbyte)0, 10000, B(1), (sbyte)0, 1f);
+        Flag(death);
+        Save();
+        Stop();
+        Label(0);
+        Wait(1f);
+        Home();
+        Stop();
+        New(s, combat, false);
+        EndIf(death);
+        Wait(2.5f);
+        for (int w = 1; w <= 15; w++)
+        {
+            int key = msg + 100 + t * 20 + w;
+            var ids = groups[w - 1];
+            Goto(w, cleared + w - 1);
+            EndIf(death);
+            Msg(key);
+            Wait(1.3f);
+            EndIf(death);
+            Flag(spawnSignal + w - 1);
+            IfFlag(spawnSignal + w - 1, 0);
+            EndIf(death);
+            foreach (int id in ids)
+            {
+                I(2004, 2, id, B(6));
+                I(2004, 63, id, 600f);
+                Brain(id, 1);
+                I(2004, 11, id, 10000);
+                I(2004, 20, id);
+            }
+            if (w % 5 == 0)
+                I(2003, 11, (sbyte)1, ids[0], (short)0, key);
+            Wait(0.6f);
+            foreach (int id in ids)
+                I(4, 0, (sbyte)1, id, B(1), (sbyte)0, 1f);
+            I(0, 0, (sbyte)0, B(1), (sbyte)1);
+            EndIf(death);
+            Alive();
+            if (w % 5 == 0)
+                I(2003, 11, (sbyte)0, ids[0], (short)0, key);
+            Flag(cleared + w - 1);
+            Reset(lastTier, lastWave + 14);
+            Flag(lastTier + t);
+            Flag(lastWave + w - 1);
+            if (t == 0 && w is 1 or 5 or 10)
+            {
+                int unlock = w == 1 ? gear : w == 5 ? smith : spiritsOpen;
+                I(1003, 1, B(1), B(1), B(0), unlock);
+                Msg(msg + (w == 1 ? 20 : w == 5 ? 21 : 22));
+                Flag(unlock);
+            }
+            if (w == 15)
+                Flag(t < 5 ? Top(t + 1) : won);
+            Save();
+            Wait(2.2f);
+            EndIf(death);
+            if (w % 5 == 0)
+                Wait(1f);
+            Label(w);
+        }
+        Flag(t < 5 ? Top(t + 1) : won);
+        Msg(t < 5 ? msg + 5 : msg + 4);
+        Wait(3f);
+        EndIf(death);
+        Reset(cleared, cleared + 14);
+        Flag(active + t, 0);
+        if (t < 5)
+            Go(t + 1);
+        else
+        {
+            Flag(finalClear);
+            Save();
+            Home();
+            Stop();
+        }
+        var all = a.Parts.GetEntries().Select(x => x.EntityID).Concat(a.Regions.GetEntries().Select(x => x.EntityID)).ToList();
+        foreach (var id in groups.SelectMany(x => x).Append(d.Base + 997))
+        if (all.Count(x => x == id) != 1)
+            throw new Exception("Entity collision " + id);
+        WriteMap(d.Map, a);
+        WriteEvents(d.Map, s);
+    }
+}

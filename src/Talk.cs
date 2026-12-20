@@ -1,0 +1,117 @@
+using SoulsFormats;
+using static System.Console;
+partial class Program
+{
+    static byte[] Number(int x) => [0x82, .. BitConverter.GetBytes(x), 0xA1];
+    static void Vendors()
+    {
+        var t = BND4.Read(Get(talkPath));
+        var source = t.Files.Single(x => x.Name.Contains("600001110"));
+        for (int j = -1; j < 2; j++)
+        {
+            int tid = 690001110 + j * 1000000;
+            var e = ESD.Read(source.Bytes);
+            e.Name = "t" + tid;
+            var machine = e.StateGroups[2147483644];
+            if (j == -1)
+            {
+                var first = machine[2].EntryCommands[0];
+                first.Arguments[1] = Number(msg + 8);
+                var leave = machine[15].EntryCommands.Last();
+                machine[2].EntryCommands = [first, leave];
+                machine[2].Conditions[0].TargetState = 3;
+                var begin = machine[4].Conditions[0];
+                begin.TargetState = 9;
+                machine[4].Conditions = [begin, machine[4].Conditions.Last()];
+                machine[9].EntryCommands = [new ESD.CommandCall(1, 11, Number(yes), new byte[] { 0x41, 0xA1 })];
+                machine[9].Conditions = [new ESD.Condition(24, new byte[] { 0x41, 0xA1 })];
+            }
+            else
+            {
+                machine[0].Conditions[0].TargetState = 9;
+                machine[9].EntryCommands.Clear();
+                machine[9].EntryCommands.Add(new ESD.CommandCall(1, 22, Number(merchant + j * 100), Number(merchant + j * 100 + 99)));
+                machine[9].Conditions[0].TargetState = 24;
+            }
+            e.StateGroups[2147483647][2].EntryCommands[0].Arguments[0] = Number(button + 1 + j);
+            var name = source.Name.Replace("600001110", tid.ToString());
+            t.Files.Add(new BinderFile(source.Flags, t.Files.Max(x => x.ID) + 1, name, e.Write()));
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
+        t.Write(target + talkPath);
+        var b = BND4.Read(target + talkPath);
+        foreach (var f in b.Files.TakeLast(2))
+        {
+            var x = ESD.Read(f.Bytes).StateGroups[2147483644][9].EntryCommands.Single();
+            if (x.CommandID != 22)
+                throw new Exception("Shop command");
+            WriteLine("OK " + Path.GetFileName(f.Name) + " " + BitConverter.ToInt32(x.Arguments[0], 1));
+        }
+    }
+    static void Localize(bool ru, string suffix = "")
+    {
+        foreach (var file in new[] { "menu", "item" })
+        {
+            string path = $"msg/{(ru ? "rusru" : "engus")}/{file}{suffix}.msgbnd.dcx";
+            var b = BND4.Read(Get(path));
+            if (suffix != "")
+                WriteLine(path + " " + string.Join(", ", b.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Select(x => x.ID + ":" + Path.GetFileName(x.Name))));
+            foreach (int id in file == "menu" ? new[] { 32, 33, 34 } : new[] { 18 })
+            {
+                var f = b.Files.Single(x => x.ID == id);
+                var fm = FMG.Read(f.Bytes);
+                void Add(int key, string value)
+                {
+                    if (fm.Entries.Any(x => x.ID == key))
+                        throw new Exception("Duplicate message " + key);
+                    fm.Entries.Add(new FMG.Entry(fm, key, value));
+                }
+                if (id == 32)
+                {
+                    Add(msg, ru ? "Глашатай · Великая битва" : "Herald · The Great Battle");
+                    Add(msg + 1, ru ? "Интендант · Снаряжение" : "Quartermaster · Equipment");
+                    Add(msg + 2, ru ? "Хранитель праха · Пепел и духи" : "Ash Keeper · Arts and spirits");
+                }
+                if (id == 33)
+                    Add(msg + 8, ru ? "Вступить в Великую битву" : "Enter the Great Battle");
+                if (id == 34)
+                {
+                    Add(msg + 7, ru ? "Переход через 3 секунды. Отойдите для отмены." : "Travel in 3 seconds. Step away to cancel.");
+                    Add(msg + 20, ru ? "В Круглом столе появился Интендант" : "Quartermaster unlocked at Roundtable Hold");
+                    Add(msg + 21, ru ? "Кузнец Хью готов к работе" : "Smithing Master Hewg is ready");
+                    Add(msg + 22, ru ? "В Круглом столе появился Хранитель праха" : "Ash Keeper unlocked at Roundtable Hold");
+                    Add(msg + 3, ru ? "Великая битва  |  Поговорите с Глашатаем" : "The Great Battle  |  Speak to the Herald");
+                    Add(msg + 4, ru ? "Великая битва окончена. Все шесть арен покорены!" : "The Great Battle is won. All six arenas conquered!");
+                    Add(msg + 5, ru ? "Арена пройдена. Следующая арена открыта!" : "Arena cleared. Next arena unlocked!");
+                    Add(msg + 6, ru ? "Ни одной волны не пройдено." : "No waves cleared.");
+                }
+                for (int t = 0; t < 6; t++)
+                {
+                    var a = stages[t];
+                    if (id == 34)
+                        Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / 6  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / 6  ·  {a.En}\nBegin at wave one?");
+                    for (int w = 1; w <= 15; w++)
+                    {
+                        int key = msg + 100 + t * 20 + w;
+                        var u = pool[a.Waves[w - 1][0]];
+                        if (id == 34)
+                            Add(msg + 300 + t * 20 + w, ru ? $"Итоги забега  ·  {a.Ru}  ·  {w} / 15   |   Награды в инвентаре" : $"Run rewards received  ·  {a.En}  ·  {w} / 15");
+                        if (id == 34)
+                            Add(key, ru ? $"{a.Ru}   ·   Волна {w} / 15" : $"{a.En}   ·   Wave {w} / 15");
+                        if (id == 18 && w % 5 == 0)
+                            Add(key, ru ? u.Ru : u.En);
+                    }
+                }
+                fm.Entries.Sort((x, y) => x.ID.CompareTo(y.ID));
+                f.Bytes = fm.Write();
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(target + path));
+            b.Write(target + path);
+            var check = BND4.Read(target + path);
+            int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
+            if (count != (file == "menu" ? 198 : 18))
+                throw new Exception("Locale " + path + " " + count);
+            WriteLine($"OK {path} {count}");
+        }
+    }
+}

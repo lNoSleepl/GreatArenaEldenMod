@@ -1,0 +1,10 @@
+profileVersion = "v1"
+savefile = "GB0001.sl2"
+start_online = false
+
+[[supports]]
+game = "eldenring"
+
+[[packages]]
+id = "great-battle"
+path = "mod"

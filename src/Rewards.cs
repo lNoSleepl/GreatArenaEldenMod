@@ -1,0 +1,68 @@
+using SoulsFormats;
+partial class Program
+{
+    const int extra = lot + 8000;
+    static void MakeLot(int t, int w, int key, bool roll)
+    {
+        Lot(key++, runes[t], Amount(w));
+        if (w >= 5)
+            Lot(key++, 10100 + t, w / 5);
+        if (w == 15)
+            Lot(key++, 10160 + t);
+        if (roll)
+            Lot(key, Rare(t, w), 1, 2, Chance(t, w));
+    }
+    static void SkipOff(int id, int steps) => I(1003, 1, checked((byte)steps), B(0), B(0), id);
+    static void Settlement()
+    {
+        Lot(extra, 10010);
+        Lot(extra + 10, 10020);
+        Goto(18, attempt, 0);
+        Goto(0, death);
+        Goto(0, finalClear);
+        I(1000, 103, B(18));
+        Label(0);
+        Goto(1, 60000);
+        Give(2000);
+        Flag(60000);
+        Label(1);
+        Goto(2, finalClear, 0);
+        Msg(msg + 4);
+        Label(2);
+        for (int t = 0; t < 6; t++)
+        {
+            Goto(3 + t, lastTier + t, 0);
+            for (int first = 0; first <= t; first++)
+            {
+                int prior = t - first;
+                SkipOff(firstTier + first, prior + (prior == 1 ? 3 : 2));
+                for (int p = first; p < t; p++)
+                    Give(PriorLot(p));
+                if (prior == 0)
+                    SkipOff(lastWave + 14, 1);
+                Give(extra);
+                if (prior == 1)
+                    SkipOff(lastWave + 14, 1);
+                if (prior > 0)
+                    Give(extra + 10);
+            }
+            Label(3 + t);
+        }
+        for (int t = 0; t < 6; t++)
+        {
+            SkipOff(lastTier + t, 45);
+            for (int w = 1; w <= 15; w++)
+            {
+                SkipOff(lastWave + w - 1, 2);
+                Give(PartialLot(t, w));
+                Msg(msg + 300 + t * 20 + w);
+            }
+        }
+        Label(18);
+        Reset(attempt, finalClear);
+        Reset(firstTier, lastWave + 14);
+        Flag(death, 0);
+        Flag(hubReady);
+        Save();
+    }
+}
