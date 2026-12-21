@@ -5,7 +5,7 @@
 ## Установка и запуск
 
 1. Установи Elden Ring в Steam на Windows x64 и закрой игру. Сборка рассчитана на исходный `regulation.bin` версии `11730034`.
-2. [Скачай мод](https://github.com/lNoSleepl/GreatArenaEldenMod/archive/refs/heads/main.zip) и распакуй архив в отдельную папку, например `C:\Games\Arena`.
+2. [Скачай мод](https://github.com/lNoSleepl/GreatBattleEldenMod/archive/refs/heads/main.zip) и распакуй архив в отдельную папку, например `C:\Games\Arena`.
 3. Запусти `Setup.cmd`. Если установщик не нашёл игру, укажи папку с `eldenring.exe`. Дождись сообщения `Ready`.
 4. Открой Steam и перейди в папку `GreatBattle`. Для одиночной игры запусти **Start-GreatBattle.cmd**, для кооператива — **Start-Coop.cmd**.
 
