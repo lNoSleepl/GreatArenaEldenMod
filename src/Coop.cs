@@ -78,7 +78,7 @@ partial class Program
         Prefix(zero, () =>
         {
             Reset(partyFlags, phases + 3);
-            Reset(shared, shared + 15 * places - 1);
+            Reset(shared, shared + 15 * rotations - 1);
             foreach (var f in teams.SelectMany(team => team).Where(f => f.Id != f.Source))
             {
                 Enable(f.Id, 0);

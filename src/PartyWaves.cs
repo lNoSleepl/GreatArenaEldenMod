@@ -4,12 +4,13 @@ partial class Program
 {
     // All choices are latched per wave. Late network updates cannot change its roster.
     const int partyFlags = 11102900, complete = 11102960, phases = 11102975;
-    const int places = 12;
+    const int places = 18, rotations = places / 2;
+    const int extraActor = 4650;
     static int PartyFlag(int w) => partyFlags + 4 * (w - 1);
-    static int Formation(int w) => shared + places * (w - 1);
+    static int Formation(int w) => shared + rotations * (w - 1);
     static int CoopZone(Arena d, int k) => d.Base + 4820 + k % places;
-    static readonly int[] offsets = [6, 2, 10, 4, 8, 3, 9, 5, 7];
-    static readonly int[][] minimum = [[], [1,2,3,4], [1,1,2,3,3,4], [1,1,1,2,2,3,3,4,4]];
+    // Each rotation covers two adjacent host positions. Keep a two-slot buffer on either side.
+    static readonly int[] offsets = [9, 4, 14, 6, 12, 7, 15, 5, 11, 8, 13, 10];
     static readonly string[] guards = ["fswn", "firs", "egms", "eigw", "egim", "gefm"];
     static readonly char[] elites = ['S','W','K','B','P','D'];
     record Fighter(int Id, int Players, int Phase, int Source);
@@ -30,7 +31,12 @@ partial class Program
         // Reuse this arena's own parameters, AI and models, including the Soldier of Godrick as the first arena elite.
         var all = d.Waves.SelectMany((row, index) => row.Select(c => (unit:c, wave:index + 1)))
             .Select((x,i) => (x.unit, x.wave, id:d.Base + 4600 + i)).ToList();
+        Check(4600 + all.Count <= extraActor, "Base actor ID range");
         var squads = new Fighter[15][];
+        var used = map.Parts.GetEntries().Select(x => (int)x.EntityID)
+            .Concat(map.Regions.GetEntries().Select(x => (int)x.EntityID)).ToHashSet();
+        var free = new Queue<int>(Enumerable.Range(d.Base + extraActor, 4800 - extraActor)
+            .Where(id => !used.Contains(id)));
         int seq = 0;
         for (int w = 1; w <= 15; w++)
         {
@@ -39,7 +45,8 @@ partial class Program
             void Add(int source, int players, int phase)
             {
                 var unit = (MSBE.Part.Enemy)map.Parts.Enemies.Single(x => x.EntityID == source).DeepCopy();
-                unit.EntityID = (uint)(d.Base + 4700 + seq);
+                Check(free.Count > 0, $"No free co-op actor IDs in {d.Map}");
+                unit.EntityID = (uint)free.Dequeue();
                 unit.InstanceID = 9800 + seq++;
                 unit.Name = unit.ModelName + "_" + unit.InstanceID;
                 unit.Position = points[offsets[team.Count]];
@@ -51,15 +58,11 @@ partial class Program
                 .OrderBy(x => Math.Abs(x.wave - w)).First().id;
             if (w % 5 != 0)
             {
-                var limits = minimum[original.Length];
-                // Avoid cloning a heavy unit if there is a regular soldier in the group.
-                var regular = original.Where(x => char.IsLower(x.unit)).ToArray();
-                for (int j = original.Length; j < limits.Length; j++)
-                {
-                    int n = j - original.Length;
-                    int source = regular.Length > 0 ? regular[n % regular.Length].id : Guard(guards[t][n % 4]);
-                    Add(source, limits[j], 0);
-                }
+                // One complete copy of the base roster per player, including mixed groups.
+                Check(4 * original.Length <= offsets.Length, "Wave exceeds formation capacity");
+                for (int players = 2; players <= 4; players++)
+                    foreach (var actor in original)
+                        Add(actor.id, players, 0);
             }
             else if (w < 15)
             {
@@ -74,7 +77,6 @@ partial class Program
             }
             squads[w - 1] = team.ToArray();
         }
-        Check(seq < 100, "Coop actor ID range");
         map.Write(party + mapPath(d.Map));
         return squads;
     }
@@ -99,11 +101,11 @@ partial class Program
             Jump(4);
         }
         Label(4);
-        // Leave the nearest three points empty when the host is standing on the ring.
+        // If the host is on the ring, exclude the occupied pair and its neighbours.
         for (int k = 0; k < places; k++)
         {
             I(1003, 202, B(2), B(0), 10000, CoopZone(d,k), 1);
-            Net(pick + k);
+            Net(pick + k / 2);
             Jump(5);
         }
         Reset(randomSlot, randomSlot + 7);
@@ -111,11 +113,11 @@ partial class Program
         for (int k = 0; k < 8; k++)
         {
             SkipOff(randomSlot + k, 1);
-            Net(pick + k * places / 8);
+            Net(pick + k);
         }
         Label(5);
         AwaitAny(size, 4);
-        AwaitAny(pick, places);
+        AwaitAny(pick, rotations);
     }
     // Skip only the emitted block for smaller groups. Use the explicit args array to avoid the layer overload.
     static void ForPlayers(int w, int min, Action emit)
@@ -138,10 +140,10 @@ partial class Program
                 I(1003, 5, B(1), (sbyte)1);
                 I(2004, 28, f.Id, 8192);
                 I(2004, 34, f.Id, B(1), (sbyte)0);
-                for (int k = 0; k < places; k++)
+                for (int k = 0; k < rotations; k++)
                 {
                     SkipOff(Formation(w) + k, 1);
-                    I(2004, 41, f.Id, B(1), CoopZone(d, k + offsets[j]), -1);
+                    I(2004, 41, f.Id, B(1), CoopZone(d, 2 * k + offsets[j]), -1);
                 }
             });
         }

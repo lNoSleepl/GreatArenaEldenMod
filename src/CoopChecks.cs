@@ -19,7 +19,7 @@ partial class Program
         if (w == 1)
         {
             var reserved = Enumerable.Range(partyFlags, phases + 4 - partyFlags)
-                .Concat(Enumerable.Range(shared, 15 * places)).ToHashSet();
+                .Concat(Enumerable.Range(shared, 15 * rotations)).ToHashSet();
             var hubEvents = EMEVD.Read(party + evPath(hub)).Events;
             Test(!hubEvents.Any(e => reserved.Contains((int)e.ID)), "hub event / party flag conflict");
             Test(!reserved.Contains(hubReady) && !reserved.Overlaps(Enumerable.Range(spawnSignal, 15))
@@ -36,18 +36,22 @@ partial class Program
         var possible = ins.Where(i => i.Bank == 2004 && i.ID == 5).Select(i => Int(i.ArgData)).ToHashSet();
         foreach (int actor in possible)
         {
-            Test(map.Parts.GetEntries().Count(p => p.EntityID == actor) == 1, "missing or conflicting actor");
+            Test(map.Parts.GetEntries().Count(p => p.EntityID == actor) == 1 && !map.Regions.GetEntries().Any(p => p.EntityID == actor), $"missing or conflicting actor {actor}");
             var mob = map.Parts.Enemies.Single(x => x.EntityID == actor);
-            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base+4600 && x.EntityID < d.Base+4700 &&
+            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base+4600 && x.EntityID < d.Base+extraActor &&
                 x.NPCParamID == mob.NPCParamID && x.ModelName == mob.ModelName && x.ThinkParamID == mob.ThinkParamID), "actor stats");
             Test(ctor.Any(i => i.Bank == 2004 && i.ID == 5 && Int(i.ArgData) == actor && i.ArgData[4] == 0), "actor not hidden");
         }
         var zones = map.Regions.Others.Where(x => x.EntityID >= CoopZone(d,0) && x.EntityID < CoopZone(d,0) + places).ToDictionary(x => (int)x.EntityID);
-        Test(zones.Count == 12 && zones.Values.Select(x => x.Position).Distinct().Count() == 12, "spawn ring");
-        int[][] expected = [[1,2,3,4], [2,3,5,6], [3,5,7,9]];
+        Test(zones.Count == places && zones.Values.Select(x => x.Position).Distinct().Count() == places, "spawn ring");
+        int[][] expected = [[1,2,3,4], [2,4,6,8], [3,6,9,12]];
+        var npc = map.Parts.Enemies.Where(x => possible.Contains((int)x.EntityID))
+            .ToDictionary(x => (int)x.EntityID, x => x.NPCParamID);
+        var original = npc.Where(x => x.Key < d.Base + extraActor).Select(x => x.Value).Order().ToArray();
+        Test(original.Length == d.Waves[w - 1].Length, "base roster");
         // Outcomes: reach both thresholds, lethal burst before 70%, lethal burst after 70%.
         for (int players = 1; players <= 6; players++)
-        for (int slot = -12; slot < 8; slot++)
+        for (int slot = -places; slot < 8; slot++)
         for (int outcome = 0; outcome < (w == 15 ? 3 : 1); outcome++)
         {
             // The sixth case exercises a multiplayer lobby whose count has not updated yet.
@@ -133,13 +137,22 @@ partial class Program
                 Test(finished && flags.Contains(complete + w - 1), "no completion");
                 Test(enabled.SetEquals(coords.Keys) && awake.SetEquals(enabled), "AI or position");
                 Test(coords.Values.Select(x => x.point).Distinct().Count() == enabled.Count && coords.Values.All(x => zones.ContainsKey(x.point)), "overlapping placements");
-                if (slot < 0) Test(!coords.Values.Any(x => x.point == CoopZone(d,-1-slot)), "host overlap");
+                if (slot < 0)
+                {
+                    var occupied = zones[CoopZone(d,-1-slot)].Position;
+                    Test(coords.Values.All(x => System.Numerics.Vector3.Distance(occupied, zones[x.point].Position) > 8.4f), "host overlap");
+                }
                 return coords;
             }
             var host = RunPeer(false);
             var peer = RunPeer(true);
             Test(host.SequenceEqual(peer), $"desync {players} {outcome} {slot}");
             int start = w == 15 ? 1 : w % 5 == 0 ? size : expected[d.Waves[w - 1].Length - 1][size - 1];
+            if (w % 5 != 0)
+            {
+                var copies = Enumerable.Range(0, size).SelectMany(_ => original).Order();
+                Test(host.Keys.Select(id => npc[id]).Order().SequenceEqual(copies), "proportional roster");
+            }
             Test(host.Values.Count(x => x.phase == 0) == start, $"wrong starting size p={players} slot={slot} expected={start} got={host.Count} flags={string.Join(',',sent)}");
             Test(host.Values.Count(x => x.phase == 1) == (w == 15 && size > 1 && outcome != 1 ? size : 0), "first reinforcement");
             Test(host.Values.Count(x => x.phase == 2) == (w == 15 && size > 1 && outcome == 0 ? 1 : 0), "second reinforcement");
