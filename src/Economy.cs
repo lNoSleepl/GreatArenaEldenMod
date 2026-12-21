@@ -45,6 +45,15 @@ partial class Program
             titles[typ] = FMG.Read(f.Bytes).Entries.GroupBy(x => x.ID).ToDictionary(g => g.Key, g => g.First().Text);
         }
         BuildMarket();
+        // The table has its own pair of prompts. Leave field graces (6100/6101) untouched.
+        foreach (int id in new[] { 6102, 6103 })
+        {
+            var prompt = Tab("ActionButtonParam").Rows.Single(x => x.ID == id);
+            prompt["radius"].Value = 5.75f;
+            prompt["height"].Value = 2f;
+            prompt["baseHeightOffset"].Value = -0.5f;
+            Set(prompt, "allowAngle", 135);
+        }
         for (int j = 0; j <= vendorCount; j++)
         {
             var b = CopyRow("ActionButtonParam", 6000, button + j);

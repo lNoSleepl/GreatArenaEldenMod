@@ -32,6 +32,14 @@ partial class Program
         Check(a.Regions.GetEntries().Any(r => r.EntityID == Int(n.ArgData) && r.GetType().Name == "SpawnPoint"), "No respawn");
         var es = BND4.Read(target + talkPath);
         var reg2 = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        var buttons = Table("ActionButtonParam", reg2);
+        foreach (int id in new[] { 6102, 6103 })
+        {
+            var row = buttons.Rows.Single(r => r.ID == id);
+            Check((float)row["radius"].Value == 5.75f && (float)row["height"].Value == 2f
+                && (float)row["baseHeightOffset"].Value == -0.5f && (int)row["allowAngle"].Value == 135,
+                "Roundtable prompt dimensions");
+        }
         var stock = Table("ShopLineupParam", reg2).Rows.Where(x => x.ID >= merchant && x.ID < merchant + vendorCount * shopRange).ToList();
         var traders = a.Parts.Enemies.Where(x => x.EntityID >= herald && x.EntityID <= herald + vendorCount).ToList();
         Check(traders.Select(x => x.CharaInitID).Distinct().Count() == 7 && traders.Select(x => x.TalkID).Distinct().Count() == 7, "Unique merchants");

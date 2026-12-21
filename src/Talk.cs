@@ -100,12 +100,24 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
+    const string titleVersion = "Great Battle 0.19";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
         {
             string path = $"msg/{(ru ? "rusru" : "engus")}/{file}{suffix}.msgbnd.dcx";
             var b = BND4.Read(Get(path));
+            if (file == "menu")
+            {
+                var title = b.Files.Single(x => x.ID == 200);
+                var strings = FMG.Read(title.Bytes);
+                foreach (int key in new[] { 401001, 401002 })
+                {
+                    var line = strings.Entries.Single(x => x.ID == key);
+                    line.Text = titleVersion + "   ·   " + line.Text;
+                }
+                title.Bytes = strings.Write();
+            }
             if (suffix != "")
                 WriteLine(path + " " + string.Join(", ", b.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Select(x => x.ID + ":" + Path.GetFileName(x.Name))));
             foreach (int id in file == "menu" ? new[] { 32, 33, 34 } : new[] { 18 })
@@ -170,6 +182,11 @@ partial class Program
             Directory.CreateDirectory(Path.GetDirectoryName(target + path));
             b.Write(target + path);
             var check = BND4.Read(target + path);
+            if (file == "menu")
+            {
+                var lines = FMG.Read(check.Files.Single(x => x.ID == 200).Bytes).Entries;
+                Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
+            }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
             if (count != (file == "menu" ? 274 : 24))
                 throw new Exception("Locale " + path + " " + count);
