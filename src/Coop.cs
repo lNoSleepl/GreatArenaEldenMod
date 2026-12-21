@@ -55,11 +55,11 @@ partial class Program
         Prefix(lobby, () => ToGuest(9));
         ev = lobby;
         Label(9);
-        AwaitAny(active, 6);
-        for (int t = 0; t < 6; t++)
+        AwaitAny(active, stageCount);
+        for (int t = 0; t < stageCount; t++)
             Goto(10 + t, active + t);
         Stop();
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
         {
             Label(10 + t);
             I(2003, 23, 11102020);
@@ -120,7 +120,7 @@ partial class Program
             if (i.Bank == 2003 && i.ID == 66)
             {
                 var flag = Int(arg, 4);
-                if (flag >= active && flag < active + 6 && arg[8] == 1)
+                if (flag >= active && flag < active + stageCount && arg[8] == 1)
                     Net(death, 0);
                 if (flag < spawnSignal || flag >= spawnSignal + 15)
                     Share(i);
@@ -144,7 +144,7 @@ partial class Program
             File.Copy(p, party + rel, true);
         }
         CoopLobby();
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < stageCount; i++)
             CoopArena(i);
     }
     static void VerifyCoop()
@@ -155,7 +155,7 @@ partial class Program
         Check(awards[0].Bank == 1003 && awards[0].ID == 6 && awards[0].ArgData[1] == 1, "Host payout guard");
         Check(!awards.Any(i => i.Bank == 2003 && i.ID == 4) && awards.Count(i => i.Bank == 2003 && i.ID == 36) == Built(hub).Events.Single(e => e.ID == 11102493).Instructions.Count(i => i.Bank == 2003 && i.ID == 4), "Party rewards");
         var lobby = s.Events.Single(e => e.ID == 11102491).Instructions;
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
         {
             var d = stages[t];
             s = EMEVD.Read(party + evPath(d.Map));
@@ -169,6 +169,6 @@ partial class Program
             }
         }
         WriteLine($"Simulated {partyChecks} co-op encounters with host and guest.");
-        WriteLine("Co-op validated: 6 guest routes, 90 party waves, one host payout path.");
+        WriteLine("Co-op validated: 8 guest routes, 120 party waves, one host payout path.");
     }
 }

@@ -40,7 +40,7 @@ partial class Program
         var mobs = 0;
         var bcount = 0;
         int scenarios = 0;
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
         {
             var d = stages[t];
             var a = MSBE.Read(target + mapPath(d.Map));
@@ -137,13 +137,13 @@ partial class Program
                             throw new Exception("Early payment");
                         case (2003, 14):
                             targetId = Int(arg, 4);
-                            Check(flags.Contains(t == 5 ? won : Top(t + 1)), $"Unlock before warp tier={t} from={from}");
+                            Check(flags.Contains(t == lastStage ? won : Top(t + 1)), $"Unlock before warp tier={t} from={from}");
                             break;
                     }
                 }
                 Check(got.SequenceEqual(Enumerable.Range(from + 1, 15 - from).Select(w => lot + t * 1000 + w * 10)), "Replay");
-                Check(flags.Contains(finalClear) == (single || t == 5), "Return receipt");
-                Check(targetId == (single || t == 5 ? 11100980 : stages[t + 1].Base + 997), "Route");
+                Check(flags.Contains(finalClear) == (single || t == lastStage), "Return receipt");
+                Check(targetId == (single || t == lastStage ? 11100980 : stages[t + 1].Base + 997), "Route");
                 scenarios++;
             }
         }

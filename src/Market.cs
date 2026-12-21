@@ -4,18 +4,18 @@ using System.Text;
 using static System.Console;
 partial class Program
 {
-    // Price is in runes per item. Rank 1-18 corresponds to three unlocks per arena.
+    // Price is in runes per item. Rank 1-24 corresponds to three unlocks per arena.
     record Offer(int Rank, int Vendor, int Type, int Id, int Price, bool BossWeapon = false)
     {
         public int Tier => (Rank - 1) / 3;
         public int Step => (Rank - 1) % 3;
         public int Wave => BossWeapon ? (Step + 1) * 5 : Step == 0 ? (Tier == 0 ? 1 : 0) : Step * 5;
-        public int Release => Wave == 15 ? (Tier == 5 ? won : Top(Tier + 1)) : StockFlag(Tier, Wave / 5);
+        public int Release => Wave == 15 ? (Tier == lastStage ? won : Top(Tier + 1)) : StockFlag(Tier, Wave / 5);
     }
-    const int vendorCount = 3, stockBase = 11100500;
+    const int vendorCount = 3, shopRange = 200, bonusOdds = 10, stockBase = 11100500;
     static readonly string[] vendors = ["Интендант", "Хранитель праха", "Оружейник"];
     static readonly string[] equipTables = ["EquipParamWeapon","EquipParamProtector","EquipParamAccessory","EquipParamGoods","EquipParamGem"];
-    static readonly int[] income = [200, 400, 800, 1600, 2500, 5000];
+    static readonly int[] income = [200, 400, 800, 1600, 2500, 5000, 7500, 10000];
     static readonly int[] dropOdds = [20, 30, 50];
     static readonly int[][] rareWeapons = [
         [2240000, 8530000, 13040000], // Коготь боевого ястреба · Большой скимитар · Звеньевой цеп
@@ -24,10 +24,23 @@ partial class Program
         [15020000, 1010000, 3150000], // Большой тесак убийцы знамений · Чёрный нож · Меч палача Марэ
         [16040000, 23140000, 9020000], // Копьё чистой гнили · Гнилой посох · Длань Малении
         [3080000, 23040000, 23080000], // Двуручник рыцаря-изгнанника · Секира дуэлянта · Челюсть зверя Падающей звезды
+        [3200000, 7100000, 4020000], // Жезл смерти · Шотель затмения · Чёрный клинок Маликета
+        [13030000, 16090000, 3100000], // Звёзды Бастарда · Болт Грансакса · Меч священной реликвии
     ];
+    static readonly int[][] bonusWeapons = [
+        [2230000, 5030000, 7150000], // Тонкий клинок вельможи · Рапира Рожера · Гросс-мессер
+        [1110000, 13000000, 4100000], // Чинкуэда · Цеп ночной конницы · Двуручник с гибридным клинком
+        [21130000, 19060000, 3170000], // Пата с тайнописью · Крылатая коса · Двуручник Золотого порядка
+        [11060000, 20050000, 10050000], // Букет Варрэ · Кнут-лепесток Хослоу · Нагината Элеоноры
+        [9080000, 9070000, 14140000], // Змеевидная костяная катана · Меч из драконьей чешуи · Секира штормовых ястребов
+        [23100000, 18040000, 42000000], // Колесо Гизы · Штандарт командующего · Львиный большой лук
+        [17020000, 3130000, 16120000], // Дерево Силурии · Шпиль Хелфена · Копьё смертельного ритуала
+        [2140000, 4080000, 7070000], // Меч ночи и пламени · Двуручник руин · Крыло Астеля
+    ];
+    static int Bonus(int t, int wave) => bonusWeapons[t][wave / 5 - 1];
     static int StockFlag(int tier, int step) => tier == 0
         ? new[] { gear, smith, spiritsOpen }[step]
-        : step == 0 ? Top(tier) : stockBase + (tier - 1) * 2 + step - 1;
+        : step == 0 ? Top(tier) : tier >= 6 ? 11100530 + (tier - 6) * 2 + step - 1 : stockBase + (tier - 1) * 2 + step - 1;
     static int VendorFlag(int j) => j switch { 1 => gear, 2 => spiritsOpen, 3 => smith, _ => throw new ArgumentException() };
     static int Rare(int tier, int w) => rareWeapons[tier][w / 5 - 1];
     static int Chance(int w) => dropOdds[w / 5 - 1];
@@ -41,6 +54,7 @@ partial class Program
         {
             int price = income[t] * Amount(15) * (4 + step) / 2;
             yield return new Offer(t * 3 + step + 1, 2, 0, rareWeapons[t][step], price, true);
+            yield return new Offer(t * 3 + step + 1, 2, 0, bonusWeapons[t][step], price + income[t] * 9, true);
         }
     }
     static readonly Offer[] stockList = [
@@ -231,6 +245,7 @@ partial class Program
         new(18, 0, 0, 3090000, 54500), // Двуручник тёмной луны
         new(18, 1, 3, 207000, 60000), // Прах Ложной Слезы
         new(18, 2, 0, 3140000, 60000), // Богохульный клинок
+        .. ExtendedStock(),
         .. BossOffers()
     ];
 
@@ -297,13 +312,14 @@ partial class Program
                 info=V("consumeMP")>0 ? $"{V("consumeMP")} ОК" : V("consumeHP")>0 ? $"{V("consumeHP")} ОЗ" : "";
             return string.Join(';',rank,tier+1,stages[tier].Ru,wave,source,Kind(type,id),name,price,odds,attrs,info,id,type,flag);
         }
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
             Check(Convert.ToInt32(stats[3][runes[t]]["sellValue"].Value) == income[t], "Rune income");
         foreach (var item in stockList)
         {
             Check(item.Price > Convert.ToInt32(stats[item.Type][item.Id]["sellValue"].Value), "Resale exploit " + item.Id);
             Sell(item);
-            string odds = item.BossWeapon ? OddsText(item.Wave) : "";
+            string odds = !item.BossWeapon ? "" : item.Id == Bonus(item.Tier, item.Wave)
+                ? $"{bonusOdds / 10}%" : OddsText(item.Wave);
             records.Add((item, Format(item.Type, item.Id, item.Tier, item.Wave, item.Rank,
                 vendors[item.Vendor], item.Price.ToString(), odds, item.Release.ToString())));
         }
@@ -318,8 +334,8 @@ partial class Program
     static void Sell(Offer item)
     {
         int slot = counters[item.Vendor]++;
-        Check(slot < 100, "Shop capacity");
-        var r = CopyRow("ShopLineupParam", 100000, merchant + item.Vendor * 100 + slot);
+        Check(slot < shopRange, "Shop capacity");
+        var r = CopyRow("ShopLineupParam", 100000, merchant + item.Vendor * shopRange + slot);
         Set(r,"equipId",item.Id);
         Set(r,"value",item.Price);
         Set(r,"equipType",item.Type);

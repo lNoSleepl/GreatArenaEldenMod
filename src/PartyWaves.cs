@@ -11,8 +11,8 @@ partial class Program
     static int CoopZone(Arena d, int k) => d.Base + 4820 + k % places;
     // Each rotation covers two adjacent host positions. Keep a two-slot buffer on either side.
     static readonly int[] offsets = [9, 4, 14, 6, 12, 7, 15, 5, 11, 8, 13, 10];
-    static readonly string[][] guards = W("f+3660+e+s w+4100+3450+4280 4373+g+3610+4313 4165+3470+4321+4381 4376+4167+4385+4316 4374+4380+4314+3970");
-    static readonly string[] elites = ["p", "3360", "4353", "b", "4356", "4354"];
+    static readonly string[][] guards = W("f+3660+e+s w+4100+3450+4280 4373+g+3610+4313 4165+3470+4321+4381 4376+4167+4385+4316 4374+4380+4314+3970 4375+4315+4163+3510 4383+7000+3300+4491");
+    static readonly string[] elites = ["p", "3360", "4353", "b", "4356", "4354", "4355", "3300c"];
     record Fighter(int Id, int Players, int Phase, int Source);
     static Fighter[][] PreparePartyMap(Arena d, int t)
     {

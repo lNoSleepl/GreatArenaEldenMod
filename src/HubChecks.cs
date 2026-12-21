@@ -12,7 +12,7 @@ partial class Program
         Check(a.Regions.GetEntries().Any(r => r.EntityID == Int(n.ArgData) && r.GetType().Name == "SpawnPoint"), "No respawn");
         var es = BND4.Read(target + talkPath);
         var reg2 = SFUtil.DecryptERRegulation(target + "regulation.bin");
-        var stock = Table("ShopLineupParam", reg2).Rows.Where(x => x.ID >= merchant && x.ID < merchant + vendorCount * 100).ToList();
+        var stock = Table("ShopLineupParam", reg2).Rows.Where(x => x.ID >= merchant && x.ID < merchant + vendorCount * shopRange).ToList();
         Check(stock.Count == stockList.Length, "Shop count");
         for (int j = 0; j <= vendorCount; j++)
         {
@@ -20,9 +20,9 @@ partial class Program
             if (j == 0)
             {
                 var states = ESD.Read(es.Files.Single(x => x.Name.EndsWith("t" + npc.TalkID + ".esd")).Bytes).StateGroups[2147483644];
-                Check(states[2].EntryCommands.Count == 8 && states[4].Conditions.Count == 8 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
+                Check(states[2].EntryCommands.Count == stageCount + 2 && states[4].Conditions.Count == stageCount + 2 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
                 Check(states[4].Conditions.Last().TargetState == 7 && states[7].Conditions[0].TargetState == 24, "Leave");
-                for (int t = 0; t < 6; t++)
+                for (int t = 0; t < stageCount; t++)
                 {
                     var option = states[2].EntryCommands[t + 1];
                     var args = option.Arguments;
@@ -42,17 +42,17 @@ partial class Program
                 var talk = ESD.Read(es.Files.Single(x => x.Name.EndsWith("t" + npc.TalkID + ".esd")).Bytes);
                 var open = talk.StateGroups[2147483644][9].EntryCommands.Single();
                 int left = Int(open.Arguments[0], 1), right = Int(open.Arguments[1], 1);
-                Check(stock.Count(x => x.ID >= left && x.ID <= right) == stockList.Count(o => o.Vendor == j - 1) && left == merchant + 100 * (j - 1) && right == left + 99, "Wrong vendor inventory");
+                Check(stock.Count(x => x.ID >= left && x.ID <= right) == stockList.Count(o => o.Vendor == j - 1) && left == merchant + shopRange * (j - 1) && right == left + shopRange - 1, "Wrong vendor inventory");
             }
         }
-        for (int tier = 0; tier < 6; tier++)
+        for (int tier = 0; tier < stageCount; tier++)
         for (int w = 0; w <= 15; w++)
-        // -2 cancels, -1 starts the campaign, 0..5 request an arena (including locked ones).
-        for (int action = -2; action < 6; action++)
+        // -2 cancels, -1 starts the campaign, 0..7 request an arena (including locked ones).
+        for (int action = -2; action < stageCount; action++)
         {
             var flags = Enumerable.Range(unlocked, tier + 1).ToHashSet();
             flags.Add(active + tier);
-            flags.Add(pickArena + (tier + 1) % 6);
+            flags.Add(pickArena + (tier + 1) % stageCount);
             flags.Add(death);
             for (int k = 0; k < w; k++)
                 flags.Add(cleared + k);
@@ -113,24 +113,30 @@ partial class Program
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
         CheckMarket(stock);
-        WriteLine("VERIFIED 768 hub paths, death reset, 4 NPCs, 3 shop ranges and spawn point.");
+        WriteLine("VERIFIED 1280 hub paths, death reset, 4 NPCs, 3 shop ranges and spawn point.");
     }
 
     static void CheckMarket(List<PARAM.Row> stock)
     {
-        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 198, "Duplicate item");
-        var rare = rareWeapons.SelectMany(a => a).ToHashSet();
-        Check(rare.Count == 18 && rare.SetEquals(stockList.Where(o => o.BossWeapon).Select(o => o.Id)), "Boss inventory");
-        Check(stockList.Select(o => o.Release).Distinct().Count() == 19, "Stock gates");
-        for (int t = 0; t < 6; t++)
+        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 420, "Duplicate item");
+        var rare = rareWeapons.Concat(bonusWeapons).SelectMany(a => a).ToHashSet();
+        Check(rare.Count == 48 && rare.SetEquals(stockList.Where(o => o.BossWeapon).Select(o => o.Id)), "Boss inventory");
+        Check(stockList.Select(o => o.Release).Distinct().Count() == 25, "Stock gates");
+        var arms = stockList.Where(o => o.Type == 0 && (o.Id < 24000000 || o.Id >= 33000000 && o.Id < 50000000)).ToList();
+        Check(arms.Count == 304 && arms.All(o => o.Id != 11010000), "Weapon pool plus starting club");
+        Check(stockList.All(o => o.Tier > 0 || o.Wave >= new[] { 1, 10, 5 }[o.Vendor]), "Vendor not yet unlocked");
+        for (int t = 0; t < stageCount; t++)
         {
-            Check(stockList.Count(o => o.Tier == t) == 33, "Arena stock");
+            Check(stockList.Count(o => o.Tier == t && o.BossWeapon) == 6, "Arena boss inventory");
             for (int w = 5; w <= 15; w += 5)
             {
                 var item = stockList.Single(o => o.Type == 0 && o.Id == Rare(t, w));
-                int gate = w == 15 ? (t == 5 ? won : Top(t + 1)) : StockFlag(t, w / 5);
+                int gate = w == 15 ? (t == lastStage ? won : Top(t + 1)) : StockFlag(t, w / 5);
                 Check(item.BossWeapon && item.Vendor == 2 && item.Tier == t && item.Wave == w
                     && item.Release == gate, "Boss shop unlock");
+                var second = stockList.Single(o => o.Type == 0 && o.Id == Bonus(t,w));
+                Check(second.BossWeapon && second.Vendor == 2 && second.Release == gate && second.Wave == w
+                    && second.Price == item.Price + 9 * income[t], "Bonus shop unlock");
                 Check(item.Price == income[t] * (w switch { 5 => 36, 10 => 45, _ => 54 }), "Boss price");
             }
             var ins = Built(stages[t].Map).Events.Single(e => e.ID == stages[t].Base + 2420).Instructions;
@@ -140,7 +146,7 @@ partial class Program
             {
                 int id = Int(i.ArgData, 4);
                 if (id >= lastWave && id < lastWave + 15) wave = id - lastWave + 1;
-                if (id == (t == 5 ? won : Top(t + 1))) Check(wave == 15, "Early final boss sale");
+                if (id == (t == lastStage ? won : Top(t + 1))) Check(wave == 15, "Early final boss sale");
                 if (id == StockFlag(t, 1) || id == StockFlag(t, 2) || t == 0 && id == gear)
                 {
                     Check(id == StockFlag(t, wave / 5), "Wrong stock phase");
@@ -152,13 +158,13 @@ partial class Program
         var slots = new int[vendorCount];
         foreach (var o in stockList)
         {
-            int id = merchant + 100 * o.Vendor + slots[o.Vendor]++;
+            int id = merchant + shopRange * o.Vendor + slots[o.Vendor]++;
             var row = stock.Single(r => r.ID == id);
             int V(string k) => Convert.ToInt32(row[k].Value);
             Check(o.Price > 0 && V("equipId") == o.Id && V("equipType") == o.Type && V("value") == o.Price
                 && V("sellQuantity") == -1 && V("setNum") == 1 && V("costType") == 0
                 && V("eventFlag_forRelease") == o.Release && V("eventFlag_forStock") == 0, "Stock row " + id);
         }
-        WriteLine("VERIFIED 198 offers, 19 permanent unlocks and 18 boss weapons with both purchase and drop paths.");
+        WriteLine("VERIFIED 420 offers, 25 permanent unlocks and 48 boss weapons with both purchase and drop paths.");
     }
 }

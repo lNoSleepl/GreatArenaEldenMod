@@ -38,7 +38,7 @@ partial class Program
         Localize(false);
         ExtraLocales();
         Sources();
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
             BuildArena(t);
         SaveReg();
         Verify();

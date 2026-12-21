@@ -104,9 +104,9 @@ partial class Program
         foreach (bool old in new[] { true, false })
         {
             foreach (bool single in new[] { false, true })
-            for (int first = 0; first < 6; first++)
+            for (int first = 0; first < stageCount; first++)
             {
-                int length = single ? 15 : 15 * (6 - first);
+                int length = single ? 15 : 15 * (stageCount - first);
                 for (int total = 0; total <= length; total++)
                 {
                     for (int outcome = 0; outcome < 3; outcome++)
@@ -148,7 +148,7 @@ partial class Program
             }
         }
         int v(PARAM.Row r, string key) => Convert.ToInt32(r[key].Value);
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
         for (int w = 1; w <= 16; w++)
         {
             int key = w == 16 ? PriorLot(t) : PartialLot(t, w);
@@ -162,16 +162,20 @@ partial class Program
             if (count == 15)
                 Check(v(goods[2], "lotItemId01") == 10160 + t && v(goods[2], "lotItemNum01") == 1, "Somber stone");
             int baseRows = 1 + (count >= 5 ? 1 : 0) + (count == 15 ? 1 : 0);
-            Check(goods.Count == baseRows + count / 5, "Lot boundary");
+            Check(goods.Count == baseRows + 2 * (count / 5), "Lot boundary");
             for (int n = 0; n < count / 5; n++)
             {
-                var row = goods[baseRows + n];
+                var row = goods[baseRows + 2 * n];
                 int boss = 5 * (n + 1);
                 Check(v(row, "lotItemCategory01") == 2 && v(row, "lotItemId01") == Rare(t, boss)
                     && v(row, "lotItemNum01") == 1 && v(row, "lotItemBasePoint01") == Chance(boss)
                     && v(row, "lotItemBasePoint02") == 1000 - Chance(boss) && v(row, "lotItemId02") == 0, "Rare roll");
+                var bonus = goods[baseRows + 2 * n + 1];
+                Check(v(bonus,"lotItemCategory01") == 2 && v(bonus,"lotItemId01") == Bonus(t,boss)
+                    && v(bonus,"lotItemNum01") == 1 && v(bonus,"lotItemBasePoint01") == 10
+                    && v(bonus,"lotItemBasePoint02") == 990 && v(bonus,"lotItemId02") == 0, "Bonus roll");
             }
         }
-        WriteLine($"VERIFIED {placements} formation paths; {cases} end-of-run cases with second claim check, all 96 bundles.");
+        WriteLine($"VERIFIED {placements} formation paths; {cases} end-of-run cases with second claim check, all 128 bundles.");
     }
 }

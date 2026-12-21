@@ -91,7 +91,7 @@ partial class Program
         Save();
         WriteEvents(chapel, s);
     }
-    const int pickArena = 11100510, singleArena = 11100516;
+    const int pickArena = 11100520, singleArena = 11100528;
     static int Top(int t) => unlocked + t;
     static void Lobby()
     {
@@ -141,10 +141,10 @@ partial class Program
         New(s, 11102490);
         Flag(joined);
         Flag(unlocked);
-        Reset(active, active + 5);
+        Reset(active, active + lastStage);
         Reset(cleared, cleared + 14);
         Reset(yes, cancel);
-        Reset(pickArena, pickArena + 5);
+        Reset(pickArena, pickArena + lastStage);
         Flag(hubReady, 0);
         I(2003, 23, 11102020);
         Enable(herald, 1);
@@ -166,10 +166,13 @@ partial class Program
         I(2004, 29, 11100715, B(1));
         Label(8);
         Wait(1.0f);
+        // The old final boss now opens the seventh arena, never the eighth.
+        SkipOff(oldVictory, 1);
+        Flag(Top(6));
         // Saves from 0.7 have permanent clear flags but no intermediate stock flags.
-        for (int t = 1; t < 6; t++)
+        for (int t = 1; t < stageCount; t++)
         {
-            SkipOff(t == 5 ? won : Top(t + 1), 2);
+            SkipOff(t == lastStage ? won : Top(t + 1), 2);
             Flag(StockFlag(t, 1));
             Flag(StockFlag(t, 2));
         }
@@ -200,20 +203,20 @@ partial class Program
         // Only the host executes this path in co-op. Check the world unlock again
         // even if a stale menu or a guest requested an unavailable destination.
         Flag(singleArena, 0);
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
         {
             SkipOff(pickArena + t, 3);
             Goto(8, Top(t), 0);
             Flag(singleArena);
             Goto(t, pickArena + t);
         }
-        for (int t = 5; t >= 1; t--)
+        for (int t = lastStage; t >= 1; t--)
             Goto(t, Top(t));
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
         {
             Label(t);
-            Reset(pickArena, pickArena + 5);
-            Reset(active, active + 5);
+            Reset(pickArena, pickArena + lastStage);
+            Reset(active, active + lastStage);
             Reset(cleared, cleared + 14);
             Flag(death, 0);
             Reset(firstTier, lastWave + 14);
@@ -223,7 +226,7 @@ partial class Program
             Go(t);
         }
         Label(8);
-        Reset(pickArena, pickArena + 5);
+        Reset(pickArena, pickArena + lastStage);
         Stop(1);
         WriteMap(hub, a);
         WriteEvents(hub, s);

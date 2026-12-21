@@ -11,7 +11,10 @@ partial class Program
             Lot(key++, 10160 + t);
         // Each cleared boss contributes its own independent row, even on earlier arenas.
         for (int boss = 5; boss <= w; boss += 5)
+        {
             Lot(key++, Rare(t, boss), 1, 2, Chance(boss));
+            Lot(key++, Bonus(t, boss), 1, 2, bonusOdds);
+        }
     }
     static void SkipOff(int id, int steps) => I(1003, 1, checked((byte)steps), B(0), B(0), id);
     static void Settlement()
@@ -31,7 +34,7 @@ partial class Program
         Goto(2, singleArena);
         Msg(msg + 4);
         Label(2);
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
         {
             Goto(3 + t, lastTier + t, 0);
             for (int first = 0; first <= t; first++)
@@ -50,7 +53,7 @@ partial class Program
             }
             Label(3 + t);
         }
-        for (int t = 0; t < 6; t++)
+        for (int t = 0; t < stageCount; t++)
         {
             SkipOff(lastTier + t, 45);
             for (int w = 1; w <= 15; w++)

@@ -73,7 +73,7 @@ partial class Program
         Set(r, "estusFlaskRecoveryParamId", -1);
         foreach (string field in new[] { "estusFlaskLotPoint", "hpEstusFlaskLotPoint", "mpEstusFlaskLotPoint", "estusFlaskRecovery_failedLotPointAdd", "hpEstusFlaskRecovery_failedLotPointAdd", "mpEstusFlaskRecovery_failedLotPointAdd" })
             Set(r, field, 0);
-        double mult = new[] { 0.70, 0.88, 1, 1.15, 1.33, 1.52 }[t] * (1.0 + (w - 1) * 0.015) * (w == 15 ? 1.75 : w % 5 == 0 ? 1.38 : 1);
+        double mult = new[] { 0.70, 0.88, 1, 1.15, 1.33, 1.52, 1.67, 1.82 }[t] * (1.0 + (w - 1) * 0.015) * (w == 15 ? 1.75 : w % 5 == 0 ? 1.38 : 1);
         var stock = Tab("NpcParam");
         double share = WaveShare(t, w, unit, id => Convert.ToInt32(stock.Rows.Single(row => row.ID == id)["hp"].Value));
         int before = Math.Max(45, (int)Math.Round(share * mult));

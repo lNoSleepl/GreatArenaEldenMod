@@ -5,7 +5,7 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
-    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс за эту волну;Редкое оружие за эту волну;ID врагов;Тема;Этап;Коды;Вдвоём;Втроём;Вчетвером" };
+    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс за эту волну;Редкое оружие за эту волну;ID врагов;Тема;Этап;Коды;Вдвоём;Втроём;Вчетвером;Дополнительный шанс;Дополнительное оружие" };
     static Dictionary<string, (MSBE map, MSBE.Part.Enemy enemy)> sources;
     static void Sources()
     {
@@ -93,7 +93,7 @@ partial class Program
             if (w == 15)
                 MakeLot(t, w, PriorLot(t));
             waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, OddsText(w), RareName(t, w), string.Join(" ", ids), chapters[t][0], Chapter(t, w, true), string.Join("+", group),
-                CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4)));
+                CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4), w % 5 == 0 ? "1%" : "", w % 5 == 0 ? titles[0][Bonus(t,w)] : ""));
         }
         var zero = s.Events.Single(x => x.ID == 0);
         int combat = d.Base + 2420, watch = d.Base + 2421;
@@ -182,7 +182,7 @@ partial class Program
                 Flag(unlock);
             }
             if (w == 15)
-                Flag(t < 5 ? Top(t + 1) : won);
+                Flag(t < lastStage ? Top(t + 1) : won);
             Save();
             Wait(2.2f);
             EndIf(death);
@@ -190,9 +190,9 @@ partial class Program
                 Wait(1f);
             Label(w);
         }
-        Flag(t < 5 ? Top(t + 1) : won);
+        Flag(t < lastStage ? Top(t + 1) : won);
         Goto(16, singleArena);
-        Msg(t < 5 ? msg + 5 : msg + 4);
+        Msg(t < lastStage ? msg + 5 : msg + 4);
         I(1000, 103, B(17));
         Label(16);
         Msg(msg + 23);
@@ -201,7 +201,7 @@ partial class Program
         EndIf(death);
         Reset(cleared, cleared + 14);
         Flag(active + t, 0);
-        if (t < 5)
+        if (t < lastStage)
         {
             Goto(18, singleArena);
             Go(t + 1);

@@ -9,6 +9,8 @@ partial class Program
         ["Кровавый обряд", "Кровавые топи", "Чёрное пламя", "Жертвенный круг", "Blood Rite", "Blood Marsh", "Black Flame", "Sacrificial Circle"],
         ["Алая гниль", "Заражённые сады", "Дозор Святого Древа", "Чудовища у корней", "Scarlet Rot", "Blighted Gardens", "Haligtree Watch", "Beasts at the Roots"],
         ["Последний фестиваль", "Рыжая Грива", "Повелители стихий", "Падение звезды", "Last Festival", "Redmane Vanguard", "Elemental Lords", "Starfall"],
+        ["Дозор мёртвых", "Застава мавзолея", "Проклятые корни", "Ночной караул", "Vigil of the Dead", "Mausoleum Outpost", "Cursed Roots", "Night Watch"],
+        ["Тайны Нокса", "Хрустальные шахты", "Павшие ястребы", "Звёздная бездна", "Secrets of the Nox", "Crystal Mines", "Fallen Hawks", "Starless Abyss"],
     ];
     static string Chapter(int t, int w, bool ru) => chapters[t][(ru ? 1 : 5) + (w - 1) / 5];
     static int CountAtStart(int size, int w, int players) => w == 15 ? 1 : size * players;
@@ -22,6 +24,8 @@ partial class Program
         [454, 505, 575, 640, 670, 630, 715, 795, 875, 960, 885, 950, 1040, 1130, 1507],
         [530, 590, 660, 730, 820, 750, 840, 934, 1030, 1230, 1030, 1150, 1280, 1400, 1950],
         [640, 730, 830, 940, 1010, 980, 1090, 1210, 1350, 1480, 1280, 1430, 1590, 1780, 2350],
+        [760, 865, 985, 1110, 1240, 1150, 1280, 1420, 1600, 1780, 1510, 1700, 1890, 2090, 2770],
+        [900, 1030, 1160, 1300, 1480, 1360, 1510, 1680, 1890, 2110, 1810, 2020, 2250, 2500, 3320],
     ];
     static double WaveShare(int t, int w, string key, Func<int,int> hp)
     {
@@ -30,8 +34,9 @@ partial class Program
     }
     static void CheckRoster()
     {
+        Check(stages.Length == stageCount && chapters.Length == stageCount && waveHp.Length == stageCount && runes.Length == stageCount, "Arena definitions");
         var used = stages.SelectMany(a => a.Waves).SelectMany(x => x).ToHashSet();
-        Check(pool.Count == 100 && used.SetEquals(pool.Keys) && pool.Values.Select(x => x.Param).Distinct().Count() == 100, "Roster coverage");
+        Check(pool.Count == 135 && used.SetEquals(pool.Keys) && pool.Values.Select(x => x.Param).Distinct().Count() == 135, "Roster coverage");
         string[] areas = ["m10", "m11", "m12", "m13", "m14", "m15", "m16", "m18", "m30", "m31", "m32", "m34", "m60"];
         using var aliases = System.Text.Json.JsonDocument.Parse(File.ReadAllText(sb + "Aliases/ER/Characters.json"));
         var baseModels = aliases.RootElement.EnumerateArray()

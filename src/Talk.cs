@@ -26,7 +26,7 @@ partial class Program
                 ESD.CommandCall SetFlag(int flag) => new ESD.CommandCall(1, 11, Number(flag), new byte[] { 0x41, 0xA1 });
                 machine[9].EntryCommands = [SetFlag(yes)];
                 machine[9].Conditions = [new ESD.Condition(24, new byte[] { 0x41, 0xA1 })];
-                int[] targets = [5, 6, 10, 11, 12, 13];
+                int[] targets = [5, 6, 10, 11, 12, 13, 14, 16];
                 for (int t = 0; t < stages.Length; t++)
                 {
                     // Conditional AddTalkListData: GetEventFlag(Top(t)) == 1.
@@ -46,7 +46,7 @@ partial class Program
             {
                 machine[0].Conditions[0].TargetState = 9;
                 machine[9].EntryCommands.Clear();
-                machine[9].EntryCommands.Add(new ESD.CommandCall(1, 22, Number(merchant + j * 100), Number(merchant + j * 100 + 99)));
+                machine[9].EntryCommands.Add(new ESD.CommandCall(1, 22, Number(merchant + j * shopRange), Number(merchant + j * shopRange + shopRange - 1)));
                 machine[9].Conditions[0].TargetState = 24;
             }
             e.StateGroups[2147483647][2].EntryCommands[0].Arguments[0] = Number(button + 1 + j);
@@ -99,17 +99,17 @@ partial class Program
                     Add(msg + 21, ru ? "В Круглом столе открыты кузница и лавка оружейника" : "Hewg and the Armorer are ready at Roundtable Hold");
                     Add(msg + 22, ru ? "В Круглом столе появился Хранитель праха" : "Ash Keeper unlocked at Roundtable Hold");
                     Add(msg + 3, ru ? "Великая битва  |  Поговорите с Глашатаем" : "The Great Battle  |  Speak to the Herald");
-                    Add(msg + 4, ru ? "Великая битва окончена. Все шесть арен покорены!" : "The Great Battle is won. All six arenas conquered!");
+                    Add(msg + 4, ru ? "Великая битва окончена. Все восемь арен покорены!" : "The Great Battle is won. All eight arenas conquered!");
                     Add(msg + 5, ru ? "Арена пройдена. Следующая арена открыта!" : "Arena cleared. Next arena unlocked!");
                     Add(msg + 6, ru ? "Ни одной волны не пройдено." : "No waves cleared.");
                 }
-                for (int t = 0; t < 6; t++)
+                for (int t = 0; t < stageCount; t++)
                 {
                     var a = stages[t];
                     if (id == 33)
                         Add(msg + 30 + t, ru ? $"{t + 1}. {a.Ru} · 15 волн" : $"{t + 1}. {a.En} · 15 waves");
                     if (id == 34)
-                        Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / 6  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / 6  ·  {a.En}\nBegin at wave one?");
+                        Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / 8  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / 8  ·  {a.En}\nBegin at wave one?");
                     for (int w = 1; w <= 15; w++)
                     {
                         int key = msg + 100 + t * 20 + w;
@@ -129,7 +129,7 @@ partial class Program
             b.Write(target + path);
             var check = BND4.Read(target + path);
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 206 : 18))
+            if (count != (file == "menu" ? 270 : 24))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }
