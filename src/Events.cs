@@ -124,15 +124,17 @@ partial class Program
         back.Position = new(-305.236f, -19.889f, -297.818f);
         back.Shape = new MSB.Shape.Sphere(2.25f);
         a.Regions.Others.Add(back);
-        var spots = new[] { new Vector3(-328.40f, -21.96f, -304.70f), new Vector3(-325.90f, -21.96f, -313.06f), new Vector3(-318.76f, -21.96f, -312.75f), new Vector3(-320.51f, -21.98f, -303.88f) };
+        var spots = new[] { new Vector3(-328.40f, -21.96f, -304.70f), new Vector3(-325.90f, -21.96f, -313.06f), new Vector3(-318.76f, -21.96f, -312.75f), new Vector3(-320.51f, -21.98f, -303.88f),
+            new Vector3(-328.65f, -21.96f, -309.35f), new Vector3(-315.48f, -21.96f, -306.00f),
+            new Vector3(-325.10f, -21.96f, -302.10f) };
         for (int j = 0; j <= vendorCount; j++)
         {
-            var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == new[] { 11100730, 11100725, 11100750, 11100735 }[j]).DeepCopy();
+            var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == new[] { 11100730, 11100725, 11100750, 11100735, 11100710, 11100745, 11100740 }[j]).DeepCopy();
             npc.EntityID = (uint)(herald + j);
             npc.Name = "c0000_" + (9700 + j);
             npc.InstanceID = 9700 + j;
             npc.Position = spots[j];
-            npc.Rotation = new(0, new[] { 115f, -32f, 38f, -165f }[j], 0);
+            npc.Rotation = new(0, new[] { 115f, -32f, 38f, -165f, 77f, -105f, 158f }[j], 0);
             npc.TalkID = 689001110 + j * 1000000;
             npc.WalkRouteName = null;
             Array.Clear(npc.EntityGroupIDs);
@@ -171,10 +173,10 @@ partial class Program
             I(2004, 15, id, B(1));
             Label(4 + j);
         }
-        Goto(8, smith);
+        Goto(11, smith);
         Enable(11100715, 0);
         I(2004, 29, 11100715, B(1));
-        Label(8);
+        Label(11);
         Wait(1.0f);
         // The old final boss now opens the seventh arena, never the eighth.
         SkipOff(oldVictory, 1);

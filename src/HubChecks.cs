@@ -28,6 +28,11 @@ partial class Program
         var es = BND4.Read(target + talkPath);
         var reg2 = SFUtil.DecryptERRegulation(target + "regulation.bin");
         var stock = Table("ShopLineupParam", reg2).Rows.Where(x => x.ID >= merchant && x.ID < merchant + vendorCount * shopRange).ToList();
+        var traders = a.Parts.Enemies.Where(x => x.EntityID >= herald && x.EntityID <= herald + vendorCount).ToList();
+        Check(traders.Select(x => x.CharaInitID).Distinct().Count() == 7 && traders.Select(x => x.TalkID).Distinct().Count() == 7, "Unique merchants");
+        foreach (var x in traders)
+        foreach (var y in traders.Where(y => y.EntityID > x.EntityID))
+            Check(System.Numerics.Vector3.Distance(x.Position, y.Position) >= 3, "Vendor spacing");
         Check(stock.Count == stockList.Length, "Shop count");
         for (int j = 0; j <= vendorCount; j++)
         {
@@ -141,18 +146,20 @@ partial class Program
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
         CheckMarket(stock);
-        WriteLine("VERIFIED 1280 hub paths, death reset, 4 NPCs, 3 shop ranges and spawn point.");
+        WriteLine("VERIFIED 1280 hub paths, death reset, 7 NPCs, 6 shop ranges and spawn point.");
     }
 
     static void CheckMarket(List<PARAM.Row> stock)
     {
-        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 421, "Duplicate item");
+        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 427, "Duplicate item");
+        for (int v = 0; v < vendorCount; v++)
+            Check(stockList.Any(o => o.Vendor == v && o.Release == VendorFlag(v + 1)), "Empty shop on unlock");
         var rare = rareWeapons.Concat(bonusWeapons).SelectMany(a => a).ToHashSet();
         Check(rare.Count == 48 && rare.SetEquals(stockList.Where(o => o.BossWeapon).Select(o => o.Id)), "Boss inventory");
         Check(stockList.Select(o => o.Release).Distinct().Count() == 25, "Stock gates");
         var arms = stockList.Where(o => o.Type == 0 && (o.Id < 24000000 || o.Id >= 33000000 && o.Id < 50000000)).ToList();
         Check(arms.Count == 305 && arms.Any(o => o.Id == 11010000 && o.Vendor == 0 && o.Rank == 1), "Weapon pool and club unlock");
-        Check(stockList.All(o => o.Tier > 0 || o.Wave >= new[] { 1, 10, 5 }[o.Vendor]), "Vendor not yet unlocked");
+        Check(stockList.All(o => o.Tier > 0 || o.Wave >= new[] { 1, 10, 5, 1, 10, 1 }[o.Vendor]), "Vendor not yet unlocked");
         for (int t = 0; t < stageCount; t++)
         {
             Check(stockList.Count(o => o.Tier == t && o.BossWeapon) == 6, "Arena boss inventory");
@@ -193,6 +200,6 @@ partial class Program
                 && V("sellQuantity") == -1 && V("setNum") == 1 && V("costType") == 0
                 && V("eventFlag_forRelease") == o.Release && V("eventFlag_forStock") == 0, "Stock row " + id);
         }
-        WriteLine("VERIFIED 421 offers, 25 permanent unlocks and 48 boss weapons with both purchase and drop paths.");
+        WriteLine("VERIFIED 427 offers, 25 permanent unlocks and 48 boss weapons with both purchase and drop paths.");
     }
 }

@@ -121,9 +121,12 @@ partial class Program
                 if (id == 32)
                 {
                     Add(msg, ru ? "Глашатай · Великая битва" : "Herald · The Great Battle");
-                    Add(msg + 1, ru ? "Интендант · Снаряжение" : "Quartermaster · Equipment");
-                    Add(msg + 2, ru ? "Хранитель праха · Пепел и духи" : "Ash Keeper · Arts and spirits");
-                    Add(msg + 9, ru ? "Оружейник · Доспехи и камни" : "Armorer · Arms and upgrades");
+                    Add(msg + 41, ru ? "Оружейник · Оружие и броня" : "Armorer · Arms and armor");
+                    Add(msg + 42, ru ? "Хранитель праха · Пепел и духи" : "Ash Keeper · Arts and spirits");
+                    Add(msg + 43, ru ? "Коллекционер · Оружие боссов" : "Collector · Boss weapons");
+                    Add(msg + 44, ru ? "Наставник · Заклинания" : "Tutor · Spells and catalysts");
+                    Add(msg + 45, ru ? "Ювелир · Талисманы" : "Jeweler · Talismans");
+                    Add(msg + 46, ru ? "Интендант · Расходники и камни" : "Quartermaster · Supplies and stones");
                 }
                 if (id == 33)
                 {
@@ -134,9 +137,9 @@ partial class Program
                 {
                     Add(msg + 23, ru ? "Арена пройдена. Возвращение в Круглый стол" : "Arena cleared. Returning to Roundtable Hold");
                     Add(msg + 7, ru ? "Переход через 3 секунды. Отойдите для отмены." : "Travel in 3 seconds. Step away to cancel.");
-                    Add(msg + 20, ru ? "В Круглом столе появился Интендант" : "Quartermaster unlocked at Roundtable Hold");
-                    Add(msg + 21, ru ? "В Круглом столе открыты кузница и лавка оружейника" : "Hewg and the Armorer are ready at Roundtable Hold");
-                    Add(msg + 22, ru ? "В Круглом столе появился Хранитель праха" : "Ash Keeper unlocked at Roundtable Hold");
+                    Add(msg + 20, ru ? "Открыты Оружейник, Наставник и Интендант" : "Armorer, Tutor and Quartermaster unlocked");
+                    Add(msg + 21, ru ? "Открыты Коллекционер и кузнец Хью" : "Collector and Hewg unlocked");
+                    Add(msg + 22, ru ? "Открыты Хранитель праха и Ювелир" : "Ash Keeper and Jeweler unlocked");
                     Add(msg + 3, ru ? "Благодать в центре стола  |  Выбор арены у Глашатая" : "Grace at the table  |  Speak to the Herald to fight");
                     Add(msg + 4, ru ? "Великая битва окончена. Все восемь арен покорены!" : "The Great Battle is won. All eight arenas conquered!");
                     Add(msg + 5, ru ? "Арена пройдена. Следующая арена открыта!" : "Arena cleared. Next arena unlocked!");
@@ -168,7 +171,7 @@ partial class Program
             b.Write(target + path);
             var check = BND4.Read(target + path);
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 271 : 24))
+            if (count != (file == "menu" ? 274 : 24))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

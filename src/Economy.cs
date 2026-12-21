@@ -48,7 +48,7 @@ partial class Program
         for (int j = 0; j <= vendorCount; j++)
         {
             var b = CopyRow("ActionButtonParam", 6000, button + j);
-            Set(b, "textId", msg + (j == 3 ? 9 : j));
+            Set(b, "textId", msg + (j == 0 ? 0 : 40 + j));
             Set(b, "allowAngle", 120);
         }
         for (int i = 3000; i <= 3009; i++)
