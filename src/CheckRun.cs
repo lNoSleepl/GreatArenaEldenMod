@@ -156,7 +156,7 @@ partial class Program
             var goods = new List<PARAM.Row>();
             while (items.TryGetValue(key++, out var r))
                 goods.Add(r);
-            Check(v(goods[0], "lotItemId01") == runes[t] && v(goods[0], "lotItemNum01") == count + count / 5, "Rune stack");
+            Check(v(goods[0], "lotItemId01") == runes[t] && v(goods[0], "lotItemNum01") == new[] { 0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 7, 8, 8, 9 }[count], "Rune stack");
             if (count >= 5)
                 Check(v(goods[1], "lotItemId01") == 10100 + t && v(goods[1], "lotItemNum01") == count / 5, "Stone stack");
             if (count == 15)

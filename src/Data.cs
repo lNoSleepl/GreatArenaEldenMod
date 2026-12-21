@@ -170,7 +170,7 @@ W("4383+4384+4491 4490+4383 7000+7000b+4384 3350+4491+7000 4603 3300+7000c 3300b
     const int hubReady = 11102428;
     const int attempt = 11100454, finalClear = 11100455, firstTier = 11100460, lastTier = 11100468, lastWave = 11100476;
     const int spawnSignal = 11102400, randomSlot = 11102420;
-    static int Amount(int w) => w + w / 5;
+    static int Amount(int w) => (w + w / 5 + 1) / 2; // Round half a golden rune up, including wave one.
     static int PartialLot(int t, int w) => lot + t * 1000 + w * 10;
     static int PriorLot(int t) => lot + t * 1000 + 200;
 }

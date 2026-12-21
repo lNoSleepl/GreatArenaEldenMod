@@ -35,10 +35,9 @@ partial class Program
             if (j == 0)
             {
                 var states = ESD.Read(es.Files.Single(x => x.Name.EndsWith("t" + npc.TalkID + ".esd")).Bytes).StateGroups[2147483644];
-                Check(states[2].EntryCommands.Count == stageCount + 3 && states[4].Conditions.Count == stageCount + 3 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
-                Check(Int(states[2].EntryCommands[^2].Arguments[1], 1) == 15000540
-                    && states[4].Conditions[^2].TargetState == 17 && states[17].EntryCommands.Single().CommandID == 31
-                    && states[17].Conditions.Single().TargetState == 24, "Herald level up");
+                Check(states[2].EntryCommands.Count == stageCount + 2 && states[4].Conditions.Count == stageCount + 2 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
+                Check(!states[2].EntryCommands.Any(c => c.Arguments.Any(a => a.SequenceEqual(Number(15000540))))
+                    && !states[4].Conditions.Any(c => c.TargetState == 17), "Unexpected Herald level up");
                 Check(states[4].Conditions.Last().TargetState == 7 && states[7].Conditions[0].TargetState == 24, "Leave");
                 for (int t = 0; t < stageCount; t++)
                 {
