@@ -48,6 +48,8 @@ partial class Program
         var npc = map.Parts.Enemies.Where(x => possible.Contains((int)x.EntityID))
             .ToDictionary(x => (int)x.EntityID, x => x.NPCParamID);
         var original = npc.Where(x => x.Key < d.Base + extraActor).Select(x => x.Value).Order().ToArray();
+        if (w % 5 == 0)
+            CheckBossBars(moves, npc.Keys.Where(id => id < d.Base + extraActor).Order().ToArray());
         Test(original.Length == d.Waves[w - 1].Length, "base roster");
         // Outcomes: reach both thresholds, lethal burst before 70%, lethal burst after 70%.
         for (int players = 1; players <= 6; players++)
@@ -147,7 +149,9 @@ partial class Program
             var host = RunPeer(false);
             var peer = RunPeer(true);
             Test(host.SequenceEqual(peer), $"desync {players} {outcome} {slot}");
-            int start = w == 15 ? 1 : w % 5 == 0 ? size : expected[d.Waves[w - 1].Length - 1][size - 1];
+            int start = w == 15 ? 1 : expected[d.Waves[w - 1].Length - 1][size - 1];
+            if (w % 5 == 0)
+                Test(host.Keys.Count(id => original.Contains(npc[id])) == original.Length, "Boss count");
             if (w % 5 != 0)
             {
                 var copies = Enumerable.Range(0, size).SelectMany(_ => original).Order();

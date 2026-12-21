@@ -159,7 +159,8 @@ partial class Program
                 I(2004, 20, id);
             }
             if (w % 5 == 0)
-                I(2003, 11, (sbyte)1, ids[0], (short)0, key);
+                for (short bar = 0; bar < ids.Length; bar++)
+                    I(2003, 11, (sbyte)1, ids[bar], bar, key);
             Wait(0.6f);
             foreach (int id in ids)
                 I(4, 0, (sbyte)1, id, B(1), (sbyte)0, 1f);
@@ -167,7 +168,8 @@ partial class Program
             EndIf(death);
             Alive();
             if (w % 5 == 0)
-                I(2003, 11, (sbyte)0, ids[0], (short)0, key);
+                for (short bar = 0; bar < ids.Length; bar++)
+                    I(2003, 11, (sbyte)0, ids[bar], bar, key);
             Flag(cleared + w - 1);
             Reset(lastTier, lastWave + 14);
             Flag(lastTier + t);

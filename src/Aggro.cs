@@ -55,11 +55,15 @@ partial class Program
                 int beforeBonus = (int)Math.Round(Math.Max(45, Math.Round(share * scale)) * (w % 5 == 0 ? 1.12 : 1.15));
                 int finalHp = val(npc[m.NPCParamID], "hp");
                 Check(Math.Abs(finalHp - beforeBonus * 1.15) < 0.501, "HP " + m.EntityID);
+                if (t == 1 && w == 5) Check(c == "W" && finalHp == 664, "White wolf HP");
                 totals[t,w - 1] += finalHp;
                 Check(m.ModelName == $"c{u.Param / 10000:D4}" && originalBrains.Rows.Any(row => row.ID == u.Think), $"Actor {c}");
                 report.Add($"{t + 1};{w};{u.Ru};{m.EntityID};{beforeBonus};{finalHp};{m.ThinkParamID};{c};{u.Param};{m.ModelName};{u.Map};{u.Think};{Chapter(t,w,true)}");
             }
         }
+        // Compare boss HP per individual when checking progression across arenas.
+        Check(totals[1,4] == 1328, "White wolf pair total");
+        totals[1,4] /= 2;
         var changed = Table("NpcThinkParam", archive);
         changed.Rows.RemoveAll(x => x.ID >= thinkBase && x.ID < thinkBase + pool.Count);
         Check(changed.Write().SequenceEqual(originalBrains.Write()), "Vanilla AI changed");

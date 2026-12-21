@@ -67,7 +67,8 @@ partial class Program
             else if (w < 15)
             {
                 for (int p = 2; p <= 4; p++)
-                    Add(Guard(guards[t][(p - 2 + (w == 10 ? 1 : 0)) % 4]), p, 0);
+                for (int j = 0; j < original.Length; j++)
+                    Add(Guard(guards[t][((p - 2) * original.Length + j + (w == 10 ? 1 : 0)) % 4]), p, 0);
             }
             else
             {
@@ -187,7 +188,8 @@ partial class Program
         SpawnTeam(d, w, team, 0);
         int key = msg + 100 + t * 20 + w;
         if (w % 5 == 0)
-            I(2003, 11, (sbyte)1, team[0].Id, (short)0, key);
+            for (short bar = 0; bar < d.Waves[w - 1].Length; bar++)
+                I(2003, 11, (sbyte)1, team[bar].Id, bar, key);
         Wait(0.6f);
         if (w == 15)
         {
@@ -207,7 +209,8 @@ partial class Program
         Label(13);
         IfFlag(complete + w - 1);
         if (w % 5 == 0)
-            I(2003, 11, (sbyte)0, team[0].Id, (short)0, key);
+            for (short bar = 0; bar < d.Waves[w - 1].Length; bar++)
+                I(2003, 11, (sbyte)0, team[bar].Id, bar, key);
         Flag(spawnSignal + w - 1, 0);
         Stop();
     }

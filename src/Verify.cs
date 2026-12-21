@@ -11,6 +11,13 @@ partial class Program
     }
     static int Int(byte[] a, int offset = 0) => BitConverter.ToInt32(a, offset);
     static EMEVD Built(string name) => EMEVD.Read(target + evPath(name));
+    static void CheckBossBars(Event e, int[] group)
+    {
+        for (short bar = 0; bar < group.Length; bar++)
+        foreach (byte visible in new byte[] { 0, 1 })
+            Check(e.Instructions.Count(i => i.Bank == 2003 && i.ID == 11 && i.ArgData[0] == visible
+                && Int(i.ArgData,4) == group[bar] && BitConverter.ToInt16(i.ArgData,8) == bar) == 1, "Boss bar slot");
+    }
     static void Verify()
     {
         var layout = JsonDocument.Parse(File.ReadAllText(sb + "EMEVD/Layouts/ER.json"));
@@ -63,6 +70,11 @@ partial class Program
                 Check(e.Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == spawnSignal + w - 1), "Trigger");
                 var group = move.Instructions.Where(i => i.Bank == 2004 && i.ID == 5 && i.ArgData[4] == 1).Select(i => Int(i.ArgData)).ToArray();
                 Check(group.Length == d.Waves[w - 1].Length, "Group size");
+                if (w % 5 == 0)
+                {
+                    CheckBossBars(e, group);
+                    bcount += group.Length;
+                }
                 seq.AddRange(group);
                 ValidateMoves(a, move, d, w, group);
             }
@@ -76,8 +88,6 @@ partial class Program
                 Check(e.Instructions.Count(i => i.Bank == 4 && i.ID == 0 && Int(i.ArgData, 4) == id) == 1, "Kill gate");
                 mobs++;
             }
-            Check(e.Instructions.Count(i => i.Bank == 2003 && i.ID == 11 && i.ArgData[0] == 1) == 3, "Boss bars");
-            bcount += 3;
             foreach (bool single in new[] { false, true })
             for (int from = 0; from <= 15; from++)
             {

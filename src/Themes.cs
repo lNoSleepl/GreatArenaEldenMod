@@ -19,7 +19,7 @@ partial class Program
     // Split it in proportion to the original NPCs. High-HP imports cannot cause an accidental spike.
     static readonly int[][] waveHp = [
         [85, 147, 162, 192, 220, 210, 265, 295, 345, 445, 360, 400, 465, 540, 582],
-        [205, 248, 290, 340, 400, 370, 418, 501, 560, 664, 570, 625, 702, 780, 973],
+        [205, 248, 290, 340, 800, 370, 418, 501, 560, 664, 570, 625, 702, 780, 973],
         [325, 368, 415, 460, 555, 500, 566, 635, 720, 840, 730, 795, 870, 940, 1210],
         [454, 505, 575, 640, 670, 630, 715, 795, 875, 960, 885, 950, 1040, 1130, 1507],
         [530, 590, 660, 730, 820, 750, 840, 934, 1030, 1230, 1030, 1150, 1280, 1400, 1950],
@@ -53,7 +53,13 @@ partial class Program
             for (int i = 0; i < 15; i++)
             {
                 if (i % 5 == 4)
-                    Check(waves[i].Length == 1 && bosses.Add(waves[i][0]), "Distinct bosses");
+                {
+                    if (t == 1 && i == 4)
+                        Check(waves[i].SequenceEqual(new[] { "W", "W" }), "White wolf pair");
+                    else
+                        Check(waves[i].Length == 1, "Single boss");
+                    Check(bosses.Add(waves[i][0]), "Distinct boss encounters");
+                }
                 else
                 {
                     Check(waves[i].Length is >= 1 and <= 3, "Wave capacity");
