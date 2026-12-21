@@ -10,11 +10,16 @@ partial class Program
             && System.Numerics.Vector3.Distance(actor.Position, site.Position) < 0.5f, "Central grace placement");
         Check(script.Events.Single(e => e.ID == 0).Instructions.Count(i => i.Bank == 2009 && i.ID == 3
             && Int(i.ArgData) == graceId && Int(i.ArgData, 4) == graceAsset) == 1, "Grace registration");
+        Check(script.Events.Single(e => e.ID == 0).Instructions.Count(i => i.Bank == 2000 && i.ID == 0
+            && Int(i.ArgData, 4) == tableGraceEvent) == 1, "Missing Roundtable prompt initializer");
+        var mode = script.Events.Single(e => e.ID == tableGraceEvent);
+        Check(mode.Instructions.Any(i => i.Bank == 2003 && i.ID == 69 && Int(i.ArgData, 4) == tableGraceMode
+            && i.ArgData[8] == 1), "Missing synchronized Roundtable interaction flag");
         var init = script.Events.Single(e => e.ID == 11102490).Instructions.TakeWhile(i => i.Bank != 1001).ToList();
         foreach (int flag in new[] { graceId, graceWarp, 4680, 4699 })
             Check(init.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == flag && i.ArgData[8] == 1), "Grace flag " + flag);
         Check(init.Any(i => i.Bank == 2004 && i.ID == 5 && Int(i.ArgData) == graceActor && i.ArgData[4] == 1), "Grace disabled");
-        WriteLine("VERIFIED central Roundtable grace and level-up gates.");
+        WriteLine("VERIFIED Roundtable grace, synchronized table prompt and level-up gates.");
     }
     static void CheckHub()
     {

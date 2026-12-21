@@ -94,6 +94,8 @@ partial class Program
     const int pickArena = 11100520, singleArena = 11100528;
     static int Top(int t) => unlocked + t;
     const int graceActor = 11100950, graceAsset = 11101950, graceId = 11100000, graceWarp = 71190;
+    // Native event selects the Roundtable prompt (6102/6103) instead of the small field grace.
+    const int tableGraceEvent = 11100790, tableGraceMode = 11102790;
     static void Lobby()
     {
         var a = Map(hub);
@@ -101,7 +103,7 @@ partial class Program
         var ctor = s.Events.Single(x => x.ID == 0);
         var pre = s.Events.Single(x => x.ID == 50);
         Check(ctor.Parameters.Count == 0 && pre.Parameters.Count == 0, "Hub constructor parameters");
-        ctor.Instructions.RemoveAll(i => i.Bank == 2000 && !(i.ID == 0 && Int(i.ArgData, 4) is 11100020 or 11100030 or 11100031 or 11102600 or 11102602 or 11102605 or 11102606 or 11102620 or 11103700));
+        ctor.Instructions.RemoveAll(i => i.Bank == 2000 && !(i.ID == 0 && Int(i.ArgData, 4) is 11100020 or 11100030 or 11100031 or 11102600 or 11102602 or 11102605 or 11102606 or 11102620 or 11103700 or tableGraceEvent));
         pre.Instructions.RemoveAll(i => i.Bank == 2000 && Int(i.ArgData, 4) == 11100680);
         var inactive = a.Parts.Enemies.Where(x => x.EntityID != graceActor && x.EntityID != 11100140 && x.EntityID != 11100715 && x.EntityID != 11100775).ToList();
         foreach (var extra in inactive)
