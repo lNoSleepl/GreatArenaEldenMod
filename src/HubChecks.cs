@@ -118,13 +118,21 @@ partial class Program
 
     static void CheckMarket(List<PARAM.Row> stock)
     {
-        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 180, "Duplicate item");
+        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 198, "Duplicate item");
         var rare = rareWeapons.SelectMany(a => a).ToHashSet();
-        Check(rare.Count == 18 && stockList.All(o => o.Type != 0 || !rare.Contains(o.Id)), "Rare exclusivity");
-        Check(stockList.Select(o => o.Release).Distinct().Count() == 18, "Stock gates");
+        Check(rare.Count == 18 && rare.SetEquals(stockList.Where(o => o.BossWeapon).Select(o => o.Id)), "Boss inventory");
+        Check(stockList.Select(o => o.Release).Distinct().Count() == 19, "Stock gates");
         for (int t = 0; t < 6; t++)
         {
-            Check(stockList.Count(o => o.Tier == t) == 30, "Arena stock");
+            Check(stockList.Count(o => o.Tier == t) == 33, "Arena stock");
+            for (int w = 5; w <= 15; w += 5)
+            {
+                var item = stockList.Single(o => o.Type == 0 && o.Id == Rare(t, w));
+                int gate = w == 15 ? (t == 5 ? won : Top(t + 1)) : StockFlag(t, w / 5);
+                Check(item.BossWeapon && item.Vendor == 2 && item.Tier == t && item.Wave == w
+                    && item.Release == gate, "Boss shop unlock");
+                Check(item.Price == income[t] * (w switch { 5 => 36, 10 => 45, _ => 54 }), "Boss price");
+            }
             var ins = Built(stages[t].Map).Events.Single(e => e.ID == stages[t].Base + 2420).Instructions;
             int wave = 0;
             var gates = new List<int>();
@@ -132,6 +140,7 @@ partial class Program
             {
                 int id = Int(i.ArgData, 4);
                 if (id >= lastWave && id < lastWave + 15) wave = id - lastWave + 1;
+                if (id == (t == 5 ? won : Top(t + 1))) Check(wave == 15, "Early final boss sale");
                 if (id == StockFlag(t, 1) || id == StockFlag(t, 2) || t == 0 && id == gear)
                 {
                     Check(id == StockFlag(t, wave / 5), "Wrong stock phase");
@@ -150,6 +159,6 @@ partial class Program
                 && V("sellQuantity") == -1 && V("setNum") == 1 && V("costType") == 0
                 && V("eventFlag_forRelease") == o.Release && V("eventFlag_forStock") == 0, "Stock row " + id);
         }
-        WriteLine("VERIFIED 180 offers, 18 permanent unlocks and 18 exclusive weapons.");
+        WriteLine("VERIFIED 198 offers, 19 permanent unlocks and 18 boss weapons with both purchase and drop paths.");
     }
 }

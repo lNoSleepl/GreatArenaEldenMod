@@ -5,12 +5,12 @@ using static System.Console;
 partial class Program
 {
     // Price is in runes per item. Rank 1-18 corresponds to three unlocks per arena.
-    record Offer(int Rank, int Vendor, int Type, int Id, int Price)
+    record Offer(int Rank, int Vendor, int Type, int Id, int Price, bool BossWeapon = false)
     {
         public int Tier => (Rank - 1) / 3;
         public int Step => (Rank - 1) % 3;
-        public int Wave => Step == 0 ? (Tier == 0 ? 1 : 0) : Step * 5;
-        public int Release => StockFlag(Tier, Step);
+        public int Wave => BossWeapon ? (Step + 1) * 5 : Step == 0 ? (Tier == 0 ? 1 : 0) : Step * 5;
+        public int Release => Wave == 15 ? (Tier == 5 ? won : Top(Tier + 1)) : StockFlag(Tier, Wave / 5);
     }
     const int vendorCount = 3, stockBase = 11100500;
     static readonly string[] vendors = ["Интендант", "Хранитель праха", "Оружейник"];
@@ -33,6 +33,16 @@ partial class Program
     static int Chance(int w) => dropOdds[w / 5 - 1];
     static string OddsText(int w) => w % 5 == 0 ? $"{Chance(w) / 10}%" : "";
     static string RareName(int tier, int w) => w % 5 == 0 ? titles[0][Rare(tier,w)] : "";
+    // Reuse the permanent boss clear flags. Prices are 2, 2.5 and 3 full arena payouts.
+    static IEnumerable<Offer> BossOffers()
+    {
+        for (int t = 0; t < rareWeapons.Length; t++)
+        for (int step = 0; step < 3; step++)
+        {
+            int price = income[t] * Amount(15) * (4 + step) / 2;
+            yield return new Offer(t * 3 + step + 1, 2, 0, rareWeapons[t][step], price, true);
+        }
+    }
     static readonly Offer[] stockList = [
         // Rank, vendor (0 quartermaster, 1 ash keeper, 2 armorer), equip type, ID, price.
         // Arena 1
@@ -221,6 +231,7 @@ partial class Program
         new(18, 0, 0, 3090000, 54500), // Двуручник тёмной луны
         new(18, 1, 3, 207000, 60000), // Прах Ложной Слезы
         new(18, 2, 0, 3140000, 60000), // Богохульный клинок
+        .. BossOffers()
     ];
 
     static string Kind(int type,int id) => type switch
@@ -251,7 +262,7 @@ partial class Program
     {
         var stats = equipTables.Select(n => Table(n,reg).Rows.ToDictionary(r => r.ID)).ToArray();
         var spells = Table("Magic",reg).Rows.ToDictionary(r => r.ID);
-        var records = new List<string>();
+        var records = new List<(Offer Item, string Line)>();
         string header = "Ранг силы;Арена;Локация;После волны;Источник;Категория;Предмет;Цена в рунах;Шанс;Требования;Параметры базы;ID;Тип игры;Флаг открытия";
         string Format(int type,int id,int tier,int wave,int rank,string source,string price,string odds,string flag)
         {
@@ -286,23 +297,23 @@ partial class Program
                 info=V("consumeMP")>0 ? $"{V("consumeMP")} ОК" : V("consumeHP")>0 ? $"{V("consumeHP")} ОЗ" : "";
             return string.Join(';',rank,tier+1,stages[tier].Ru,wave,source,Kind(type,id),name,price,odds,attrs,info,id,type,flag);
         }
-        for(int t=0;t<6;t++)
+        for (int t = 0; t < 6; t++)
+            Check(Convert.ToInt32(stats[3][runes[t]]["sellValue"].Value) == income[t], "Rune income");
+        foreach (var item in stockList)
         {
-            Check(Convert.ToInt32(stats[3][runes[t]]["sellValue"].Value)==income[t],"Rune income");
-            foreach(var item in stockList.Where(x=>x.Tier==t))
-            {
-                Check(item.Price>Convert.ToInt32(stats[item.Type][item.Id]["sellValue"].Value),"Resale exploit "+item.Id);
-                Sell(item);
-                records.Add(Format(item.Type,item.Id,t,item.Wave,item.Rank,vendors[item.Vendor],item.Price.ToString(),"",item.Release.ToString()));
-            }
-            for(int w=5;w<=15;w+=5)
-                records.Add(Format(0,Rare(t,w),t,w,t*3+w/5,"Награда", "",OddsText(w),""));
+            Check(item.Price > Convert.ToInt32(stats[item.Type][item.Id]["sellValue"].Value), "Resale exploit " + item.Id);
+            Sell(item);
+            string odds = item.BossWeapon ? OddsText(item.Wave) : "";
+            records.Add((item, Format(item.Type, item.Id, item.Tier, item.Wave, item.Rank,
+                vendors[item.Vendor], item.Price.ToString(), odds, item.Release.ToString())));
         }
-        var ordered=records.OrderBy(r=>int.Parse(r.Split(';')[0])).ToArray();
-        void Export(string file,Func<string,bool> include) => File.WriteAllLines(target+"../"+file+".csv",ordered.Where(include).Prepend(header),new UTF8Encoding(true));
-        Export("Market",_=>true);
-        Export("Shop",r=>!r.Contains(";Награда;"));
-        Export("RareWeapons",r=>r.Contains(";Награда;"));
+        var ordered = records.OrderBy(r => r.Item.Rank).ThenBy(r => r.Item.Price).ToArray();
+        void Export(string file, Func<Offer, bool> include) =>
+            File.WriteAllLines(target + "../" + file + ".csv",
+                ordered.Where(r => include(r.Item)).Select(r => r.Line).Prepend(header), new UTF8Encoding(true));
+        Export("Market", _ => true);
+        Export("Shop", _ => true);
+        Export("RareWeapons", item => item.BossWeapon);
     }
     static void Sell(Offer item)
     {
