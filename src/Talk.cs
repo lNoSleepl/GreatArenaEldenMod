@@ -39,6 +39,11 @@ partial class Program
                     machine[state].EntryCommands = [SetFlag(pickArena + t), SetFlag(yes)];
                     machine[state].Conditions = [new ESD.Condition(24, new byte[] { 0x41, 0xA1 })];
                 }
+                // Offer the native level-up screen even if rest is unavailable.
+                machine[2].EntryCommands.Add(new ESD.CommandCall(1, 19, Number(10), Number(15000540), Number(-1)));
+                machine[4].Conditions.Add(new ESD.Condition(17, new byte[] { 0xAF, 0x4A, 0x95, 0xA1 }));
+                machine[17].EntryCommands = [new ESD.CommandCall(1, 31)];
+                machine[17].Conditions = [new ESD.Condition(24, Convert.FromHexString("7B4A4086A64195A67A4085A64095984095A1"))];
                 machine[2].EntryCommands.Add(leave);
                 machine[4].Conditions.Add(back);
             }
@@ -98,7 +103,7 @@ partial class Program
                     Add(msg + 20, ru ? "В Круглом столе появился Интендант" : "Quartermaster unlocked at Roundtable Hold");
                     Add(msg + 21, ru ? "В Круглом столе открыты кузница и лавка оружейника" : "Hewg and the Armorer are ready at Roundtable Hold");
                     Add(msg + 22, ru ? "В Круглом столе появился Хранитель праха" : "Ash Keeper unlocked at Roundtable Hold");
-                    Add(msg + 3, ru ? "Великая битва  |  Поговорите с Глашатаем" : "The Great Battle  |  Speak to the Herald");
+                    Add(msg + 3, ru ? "Благодать в центре стола  |  Выбор арены у Глашатая" : "Grace at the table  |  Speak to the Herald to fight");
                     Add(msg + 4, ru ? "Великая битва окончена. Все восемь арен покорены!" : "The Great Battle is won. All eight arenas conquered!");
                     Add(msg + 5, ru ? "Арена пройдена. Следующая арена открыта!" : "Arena cleared. Next arena unlocked!");
                     Add(msg + 6, ru ? "Ни одной волны не пройдено." : "No waves cleared.");

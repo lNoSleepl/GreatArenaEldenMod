@@ -151,6 +151,8 @@ partial class Program
     {
         Check(File.ReadAllBytes(target + "regulation.bin").SequenceEqual(File.ReadAllBytes(party + "regulation.bin")), "Coop balance");
         var s = EMEVD.Read(party + evPath(hub));
+        CheckGrace(s, MSBE.Read(party + mapPath(hub)));
+        Check(File.ReadAllBytes(target + talkPath).SequenceEqual(File.ReadAllBytes(party + talkPath)), "Party level-up dialogue");
         var awards = s.Events.Single(e => e.ID == 11102493).Instructions;
         Check(awards[0].Bank == 1003 && awards[0].ID == 6 && awards[0].ArgData[1] == 1, "Host payout guard");
         Check(!awards.Any(i => i.Bank == 2003 && i.ID == 4) && awards.Count(i => i.Bank == 2003 && i.ID == 36) == Built(hub).Events.Single(e => e.ID == 11102493).Instructions.Count(i => i.Bank == 2003 && i.ID == 4), "Party rewards");

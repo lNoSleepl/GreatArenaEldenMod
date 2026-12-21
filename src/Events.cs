@@ -93,6 +93,7 @@ partial class Program
     }
     const int pickArena = 11100520, singleArena = 11100528;
     static int Top(int t) => unlocked + t;
+    const int graceActor = 11100950, graceAsset = 11101950, graceId = 11100000, graceWarp = 71190;
     static void Lobby()
     {
         var a = Map(hub);
@@ -102,7 +103,7 @@ partial class Program
         Check(ctor.Parameters.Count == 0 && pre.Parameters.Count == 0, "Hub constructor parameters");
         ctor.Instructions.RemoveAll(i => i.Bank == 2000 && !(i.ID == 0 && Int(i.ArgData, 4) is 11100020 or 11100030 or 11100031 or 11102600 or 11102602 or 11102605 or 11102606 or 11102620 or 11103700));
         pre.Instructions.RemoveAll(i => i.Bank == 2000 && Int(i.ArgData, 4) == 11100680);
-        var inactive = a.Parts.Enemies.Where(x => x.EntityID != 11100950 && x.EntityID != 11100140 && x.EntityID != 11100715 && x.EntityID != 11100775).ToList();
+        var inactive = a.Parts.Enemies.Where(x => x.EntityID != graceActor && x.EntityID != 11100140 && x.EntityID != 11100715 && x.EntityID != 11100775).ToList();
         foreach (var extra in inactive)
         {
             extra.TalkID = 0;
@@ -139,6 +140,15 @@ partial class Program
             a.Parts.Enemies.Add(npc);
         }
         New(s, 11102490);
+        // Native Roundtable grace and t000001000. Reapply the leveling gates on
+        // every visit, including saves that skipped the introductory chapel.
+        Flag(graceId);
+        Flag(graceWarp);
+        Flag(4680);
+        Flag(4699);
+        Enable(graceActor, 1);
+        I(2004, 29, graceActor, B(0));
+        I(2004, 15, graceActor, B(1));
         Flag(joined);
         Flag(unlocked);
         Reset(active, active + lastStage);

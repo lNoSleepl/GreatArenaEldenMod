@@ -2,10 +2,25 @@ using SoulsFormats;
 using static System.Console;
 partial class Program
 {
+    static void CheckGrace(EMEVD script, MSBE map)
+    {
+        var actor = map.Parts.Enemies.Single(x => x.EntityID == graceActor);
+        var site = map.Parts.Assets.Single(x => x.EntityID == graceAsset);
+        Check(actor.TalkID == 1000 && site.ModelName == "AEG099_060"
+            && System.Numerics.Vector3.Distance(actor.Position, site.Position) < 0.5f, "Central grace placement");
+        Check(script.Events.Single(e => e.ID == 0).Instructions.Count(i => i.Bank == 2009 && i.ID == 3
+            && Int(i.ArgData) == graceId && Int(i.ArgData, 4) == graceAsset) == 1, "Grace registration");
+        var init = script.Events.Single(e => e.ID == 11102490).Instructions.TakeWhile(i => i.Bank != 1001).ToList();
+        foreach (int flag in new[] { graceId, graceWarp, 4680, 4699 })
+            Check(init.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == flag && i.ArgData[8] == 1), "Grace flag " + flag);
+        Check(init.Any(i => i.Bank == 2004 && i.ID == 5 && Int(i.ArgData) == graceActor && i.ArgData[4] == 1), "Grace disabled");
+        WriteLine("VERIFIED central Roundtable grace and level-up gates.");
+    }
     static void CheckHub()
     {
         var s = Built(hub);
         var a = MSBE.Read(target + mapPath(hub));
+        CheckGrace(s, a);
         var entry = s.Events.Single(x => x.ID == 11102490).Instructions;
         var prompt = s.Events.Single(x => x.ID == 11102491).Instructions;
         var n = entry.Single(i => i.Bank == 2003 && i.ID == 23);
@@ -20,7 +35,10 @@ partial class Program
             if (j == 0)
             {
                 var states = ESD.Read(es.Files.Single(x => x.Name.EndsWith("t" + npc.TalkID + ".esd")).Bytes).StateGroups[2147483644];
-                Check(states[2].EntryCommands.Count == stageCount + 2 && states[4].Conditions.Count == stageCount + 2 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
+                Check(states[2].EntryCommands.Count == stageCount + 3 && states[4].Conditions.Count == stageCount + 3 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
+                Check(Int(states[2].EntryCommands[^2].Arguments[1], 1) == 15000540
+                    && states[4].Conditions[^2].TargetState == 17 && states[17].EntryCommands.Single().CommandID == 31
+                    && states[17].Conditions.Single().TargetState == 24, "Herald level up");
                 Check(states[4].Conditions.Last().TargetState == 7 && states[7].Conditions[0].TargetState == 24, "Leave");
                 for (int t = 0; t < stageCount; t++)
                 {
