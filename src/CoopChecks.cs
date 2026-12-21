@@ -1,20 +1,68 @@
 using SoulsFormats;
+using System.Text.Json;
 using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
-    static void CheckSharedPositions(Event moves, Arena d, int w)
+    static int partyChecks;
+    static readonly Lazy<Dictionary<(int, int), int[]>> coopLengths = new(() =>
     {
-        var ins = moves.Instructions;
-        for (int slot = 0; slot < 8; slot++)
-        for (int mask = 0; mask < 1 << d.Waves[w - 1].Length; mask++)
+        using var layout = JsonDocument.Parse(File.ReadAllText(sb + "EMEVD/Layouts/ER.json"));
+        return layout.RootElement.GetProperty("Classes").EnumerateArray().SelectMany(b =>
+            b.GetProperty("Instructions").EnumerateArray().Select(i => (b:b.GetProperty("Bank").GetInt32(),
+                n:i.GetProperty("ID").GetInt32(), sizes:i.GetProperty("Lengths").EnumerateArray().Select(l => l.GetInt32()).ToArray())))
+            .ToDictionary(x => (x.b, x.n), x => x.sizes);
+    });
+    static void CheckPartyWave(EMEVD s, MSBE map, Event moves, Arena d, int w)
+    {
+        string where = d.Map + "/" + w;
+        void Test(bool ok, string reason) => Check(ok, $"{where}: {reason}");
+        if (w == 1)
         {
+            var reserved = Enumerable.Range(partyFlags, phases + 4 - partyFlags)
+                .Concat(Enumerable.Range(shared, 15 * places)).ToHashSet();
+            var hubEvents = EMEVD.Read(party + evPath(hub)).Events;
+            Test(!hubEvents.Any(e => reserved.Contains((int)e.ID)), "hub event / party flag conflict");
+            Test(!reserved.Contains(hubReady) && !reserved.Overlaps(Enumerable.Range(spawnSignal, 15))
+                && !reserved.Overlaps(Enumerable.Range(randomSlot, 8)), "party signal conflict");
+        }
+        var ins = moves.Instructions;
+        var labels = ins.Select((i, index) => (i, index)).Where(x => x.i.Bank == 1014).ToDictionary(x => x.i.ID, x => x.index);
+        foreach (var i in ins)
+            Test(coopLengths.Value.TryGetValue((i.Bank,i.ID), out var sizes) && sizes.Contains(i.ArgData.Length), $"layout {i.Bank}[{i.ID}]");
+        var ctor = s.Events.Single(e => e.ID == 0).Instructions;
+        var fight = s.Events.Single(e => e.ID == d.Base + 2420).Instructions;
+        Test(fight.Count(i => i.Bank == 3 && i.ID == 0 && Int(i.ArgData,4) == spawnSignal + w - 1 && i.ArgData[1] == 0) == 1, "wave handshake");
+        Test(!fight.Any(i => i.Bank == 4 && i.ID == 0), "stale solo kill gate");
+        var possible = ins.Where(i => i.Bank == 2004 && i.ID == 5).Select(i => Int(i.ArgData)).ToHashSet();
+        foreach (int actor in possible)
+        {
+            Test(map.Parts.GetEntries().Count(p => p.EntityID == actor) == 1, "missing or conflicting actor");
+            var mob = map.Parts.Enemies.Single(x => x.EntityID == actor);
+            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base+4600 && x.EntityID < d.Base+4700 &&
+                x.NPCParamID == mob.NPCParamID && x.ModelName == mob.ModelName && x.ThinkParamID == mob.ThinkParamID), "actor stats");
+            Test(ctor.Any(i => i.Bank == 2004 && i.ID == 5 && Int(i.ArgData) == actor && i.ArgData[4] == 0), "actor not hidden");
+        }
+        var zones = map.Regions.Others.Where(x => x.EntityID >= CoopZone(d,0) && x.EntityID < CoopZone(d,0) + places).ToDictionary(x => (int)x.EntityID);
+        Test(zones.Count == 12 && zones.Values.Select(x => x.Position).Distinct().Count() == 12, "spawn ring");
+        int[][] expected = [[1,2,3,4], [2,3,5,6], [3,5,7,9]];
+        // Outcomes: reach both thresholds, lethal burst before 70%, lethal burst after 70%.
+        for (int players = 1; players <= 6; players++)
+        for (int slot = -12; slot < 8; slot++)
+        for (int outcome = 0; outcome < (w == 15 ? 3 : 1); outcome++)
+        {
+            // The sixth case exercises a multiplayer lobby whose count has not updated yet.
+            int size = players == 6 ? 2 : Math.Min(players,4);
+            int clients = players == 6 ? 0 : players - 1;
             var sent = new HashSet<int>();
-            Dictionary<int, int> Simulate(bool guest)
+            Dictionary<int,(int point,int phase)> RunPeer(bool guest)
             {
                 var flags = new HashSet<int>(sent) { spawnSignal + w - 1 };
-                var coords = new Dictionary<int, int>();
-                int j = 0;
-                bool ready = false;
+                var coords = new Dictionary<int,(int point,int phase)>();
+                var enabled = new HashSet<int>();
+                var awake = new HashSet<int>();
+                var killed = new HashSet<int>();
+                bool ready = false, lethal = false, finished = false;
+                int phase = 0, boss = -1;
                 for (int k = 0; k < ins.Count; k++)
                 {
                     var i = ins[k];
@@ -22,59 +70,80 @@ partial class Program
                     switch ((i.Bank, i.ID))
                     {
                         case (1003, 105):
-                            if (guest)
-                                k = ins.FindIndex(b => b.Bank == 1014 && b.ID == a[0]);
+                            if (a[1] == 1 ? guest : players > 1)
+                            {
+                                if (guest && a[0] is 7 or 10) phase++;
+                                k = labels[a[0]];
+                            }
+                            break;
+                        case (1003, 9):
+                            Test(!guest && a[1] == 3, "client count authority");
+                            if (clients < a[2]) k += a[0];
+                            break;
+                        case (1000, 103): k = labels[a[0]]; break;
+                        case (1003, 101):
+                            if (flags.Contains(Int(a,4)) == (a[1] == 1)) k = labels[a[0]];
                             break;
                         case (2003, 17):
-                            Check(!guest, "Guest RNG");
+                            Test(!guest && slot >= 0, "formation RNG");
                             flags.Add(Int(a) + slot);
                             break;
                         case (1003, 1):
-                            if (flags.Contains(Int(a, 4)) == (a[1] == 1))
-                                k += a[0];
+                            if (flags.Contains(Int(a,4)) == (a[1] == 1)) k += a[0];
                             break;
                         case (1003, 5):
-                            if (guest)
-                                k += a[0];
+                            if (guest) k += a[0];
                             break;
                         case (1003, 202):
-                            if ((mask & (1 << j++)) == 0)
-                                k += a[0];
+                            Test(!guest && a[1] == 0, "host exclusion");
+                            if (slot >= 0 || Int(a,8) != CoopZone(d,-1-slot)) k += a[0];
                             break;
                         case (2003, 69):
-                            Check(!guest, "Guest write");
-                            sent.Add(Int(a, 4));
-                            flags.Add(Int(a, 4));
+                            Test(!guest && sent.Add(Int(a,4)), "duplicate or client flag");
+                            flags.Add(Int(a,4));
                             break;
                         case (3, 0):
-                            if (a[0] == 255)
-                                ready |= flags.Contains(Int(a, 4));
+                            if (a[0] == 255) ready |= flags.Contains(Int(a,4));
+                            else Test(flags.Contains(Int(a,4)), "missing signal");
                             break;
                         case (0, 0):
-                            Check(ready, "No formation");
+                            if (a[2] == 255) { Test(ready, "missing selection"); ready = false; }
+                            if (a[2] == 1) Test(killed.SetEquals(enabled), "kill gate");
                             break;
-                        case (1000, 3):
-                            k += a[0];
+                        case (2004, 28): Test(!guest, "guest authority"); break;
+                        case (2004, 5): Test(enabled.Add(Int(a)), "duplicate spawn"); break;
+                        case (2004, 41): coords.Add(Int(a), (Int(a,8),phase)); break;
+                        case (2004, 1): if (a[4] == 1) awake.Add(Int(a)); break;
+                        case (2003, 11): if (a[0] == 1) boss = Int(a,4); break;
+                        case (4, 2):
+                            Test(!guest && Int(a,4) == boss && a[8] == 5, "boss HP gate");
+                            if (a[0] == 254)
+                            {
+                                phase++;
+                                Test(BitConverter.ToSingle(a,12) == (phase == 1 ? .70f : .35f), "HP threshold");
+                                lethal |= outcome == phase;
+                            }
+                            else Test(a[0] == 2 && BitConverter.ToSingle(a,12) == 0, "lethal check");
                             break;
-                        case (2004, 28):
-                            Check(!guest, "Guest authority");
-                            break;
-                        case (2004, 41):
-                            coords.Add(Int(a), Int(a, 8));
-                            break;
+                        case (1000, 101): if (lethal) k = labels[a[0]]; break;
+                        case (4, 0): if (a[0] == 1) killed.Add(Int(a,4)); break;
+                        case (2003, 66): finished = Int(a,4) == spawnSignal + w - 1 && a[8] == 0; break;
                     }
                 }
+                Test(finished && flags.Contains(complete + w - 1), "no completion");
+                Test(enabled.SetEquals(coords.Keys) && awake.SetEquals(enabled), "AI or position");
+                Test(coords.Values.Select(x => x.point).Distinct().Count() == enabled.Count && coords.Values.All(x => zones.ContainsKey(x.point)), "overlapping placements");
+                if (slot < 0) Test(!coords.Values.Any(x => x.point == CoopZone(d,-1-slot)), "host overlap");
                 return coords;
             }
-            var host = Simulate(false);
-            var peer = Simulate(true);
-            Check(host.Count == d.Waves[w - 1].Length && host.SequenceEqual(peer), "Different placements");
-            int idx = 0;
-            foreach (int region in host.Values)
-            {
-                Check(region == Zone(d, slot + 3 * idx + ((mask >> idx) & 1)), "Wrong fallback");
-                idx++;
-            }
+            var host = RunPeer(false);
+            var peer = RunPeer(true);
+            Test(host.SequenceEqual(peer), $"desync {players} {outcome} {slot}");
+            int start = w == 15 ? 1 : w % 5 == 0 ? size : expected[d.Waves[w - 1].Length - 1][size - 1];
+            Test(host.Values.Count(x => x.phase == 0) == start, $"wrong starting size p={players} slot={slot} expected={start} got={host.Count} flags={string.Join(',',sent)}");
+            Test(host.Values.Count(x => x.phase == 1) == (w == 15 && size > 1 && outcome != 1 ? size : 0), "first reinforcement");
+            Test(host.Values.Count(x => x.phase == 2) == (w == 15 && size > 1 && outcome == 0 ? 1 : 0), "second reinforcement");
+            partyChecks++;
         }
     }
 }

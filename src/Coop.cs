@@ -69,60 +69,24 @@ partial class Program
         }
         s.Write(party + evPath(hub));
     }
-    static void CoopPositions(EMEVD s, Arena d, int w)
-    {
-        var id = d.Base + 2430 + w;
-        var group = s.Events.Single(x => x.ID == id).Instructions.Where(i => i.Bank == 2004 && i.ID == 5 && i.ArgData[4] == 1).Select(i => Int(i.ArgData)).ToArray();
-        Rebuild(s, id);
-        int pick = shared + (w - 1) * 11;
-        IfFlag(spawnSignal + w - 1);
-        ToGuest(0);
-        Reset(randomSlot, randomSlot + 7);
-        I(2003, 17, randomSlot, randomSlot + 7, B(1));
-        for (int k = 0; k < 8; k++)
-        {
-            SkipOff(randomSlot + k, group.Length * 2 + 1);
-            for (int j = 0; j < group.Length; j++)
-            {
-                I(1003, 202, B(1), B(0), 10000, Zone(d, k + j * 3), 1);
-                Net(pick + 8 + j);
-            }
-            Net(pick + k);
-        }
-        Label(0);
-        AwaitAny(pick, 8);
-        Wait(0.20f);
-        foreach (int enemy in group)
-        {
-            Enable(enemy, 1);
-            I(1003, 5, B(1), (sbyte)1);
-            I(2004, 28, enemy, 8192);
-            I(2004, 34, enemy, B(1), (sbyte)0);
-        }
-        for (int k = 0; k < 8; k++)
-        {
-            SkipOff(pick + k, group.Length * 4);
-            for (int j = 0; j < group.Length; j++)
-            {
-                int point = k + j * 3;
-                I(1003, 1, B(2), B(1), B(0), pick + 8 + j);
-                I(2004, 41, group[j], B(1), Zone(d, point), -1);
-                I(1000, 3, B(1));
-                I(2004, 41, group[j], B(1), Zone(d, point + 1), -1);
-            }
-        }
-        I(1001, 1, 3);
-        Flag(spawnSignal + w - 1, 0);
-        Stop();
-    }
     static void CoopArena(int t)
     {
         var d = stages[t];
         var s = Built(d.Map);
         var zero = s.Events.Single(x => x.ID == 0);
-        Prefix(zero, () => Reset(shared, shared + 164));
+        var teams = PreparePartyMap(d, t);
+        Prefix(zero, () =>
+        {
+            Reset(partyFlags, phases + 3);
+            Reset(shared, shared + 15 * places - 1);
+            foreach (var f in teams.SelectMany(team => team).Where(f => f.Id != f.Source))
+            {
+                Enable(f.Id, 0);
+                Brain(f.Id, 0);
+            }
+        });
         for (int w = 1; w <= 15; w++)
-            CoopPositions(s, d, w);
+            CoopPositions(s, d, t, w, teams[w - 1]);
         var watcher = s.Events.Single(x => x.ID == d.Base + 2421);
         // A downed host can spectate. Seamless handles the party wipe and respawn.
         foreach (var i in watcher.Instructions)
@@ -132,9 +96,21 @@ partial class Program
         var code = fight.Instructions.ToList();
         Rebuild(s, d.Base + 2420);
         Wait(3f);
+        // The wave event now owns AI, boss bars, and the entire kill gate.
+        bool inCombat = false;
+        int replaced = 0;
         foreach (var i in code)
         {
             var arg = i.ArgData;
+            if (inCombat)
+            {
+                if (!(i.Bank == 2003 && i.ID == 66 && Int(arg, 4) >= cleared && Int(arg, 4) < cleared + 15))
+                    continue;
+                inCombat = false;
+                replaced++;
+            }
+            if (i.Bank == 3 && i.ID == 0 && Int(arg, 4) >= spawnSignal && Int(arg, 4) < spawnSignal + 15)
+                inCombat = true;
             if (i.Bank == 1003 && i.ID == 2 && Int(arg, 4) == death)
                 continue;
             if (i.Bank == 4 && i.ID == 0 && Int(arg, 4) == 10000)
@@ -153,6 +129,7 @@ partial class Program
                 Share(i);
             ev.Instructions.Add(i);
         }
+        Check(replaced == 15 && !inCombat, "Coop wave conversion");
         s.Write(party + evPath(d.Map));
     }
     static void BuildCoop()
@@ -184,13 +161,14 @@ partial class Program
             s = EMEVD.Read(party + evPath(d.Map));
             Check(lobby.Count(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + 997) == 2, "Host and guest routes");
             Check(!s.Events.Single(e => e.ID == d.Base + 2420).Instructions.Any(i => i.Bank == 1003 && i.ID == 2 && Int(i.ArgData, 4) == death), "Spectator stall");
+            var map = MSBE.Read(party + mapPath(d.Map));
             for (int w = 1; w <= 15; w++)
             {
                 var moves = s.Events.Single(e => e.ID == d.Base + 2430 + w);
-                Check(moves.Instructions.Count(i => i.Bank == 2004 && i.ID == 34) == d.Waves[w - 1].Length, "Network update count");
-                CheckSharedPositions(moves, d, w);
+                CheckPartyWave(s, map, moves, d, w);
             }
         }
-        WriteLine("Co-op validated: 6 guest routes, 90 shared formations, one host payout path.");
+        WriteLine($"Simulated {partyChecks} co-op encounters with host and guest.");
+        WriteLine("Co-op validated: 6 guest routes, 90 party waves, one host payout path.");
     }
 }

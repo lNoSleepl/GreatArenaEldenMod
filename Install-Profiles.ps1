@@ -18,7 +18,7 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
         Copy-Item -LiteralPath (Join-Path $SeamlessDir $name) -Destination $coop -Recurse -Force
     }
     $ini = Get-Content -LiteralPath (Join-Path $SeamlessDir 'ersc_settings.ini') -Raw
-    $options = @{cooppassword=$password;save_file_extension='gba';allow_invaders=0;always_spectate_on_death=1;death_debuffs=0}
+    $options = @{cooppassword=$password;save_file_extension='gba';allow_invaders=0;always_spectate_on_death=1;death_debuffs=0;enemy_health_scaling=0;boss_health_scaling=0}
     foreach ($key in $options.Keys) {
         $pattern = '(?m)^' + $key + ' *= *[^\r\n]*'
         if ([regex]::Matches($ini,$pattern).Count -ne 1) {throw "Unexpected Seamless setting: $key"}

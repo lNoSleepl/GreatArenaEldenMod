@@ -11,13 +11,15 @@ findstr /x /c:"start_online = false" GreatBattle-Coop.me3 >nul || goto fail
 findstr /c:"SeamlessCoop/ersc.dll" GreatBattle-Coop.me3 >nul || goto fail
 findstr /x /c:"save_file_extension = gba" SeamlessCoop\ersc_settings.ini >nul || goto fail
 findstr /r /b /c:"cooppassword = [a-zA-Z0-9]" SeamlessCoop\ersc_settings.ini >nul || goto fail
-echo Great Battle - Seamless Co-op - ER0000.gba
+findstr /x /c:"enemy_health_scaling = 0" SeamlessCoop\ersc_settings.ini >nul || goto fail
+findstr /x /c:"boss_health_scaling = 0" SeamlessCoop\ersc_settings.ini >nul || goto fail
+echo Great Battle 0.6 - Seamless Co-op - ER0000.gba
 echo Both players need the same version and session password.
 "loader\bin\me3.exe" launch -p "GreatBattle-Coop.me3"
 if errorlevel 1 pause
 exit /b
 :fail
-echo Missing game files, wrong save extension or missing password.
+echo Missing game files, incorrect HP scaling, save extension or missing password.
 echo Check SeamlessCoop\ersc_settings.ini or run Setup.cmd again.
 pause
 exit /b 1

@@ -3,14 +3,14 @@ using System.Numerics;
 partial class Program
 {
     static List<string> spawnDump = new() { "Арена;Точка;X;Y;Z;Запасная точка" };
-    static Vector3[] Ring(Arena d, int t)
+    static Vector3[] Ring(Arena d, int t, int count = 8)
     {
         float[] length = [12.5f, 11.5f, 10.7f, 10.3f, 12f, 10.0f], width = [12f, 12.5f, 10.6f, 8.8f, 12.8f, 10.0f];
         var fwd = Vector3.Normalize(new Vector3(d.Center.X - d.Start.X, 0, d.Center.Z - d.Start.Z));
         var side = new Vector3(-fwd.Z, 0, fwd.X);
-        return Enumerable.Range(0, 8).Select(k =>
+        return Enumerable.Range(0, count).Select(k =>
         {
-            float rad = MathF.PI * k / 4;
+            float rad = MathF.PI * k / (count / 2);
             var p = d.Start + fwd * (length[t] * MathF.Cos(rad)) + side * (width[t] * MathF.Sin(rad));
             p.Y = t switch
             {
