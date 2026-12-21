@@ -160,7 +160,7 @@ partial class Program
                     Add(msg + 43, ru ? "Коллекционер · Оружие боссов" : "Collector · Boss weapons");
                     Add(msg + 44, ru ? "Наставник · Заклинания" : "Tutor · Spells and catalysts");
                     Add(msg + 45, ru ? "Ювелир · Талисманы" : "Jeweler · Talismans");
-                    Add(msg + 46, ru ? "Интендант · Расходники и камни" : "Quartermaster · Supplies and stones");
+                    Add(msg + 46, ru ? "Торговец · Расходники и камни" : "Merchant · Supplies and stones");
                 }
                 if (id == 33)
                 {
@@ -171,7 +171,7 @@ partial class Program
                 {
                     Add(msg + 23, ru ? "Арена пройдена. Возвращение в Круглый стол" : "Arena cleared. Returning to Roundtable Hold");
                     Add(msg + 7, ru ? "Переход через 3 секунды. Отойдите для отмены." : "Travel in 3 seconds. Step away to cancel.");
-                    Add(msg + 20, ru ? "Открыты Оружейник, Наставник и Интендант" : "Armorer, Tutor and Quartermaster unlocked");
+                    Add(msg + 20, ru ? "Открыты Оружейник, Наставник и Торговец" : "Armorer, Tutor and Merchant unlocked");
                     Add(msg + 21, ru ? "Открыты Коллекционер и кузнец Хью" : "Collector and Hewg unlocked");
                     Add(msg + 22, ru ? "Открыты Хранитель праха и Ювелир" : "Ash Keeper and Jeweler unlocked");
                     Add(msg + 3, ru ? "Благодать в центре стола  |  Выбор арены у Глашатая" : "Grace at the table  |  Speak to the Herald to fight");

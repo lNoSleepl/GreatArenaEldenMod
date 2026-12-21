@@ -25,7 +25,7 @@ partial class Program
         public int Release => Wave == 15 ? (Tier == lastStage ? won : Top(Tier + 1)) : StockFlag(Tier, Wave / 5);
     }
     const int vendorCount = 6, shopRange = 300, bonusOdds = 10, stockBase = 11100500;
-    static readonly string[] vendors = ["Оружейник", "Хранитель праха", "Коллекционер", "Наставник", "Ювелир", "Интендант"];
+    static readonly string[] vendors = ["Оружейник", "Хранитель праха", "Коллекционер", "Наставник", "Ювелир", "Торговец"];
     static readonly string[] equipTables = ["EquipParamWeapon","EquipParamProtector","EquipParamAccessory","EquipParamGoods","EquipParamGem"];
     static readonly int[] income = [200, 400, 800, 1600, 2500, 5000, 7500, 10000];
     static readonly int[] dropOdds = [20, 30, 50];
