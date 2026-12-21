@@ -57,6 +57,17 @@ partial class Program
             if (j > 0)
             {
                 var talk = ESD.Read(es.Files.Single(x => x.Name.EndsWith("t" + npc.TalkID + ".esd")).Bytes);
+                if (j == 2)
+                {
+                    var m = talk.StateGroups[2147483644];
+                    Check(Int(m[0].Conditions[0].Evaluator, 2) == Top(2) && m[0].Conditions.Last().TargetState == 9
+                        && m[4].Conditions[0].TargetState == 9 && m[4].Conditions[1].TargetState == 5, "Keeper options");
+                    Check(m[13].EntryCommands.Any(c => c.CommandID == 113)
+                        && m[11].Conditions.Single().TargetState == 24 && m[12].Conditions.Last().TargetState == 24
+                        && m[15].Conditions.First().TargetState == 16 && m[15].Conditions.Last().TargetState == 24
+                        && m[16].EntryCommands.Single().CommandID == 52
+                        && Int(m[16].EntryCommands.Single().Arguments[1], 1) == 8185, "Rebirth and cancellation");
+                }
                 var open = talk.StateGroups[2147483644][9].EntryCommands.Single();
                 int left = Int(open.Arguments[0], 1), right = Int(open.Arguments[1], 1);
                 Check(stock.Count(x => x.ID >= left && x.ID <= right) == stockList.Count(o => o.Vendor == j - 1) && left == merchant + shopRange * (j - 1) && right == left + shopRange - 1, "Wrong vendor inventory");

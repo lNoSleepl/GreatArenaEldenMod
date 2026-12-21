@@ -48,6 +48,7 @@ partial class Program
                 machine[9].EntryCommands.Clear();
                 machine[9].EntryCommands.Add(new ESD.CommandCall(1, 22, Number(merchant + j * shopRange), Number(merchant + j * shopRange + shopRange - 1)));
                 machine[9].Conditions[0].TargetState = 24;
+                if (j == 1) AddRebirth(e);
             }
             e.StateGroups[2147483647][2].EntryCommands[0].Arguments[0] = Number(button + 1 + j);
             var name = source.Name.Replace("600001110", tid.ToString());
@@ -63,6 +64,41 @@ partial class Program
                 throw new Exception("Shop command");
             WriteLine("OK " + Path.GetFileName(f.Name) + " " + BitConverter.ToInt32(x.Arguments[0], 1));
         }
+    }
+    static void AddRebirth(ESD talk)
+    {
+        var m = talk.StateGroups[2147483644];
+        ESD.Condition Go(int target, string expr = "41A1") => new ESD.Condition(target, Convert.FromHexString(expr));
+        byte[] available = [0x4F, 0x82, .. BitConverter.GetBytes(Top(2)), 0x85, 0x41, 0x95, 0xA1];
+        m[0].Conditions = [new ESD.Condition(8, available), Go(9)];
+        m[2].EntryCommands = [
+            new ESD.CommandCall(1, 19, Number(1), Number(msg + 40), Number(-1)),
+            new ESD.CommandCall(1, 19, Number(2), Number(22000000), Number(-1)),
+            m[15].EntryCommands.Last()];
+        m[2].Conditions = [Go(3)];
+        var shop = m[4].Conditions[0];
+        shop.TargetState = 9;
+        m[4].Conditions = [shop, Go(5, "AF4295A1"), m[4].Conditions.Last()];
+
+        // Check inventory, ask for confirmation, then wait for the native rebirth screen.
+        const string dialogClosed = "7A4085A64095A1";
+        m[5].Conditions = [Go(10, "6F4382F91F000044414089A64195A1"), Go(11)];
+        m[10].EntryCommands = [new ESD.CommandCall(1, 17, Number(8), Number(22001000), Number(3), Number(4), Number(2))];
+        m[10].Conditions = [Go(12, dialogClosed)];
+        m[11].EntryCommands = [new ESD.CommandCall(1, 17, Number(7), Number(22001002), Number(1), Number(0), Number(1))];
+        m[11].Conditions = [Go(24, dialogClosed)];
+        m[12].Conditions = [Go(13, "5684A64195A1"), Go(24)];
+        m[13].EntryCommands = [
+            new ESD.CommandCall(1, 103, Number(-1), Number(10000), Number(-1), Number(-1)),
+            new ESD.CommandCall(1, 113), new ESD.CommandCall(1, 35)];
+        m[13].Conditions = [Go(14, "826600000084A64194B7826B000000821027000085A6419598A1")];
+        m[14].EntryCommands.Clear();
+        m[14].Conditions = [Go(15, "7B534086A64195A67A4085A64095984095A1")];
+        // Only a committed rebirth consumes the tear.
+        m[15].EntryCommands.Clear();
+        m[15].Conditions = [Go(16, "5C4285A64195A1"), Go(24)];
+        m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
+        m[16].Conditions = [Go(24)];
     }
     static void Localize(bool ru, string suffix = "")
     {
@@ -90,7 +126,10 @@ partial class Program
                     Add(msg + 9, ru ? "Оружейник · Доспехи и камни" : "Armorer · Arms and upgrades");
                 }
                 if (id == 33)
+                {
+                    Add(msg + 40, ru ? "Купить предметы" : "Purchase items");
                     Add(msg + 8, ru ? "Забег с последней открытой арены" : "Run from highest unlocked arena");
+                }
                 if (id == 34)
                 {
                     Add(msg + 23, ru ? "Арена пройдена. Возвращение в Круглый стол" : "Arena cleared. Returning to Roundtable Hold");
@@ -129,7 +168,7 @@ partial class Program
             b.Write(target + path);
             var check = BND4.Read(target + path);
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 270 : 24))
+            if (count != (file == "menu" ? 271 : 24))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

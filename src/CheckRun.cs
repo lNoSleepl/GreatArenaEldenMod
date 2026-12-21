@@ -100,6 +100,22 @@ partial class Program
         var e = hubFile.Events.Single(x => x.ID == 11102493);
         var entry = hubFile.Events.Single(x => x.ID == 11102490);
         Check(!entry.Instructions.Any(i => i.Bank == 2003 && i.ID == 4 && Int(i.ArgData) == 2000), "Flasks at entry");
+        var progress = new HashSet<int> { Top(0) };
+        for (int n = 0; n <= stageCount; n++)
+        {
+            progress.Add(n == stageCount ? won : Top(n));
+            var oldSave = Enumerable.Range(unlocked, Math.Min(n + 1, stageCount)).ToHashSet();
+            if (n == stageCount) oldSave.Add(won);
+            foreach (var flags in new[] { oldSave, progress })
+            {
+                var awards = Collect(e, flags);
+                int stones = flags == oldSave ? n : Math.Min(n, 1);
+                int tears = (flags == oldSave ? n >= 2 : n == 2) ? 1 : 0;
+                Check(awards.Count(x => x == memoryLot) == stones && awards.Count(x => x == tearLot) == tears
+                    && awards.Count == stones + tears && Collect(e, flags).Count == 0, $"Milestone payout {n}");
+            }
+        }
+        WriteLine("VERIFIED first clears, existing saves and repeated visits for 0-8 completed arenas.");
         int cases = 0;
         foreach (bool old in new[] { true, false })
         {
@@ -148,6 +164,9 @@ partial class Program
             }
         }
         int v(PARAM.Row r, string key) => Convert.ToInt32(r[key].Value);
+        foreach (var (key, good) in new[] { (memoryLot, 10030), (tearLot, 8185) })
+            Check(v(items[key], "lotItemId01") == good && v(items[key], "lotItemNum01") == 1
+                && v(items[key], "lotItemCategory01") == 1, "First clear goods");
         for (int t = 0; t < stageCount; t++)
         for (int w = 1; w <= 16; w++)
         {

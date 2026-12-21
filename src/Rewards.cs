@@ -2,6 +2,7 @@ using SoulsFormats;
 partial class Program
 {
     const int extra = lot + 8000;
+    const int milestoneBase = 11100540, memoryLot = extra + 20, tearLot = extra + 30;
     static void MakeLot(int t, int w, int key)
     {
         Lot(key++, runes[t], Amount(w));
@@ -21,6 +22,8 @@ partial class Program
     {
         Lot(extra, 10010);
         Lot(extra + 10, 10020);
+        Lot(memoryLot, 10030);
+        Lot(tearLot, 8185);
         Goto(18, attempt, 0);
         Goto(0, death);
         Goto(0, finalClear);
@@ -64,6 +67,16 @@ partial class Program
             }
         }
         Label(18);
+        // Permanent unlocks also cover characters who cleared these arenas before 0.15.
+        for (int t = 0; t < stageCount; t++)
+        {
+            byte steps = (byte)(t == 1 ? 3 : 2);
+            SkipOff(t == lastStage ? won : Top(t + 1), steps + 1);
+            I(1003, 1, steps, B(1), B(0), milestoneBase + t);
+            Give(memoryLot);
+            if (t == 1) Give(tearLot);
+            Flag(milestoneBase + t);
+        }
         Flag(singleArena, 0);
         Reset(attempt, finalClear);
         Reset(firstTier, lastWave + 14);
