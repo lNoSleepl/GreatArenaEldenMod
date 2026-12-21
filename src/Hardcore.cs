@@ -108,6 +108,40 @@ partial class Program
             archive.Write(path);
         }
     }
+    static string TitleWarning(bool online,bool ru) => online
+        ? (ru ? "ХАРДКОР · После гибели всей группы персонаж будет утерян" : "HARDCORE · Your character will be lost if the whole party dies")
+        : (ru ? "ХАРДКОР · После смерти персонаж будет утерян" : "HARDCORE · Your character will be lost upon death");
+
+    static void TitleMenus(bool online,bool verify)
+    {
+        string root=HardRoot(online);
+        foreach(bool ru in new[]{true,false})
+        foreach(string suffix in new[]{"","_dlc01","_dlc02"})
+        {
+            string rel=(ru?"rusru/":"engus/")+"menu"+suffix+".msgbnd.dcx";
+            string folder=root+"../titles/"+(online?"hardcore-coop/":"hardcore/");
+            string normal=folder+"normal/"+rel;
+            string first=folder+"first/"+rel;
+            FMG.Entry Prompt(FMG fm)=>fm.Entries.Single(e=>e.ID==101000);
+            FMG ReadPrompt(string path)=>FMG.Read(BND4.Read(path).Files.Single(f=>f.ID==203).Bytes);
+            if(!verify)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(normal));
+                Directory.CreateDirectory(Path.GetDirectoryName(first));
+                File.Copy(root+"msg/"+rel,normal,true);
+                var b=BND4.Read(normal);
+                var f=b.Files.Single(f=>f.ID==203);
+                var fm=FMG.Read(f.Bytes);
+                var row=Prompt(fm);
+                row.Text=TitleWarning(online,ru)+"\n"+row.Text;
+                f.Bytes=fm.Write();
+                b.Write(first);
+            }
+            var original=Prompt(ReadPrompt(normal)).Text;
+            Check(!string.IsNullOrWhiteSpace(original) && !original.Contains(TitleWarning(online,ru))
+                && Prompt(ReadPrompt(first)).Text==TitleWarning(online,ru)+"\n"+original,"First launch title "+rel);
+        }
+    }
     static void BuildHardcore()
     {
         foreach (bool online in new[]{false,true})
@@ -127,6 +161,7 @@ partial class Program
                 foreach(bool ru in new[]{true,false}) HardText(root,ru,suffix);
             }
             else File.Copy(HardRoot(false)+"regulation.bin",root+"regulation.bin",true);
+            TitleMenus(online,false);
             HardHub(root,online);
             for(int t=0;t<stageCount;t++) HardArena(root,online,t);
         }

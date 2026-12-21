@@ -39,6 +39,7 @@ partial class Program
         foreach(bool online in new[]{false,true})
         {
             string root=HardRoot(online);
+            TitleMenus(online,true);
             var h=EMEVD.Read(root+evPath(hub));
             if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==11102494));
             var settlement=h.Events.Single(x=>x.ID==11102493);

@@ -13,10 +13,8 @@ internal static class HardcoreLauncher
 {
 #if PARTY
     const string Mode = "Пати", FileName = "ER0000.gbh", Profile = "Hardcore-Party.me3", Package = "hardcore-coop";
-    const string Rule = "Группа выбывает только при полном поражении. Погибший ждёт в режиме наблюдения. Досрочный выход запускает хост для всех.";
 #else
     const string Mode = "Соло", FileName = "GBHC01.sl2", Profile = "Hardcore-Solo.me3", Package = "hardcore";
-    const string Rule = "Одна жизнь. При гибели на арене персонаж выбывает навсегда.";
 #endif
     const string Title = "Great Battle 0.22  |  ХАРДКОР  ·  " + Mode;
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
@@ -99,6 +97,18 @@ internal static class HardcoreLauncher
         File.Replace(temp,path,backup);
         MessageBox.Show("Удалено погибших персонажей: "+removed+". Остальные слоты сохранены.",Title);
     }
+    static void SelectTitle(bool first)
+    {
+        string source="titles/"+Package+(first?"/first/":"/normal/");
+        foreach(string lang in new[]{"rusru","engus"})
+        foreach(string suffix in new[]{"","_dlc01","_dlc02"})
+        {
+            string rel=lang+"/menu"+suffix+".msgbnd.dcx";
+            string dest=Package+"/msg/"+rel;
+            if(!File.ReadAllBytes(source+rel).SequenceEqual(File.ReadAllBytes(dest)))
+                File.Copy(source+rel,dest,true);
+        }
+    }
     static void Prepare()
     {
         string profile=File.ReadAllText(Profile);
@@ -157,11 +167,15 @@ internal static class HardcoreLauncher
         try
         {
             Require(acquired && !IsRunning(),"Сначала закройте игру и предыдущий запуск.");
-            string message=Rule+"\n\nПосле поражения герой будет удалён из "+FileName+" при закрытии игры или следующем запуске. Не переносите сюда других персонажей.\n\nПобеда возвращает к столу. Тёмный знак — потеря 70% добычи, Мимик благодати — 30%.\n\nПодтверждаете запуск хардкора с удалением погибших персонажей?";
-            if(MessageBox.Show(message,Title,MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             ulong account=Steam();
             Prepare();
             Clean(account);
+            string appData=Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string seen=Path.Combine(appData,"GreatBattle",account.ToString(),Package+".title-seen");
+            string save=Path.Combine(appData,"EldenRing",account.ToString(),FileName);
+            bool first=!File.Exists(seen);
+            DateTime beforeLaunch=File.GetLastWriteTimeUtc(save);
+            SelectTitle(first);
             var info=new ProcessStartInfo(@"loader\bin\me3.exe","launch -p "+Profile);
             info.UseShellExecute=false;
             info.CreateNoWindow=true;
@@ -175,7 +189,16 @@ internal static class HardcoreLauncher
                 Require(IsRunning(),"Elden Ring не запустился. Проверьте Steam.");
                 while(IsRunning())Thread.Sleep(1500);
                 Thread.Sleep(2000);
-                if(Steam()==account) Clean(account);
+                if(Steam()==account)
+                {
+                    // Retry on failed launches that never reached a profile save.
+                    if(first && File.Exists(save) && File.GetLastWriteTimeUtc(save)!=beforeLaunch)
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(seen));
+                        File.WriteAllText(seen,"1");
+                    }
+                    Clean(account);
+                }
             }
         }
         catch(Exception ex){MessageBox.Show(ex.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Error);}
