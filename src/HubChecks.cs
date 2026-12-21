@@ -12,9 +12,9 @@ partial class Program
         Check(a.Regions.GetEntries().Any(r => r.EntityID == Int(n.ArgData) && r.GetType().Name == "SpawnPoint"), "No respawn");
         var es = BND4.Read(target + talkPath);
         var reg2 = SFUtil.DecryptERRegulation(target + "regulation.bin");
-        var stock = Table("ShopLineupParam", reg2).Rows.Where(x => x.ID >= merchant && x.ID < merchant + 200).ToList();
-        Check(stock.Count == 50, "Shop count");
-        for (int j = 0; j < 3; j++)
+        var stock = Table("ShopLineupParam", reg2).Rows.Where(x => x.ID >= merchant && x.ID < merchant + vendorCount * 100).ToList();
+        Check(stock.Count == stockList.Length, "Shop count");
+        for (int j = 0; j <= vendorCount; j++)
         {
             var npc = a.Parts.Enemies.Single(x => x.EntityID == herald + j);
             if (j == 0)
@@ -27,7 +27,7 @@ partial class Program
                 var talk = ESD.Read(es.Files.Single(x => x.Name.EndsWith("t" + npc.TalkID + ".esd")).Bytes);
                 var open = talk.StateGroups[2147483644][9].EntryCommands.Single();
                 int left = Int(open.Arguments[0], 1), right = Int(open.Arguments[1], 1);
-                Check(stock.Count(x => x.ID >= left && x.ID <= right) == (j == 1 ? 38 : 12), "Wrong vendor inventory");
+                Check(stock.Count(x => x.ID >= left && x.ID <= right) == stockList.Count(o => o.Vendor == j - 1) && left == merchant + 100 * (j - 1) && right == left + 99, "Wrong vendor inventory");
             }
         }
         for (int tier = 0; tier < 6; tier++)
@@ -83,6 +83,44 @@ partial class Program
             Check(Built(stages[0].Map).Events.Single(x => x.ID == stages[0].Base + 2420).Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == flag), "Unlock");
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
-        WriteLine("VERIFIED 288 hub paths, death reset, 3 NPCs, 2 shop ranges and spawn point.");
+        CheckMarket(stock);
+        WriteLine("VERIFIED 288 hub paths, death reset, 4 NPCs, 3 shop ranges and spawn point.");
+    }
+
+    static void CheckMarket(List<PARAM.Row> stock)
+    {
+        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 180, "Duplicate item");
+        var rare = rareWeapons.SelectMany(a => a).ToHashSet();
+        Check(rare.Count == 18 && stockList.All(o => o.Type != 0 || !rare.Contains(o.Id)), "Rare exclusivity");
+        Check(stockList.Select(o => o.Release).Distinct().Count() == 18, "Stock gates");
+        for (int t = 0; t < 6; t++)
+        {
+            Check(stockList.Count(o => o.Tier == t) == 30, "Arena stock");
+            var ins = Built(stages[t].Map).Events.Single(e => e.ID == stages[t].Base + 2420).Instructions;
+            int wave = 0;
+            var gates = new List<int>();
+            foreach (var i in ins.Where(i => i.Bank == 2003 && i.ID == 66 && i.ArgData[8] == 1))
+            {
+                int id = Int(i.ArgData, 4);
+                if (id >= lastWave && id < lastWave + 15) wave = id - lastWave + 1;
+                if (id == StockFlag(t, 1) || id == StockFlag(t, 2) || t == 0 && id == gear)
+                {
+                    Check(id == StockFlag(t, wave / 5), "Wrong stock phase");
+                    gates.Add(wave);
+                }
+            }
+            Check(gates.SequenceEqual(t == 0 ? new[] { 1, 5, 10 } : new[] { 5, 10 }), "Stock timing");
+        }
+        var slots = new int[vendorCount];
+        foreach (var o in stockList)
+        {
+            int id = merchant + 100 * o.Vendor + slots[o.Vendor]++;
+            var row = stock.Single(r => r.ID == id);
+            int V(string k) => Convert.ToInt32(row[k].Value);
+            Check(o.Price > 0 && V("equipId") == o.Id && V("equipType") == o.Type && V("value") == o.Price
+                && V("sellQuantity") == -1 && V("setNum") == 1 && V("costType") == 0
+                && V("eventFlag_forRelease") == o.Release && V("eventFlag_forStock") == 0, "Stock row " + id);
+        }
+        WriteLine("VERIFIED 180 offers, 18 permanent unlocks and 18 exclusive weapons.");
     }
 }

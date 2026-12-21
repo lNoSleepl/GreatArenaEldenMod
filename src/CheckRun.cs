@@ -158,9 +158,16 @@ partial class Program
                 Check(v(goods[1], "lotItemId01") == 10100 + t && v(goods[1], "lotItemNum01") == count / 5, "Stone stack");
             if (count == 15)
                 Check(v(goods[2], "lotItemId01") == 10160 + t && v(goods[2], "lotItemNum01") == 1, "Somber stone");
-            Check(goods.Count == 1 + (count >= 5 ? 1 : 0) + (count == 15 ? 1 : 0) + (w == 16 ? 0 : 1), "Lot boundary");
-            if (w < 16)
-                Check(v(goods.Last(), "lotItemCategory01") == 2 && v(goods.Last(), "lotItemBasePoint01") == Chance(t, w) && v(goods.Last(), "lotItemBasePoint02") == 1000 - Chance(t, w), "Rare roll");
+            int baseRows = 1 + (count >= 5 ? 1 : 0) + (count == 15 ? 1 : 0);
+            Check(goods.Count == baseRows + count / 5, "Lot boundary");
+            for (int n = 0; n < count / 5; n++)
+            {
+                var row = goods[baseRows + n];
+                int boss = 5 * (n + 1);
+                Check(v(row, "lotItemCategory01") == 2 && v(row, "lotItemId01") == Rare(t, boss)
+                    && v(row, "lotItemNum01") == 1 && v(row, "lotItemBasePoint01") == Chance(boss)
+                    && v(row, "lotItemBasePoint02") == 1000 - Chance(boss) && v(row, "lotItemId02") == 0, "Rare roll");
+            }
         }
         WriteLine($"VERIFIED {placements} formation paths; {cases} end-of-run cases with second claim check, all 96 bundles.");
     }

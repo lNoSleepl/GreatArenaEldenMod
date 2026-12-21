@@ -48,6 +48,6 @@ partial class Program
         VerifyCoop();
         File.WriteAllLines(target + "../Positions.csv", spawnDump, new System.Text.UTF8Encoding(true));
         File.WriteAllLines(target + "../Waves.csv", waves, new System.Text.UTF8Encoding(true));
-        WriteLine($"Built {waves.Count - 1} waves, {market.Count - 1} shop rows");
+        WriteLine($"Built {waves.Count - 1} waves, {stockList.Length} shop rows");
     }
 }

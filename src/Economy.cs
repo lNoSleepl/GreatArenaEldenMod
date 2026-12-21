@@ -8,7 +8,7 @@ partial class Program
     {
         var f = archive.Files.Single(x => Path.GetFileNameWithoutExtension(x.Name) == name);
         var p = PARAM.Read(f.Bytes);
-        var d = PARAMDEF.XmlDeserialize(sb + "PARAM/ER/Defs/" + name.Split('_')[0] + ".xml", true);
+        var d = PARAMDEF.XmlDeserialize(sb + "PARAM/ER/Defs/" + (name == "Magic" ? "MagicParam" : name.Split('_')[0]) + ".xml", true);
         p.ApplyParamdef(d.GetFilteredParamdefForRegulationVersion(ulong.Parse(archive.Version)));
         return p;
     }
@@ -27,26 +27,12 @@ partial class Program
         p.Rows.Add(r);
         return r;
     }
-    static List<string> market = new() { "NPC;Арена;Тип;Предмет;ID;Руны" };
     static Dictionary<int, Dictionary<int, string>> titles = new();
-    static int[] counters = { 0, 0 };
-    static void Sell(int who, int tier, int type, int id, int cost)
-    {
-        int row = merchant + who * 100 + counters[who]++;
-        var r = CopyRow("ShopLineupParam", 100000, row);
-        Set(r, "equipId", id);
-        Set(r, "value", cost);
-        Set(r, "equipType", type);
-        Set(r, "sellQuantity", -1);
-        Set(r, "eventFlag_forStock", 0);
-        Set(r, "eventFlag_forRelease", tier == 0 ? 0 : unlocked + tier);
-        string item = titles[type][id];
-        market.Add($"{(who == 0 ? "Интендант" : "Хранитель праха")};{tier + 1};{new[] { "Оружие", "Доспехи", "Талисман", "Предмет / прах", "Пепел Войны" }[type]};{item};{id};{cost}");
-    }
+    static int[] counters = new int[vendorCount];
     static void Economy()
     {
         var it = BND4.Read(Get("msg/rusru/item.msgbnd.dcx"));
-        foreach (var (typ, num) in new[] { (0, 11), (1, 12), (3, 10), (4, 35) })
+        foreach (var (typ, num) in new[] { (0, 11), (1, 12), (2, 13), (3, 10), (4, 35) })
         {
             var f = it.Files.FirstOrDefault(x => x.ID == num);
             if (typ == 4)
@@ -58,21 +44,11 @@ partial class Program
             }
             titles[typ] = FMG.Read(f.Bytes).Entries.GroupBy(x => x.ID).ToDictionary(g => g.Key, g => g.First().Text);
         }
-        for (int t = 0; t < 6; t++)
-        {
-            foreach (int item in shop[t])
-                Sell(0, t, 0, item, prices[t]);
-            if (t % 2 == 0)
-            for (int i = 0; i < 4; i++)
-                Sell(0, t, 1, armor[t / 2] + i * 100, prices[t] / 2);
-            Sell(1, t, 4, ashes[t], prices[t]);
-            Sell(1, t, 3, spirits[t], prices[t] * 2);
-            Sell(0, t, 3, 10100 + t, prices[t] / 2);
-        }
-        for (int j = 0; j < 3; j++)
+        BuildMarket();
+        for (int j = 0; j <= vendorCount; j++)
         {
             var b = CopyRow("ActionButtonParam", 6000, button + j);
-            Set(b, "textId", msg + j);
+            Set(b, "textId", msg + (j == 3 ? 9 : j));
             Set(b, "allowAngle", 120);
         }
         for (int i = 3000; i <= 3009; i++)
@@ -82,7 +58,6 @@ partial class Program
                 Set(r, c.Def.InternalName, -1);
             Set(r, "equip_Wep_Right", 11010000);
         }
-        File.WriteAllLines(target + "../Shop.csv", market, new System.Text.UTF8Encoding(true));
     }
     static int EnemyStats(int t, int w, string unit, int seq)
     {

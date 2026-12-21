@@ -122,15 +122,15 @@ partial class Program
         back.Position = new(-305.236f, -19.889f, -297.818f);
         back.Shape = new MSB.Shape.Sphere(2.25f);
         a.Regions.Others.Add(back);
-        var spots = new[] { new Vector3(-328.40f, -21.96f, -304.70f), new Vector3(-325.90f, -21.96f, -313.06f), new Vector3(-318.76f, -21.96f, -312.75f) };
-        for (int j = 0; j < 3; j++)
+        var spots = new[] { new Vector3(-328.40f, -21.96f, -304.70f), new Vector3(-325.90f, -21.96f, -313.06f), new Vector3(-318.76f, -21.96f, -312.75f), new Vector3(-320.51f, -21.98f, -303.88f) };
+        for (int j = 0; j <= vendorCount; j++)
         {
-            var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == new[] { 11100730, 11100725, 11100750 }[j]).DeepCopy();
+            var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == new[] { 11100730, 11100725, 11100750, 11100735 }[j]).DeepCopy();
             npc.EntityID = (uint)(herald + j);
             npc.Name = "c0000_" + (9700 + j);
             npc.InstanceID = 9700 + j;
             npc.Position = spots[j];
-            npc.Rotation = new(0, new[] { 115f, -32f, 38f }[j], 0);
+            npc.Rotation = new(0, new[] { 115f, -32f, 38f, -165f }[j], 0);
             npc.TalkID = 689001110 + j * 1000000;
             npc.WalkRouteName = null;
             Array.Clear(npc.EntityGroupIDs);
@@ -148,22 +148,29 @@ partial class Program
         Enable(herald, 1);
         I(2004, 29, herald, B(0));
         I(2004, 15, herald, B(1));
-        for (int j = 1; j <= 2; j++)
+        for (int j = 1; j <= vendorCount; j++)
         {
             int id = herald + j;
             Enable(id, 0);
             I(2004, 29, id, B(1));
-            Goto(4 + j, j == 1 ? gear : spiritsOpen, 0);
+            Goto(4 + j, VendorFlag(j), 0);
             I(2004, 29, id, B(0));
             Enable(id, 1);
             I(2004, 15, id, B(1));
             Label(4 + j);
         }
-        Goto(7, smith);
+        Goto(8, smith);
         Enable(11100715, 0);
         I(2004, 29, 11100715, B(1));
-        Label(7);
+        Label(8);
         Wait(1.0f);
+        // Saves from 0.7 have permanent clear flags but no intermediate stock flags.
+        for (int t = 1; t < 6; t++)
+        {
+            SkipOff(t == 5 ? won : Top(t + 1), 2);
+            Flag(StockFlag(t, 1));
+            Flag(StockFlag(t, 2));
+        }
         Goto(1, gift);
         Lot(lot + 9000, 8590);
         Lot(lot + 9001, 8158);

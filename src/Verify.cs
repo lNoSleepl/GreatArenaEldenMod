@@ -104,7 +104,7 @@ partial class Program
                             if (flag >= lastWave && flag < lastWave + 15 && arg[8] == 1)
                             {
                                 int key = PartialLot(t, flag - lastWave + 1);
-                                Check(items.ContainsKey(key) && items.ContainsKey(key + 1), "Reward lot");
+                                Check(items.ContainsKey(key), "Reward lot");
                                 Check(spawned == guards && guards == d.Waves[from + got.Count].Length, "Wave size");
                                 got.Add(key);
                                 spawned = guards = 0;

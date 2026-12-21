@@ -7,7 +7,7 @@ partial class Program
     {
         var t = BND4.Read(Get(talkPath));
         var source = t.Files.Single(x => x.Name.Contains("600001110"));
-        for (int j = -1; j < 2; j++)
+        for (int j = -1; j < vendorCount; j++)
         {
             int tid = 690001110 + j * 1000000;
             var e = ESD.Read(source.Bytes);
@@ -40,7 +40,7 @@ partial class Program
         Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
         t.Write(target + talkPath);
         var b = BND4.Read(target + talkPath);
-        foreach (var f in b.Files.TakeLast(2))
+        foreach (var f in b.Files.TakeLast(vendorCount))
         {
             var x = ESD.Read(f.Bytes).StateGroups[2147483644][9].EntryCommands.Single();
             if (x.CommandID != 22)
@@ -71,6 +71,7 @@ partial class Program
                     Add(msg, ru ? "Глашатай · Великая битва" : "Herald · The Great Battle");
                     Add(msg + 1, ru ? "Интендант · Снаряжение" : "Quartermaster · Equipment");
                     Add(msg + 2, ru ? "Хранитель праха · Пепел и духи" : "Ash Keeper · Arts and spirits");
+                    Add(msg + 9, ru ? "Оружейник · Доспехи и камни" : "Armorer · Arms and upgrades");
                 }
                 if (id == 33)
                     Add(msg + 8, ru ? "Вступить в Великую битву" : "Enter the Great Battle");
@@ -78,7 +79,7 @@ partial class Program
                 {
                     Add(msg + 7, ru ? "Переход через 3 секунды. Отойдите для отмены." : "Travel in 3 seconds. Step away to cancel.");
                     Add(msg + 20, ru ? "В Круглом столе появился Интендант" : "Quartermaster unlocked at Roundtable Hold");
-                    Add(msg + 21, ru ? "Кузнец Хью готов к работе" : "Smithing Master Hewg is ready");
+                    Add(msg + 21, ru ? "В Круглом столе открыты кузница и лавка оружейника" : "Hewg and the Armorer are ready at Roundtable Hold");
                     Add(msg + 22, ru ? "В Круглом столе появился Хранитель праха" : "Ash Keeper unlocked at Roundtable Hold");
                     Add(msg + 3, ru ? "Великая битва  |  Поговорите с Глашатаем" : "The Great Battle  |  Speak to the Herald");
                     Add(msg + 4, ru ? "Великая битва окончена. Все шесть арен покорены!" : "The Great Battle is won. All six arenas conquered!");
@@ -109,7 +110,7 @@ partial class Program
             b.Write(target + path);
             var check = BND4.Read(target + path);
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 198 : 18))
+            if (count != (file == "menu" ? 199 : 18))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

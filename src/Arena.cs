@@ -5,7 +5,7 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
-    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс оружия за забег;Возможное оружие;ID врагов;Тема;Этап;Коды;Вдвоём;Втроём;Вчетвером" };
+    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс за эту волну;Редкое оружие за эту волну;ID врагов;Тема;Этап;Коды;Вдвоём;Втроём;Вчетвером" };
     static Dictionary<string, (MSBE map, MSBE.Part.Enemy enemy)> sources;
     static void Sources()
     {
@@ -89,10 +89,10 @@ partial class Program
                 ids.Add((int)e.EntityID);
             }
             groups.Add(ids.ToArray());
-            MakeLot(t, w, PartialLot(t, w), true);
+            MakeLot(t, w, PartialLot(t, w));
             if (w == 15)
-                MakeLot(t, w, PriorLot(t), false);
-            waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, $"{Chance(t, w) / 10.0:0.0}%", titles[0][Rare(t, w)], string.Join(" ", ids), chapters[t][0], Chapter(t, w, true), string.Join("+", group),
+                MakeLot(t, w, PriorLot(t));
+            waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, OddsText(w), RareName(t, w), string.Join(" ", ids), chapters[t][0], Chapter(t, w, true), string.Join("+", group),
                 CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4)));
         }
         var zero = s.Events.Single(x => x.ID == 0);
@@ -172,6 +172,8 @@ partial class Program
             Reset(lastTier, lastWave + 14);
             Flag(lastTier + t);
             Flag(lastWave + w - 1);
+            if (t > 0 && w is 5 or 10)
+                Flag(StockFlag(t, w / 5));
             if (t == 0 && w is 1 or 5 or 10)
             {
                 int unlock = w == 1 ? gear : w == 5 ? smith : spiritsOpen;

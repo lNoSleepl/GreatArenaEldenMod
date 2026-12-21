@@ -2,15 +2,16 @@ using SoulsFormats;
 partial class Program
 {
     const int extra = lot + 8000;
-    static void MakeLot(int t, int w, int key, bool roll)
+    static void MakeLot(int t, int w, int key)
     {
         Lot(key++, runes[t], Amount(w));
         if (w >= 5)
             Lot(key++, 10100 + t, w / 5);
         if (w == 15)
             Lot(key++, 10160 + t);
-        if (roll)
-            Lot(key, Rare(t, w), 1, 2, Chance(t, w));
+        // Each cleared boss contributes its own independent row, even on earlier arenas.
+        for (int boss = 5; boss <= w; boss += 5)
+            Lot(key++, Rare(t, boss), 1, 2, Chance(boss));
     }
     static void SkipOff(int id, int steps) => I(1003, 1, checked((byte)steps), B(0), B(0), id);
     static void Settlement()
