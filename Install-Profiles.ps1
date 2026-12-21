@@ -29,8 +29,30 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
         $content = [IO.File]::ReadAllText($_.FullName) -replace '\r?\n', [Environment]::NewLine
         [IO.File]::WriteAllText((Join-Path $OutDir $_.Name),$content,[Text.Encoding]::ASCII)
     }
+    $hardCoop = Join-Path $OutDir 'HardcoreSeamless'
+    [void][IO.Directory]::CreateDirectory($hardCoop)
+    foreach ($name in 'ersc.dll','crashpad','locale') {
+        Copy-Item -LiteralPath (Join-Path $coop $name) -Destination $hardCoop -Recurse -Force
+    }
+    $hardIni = $ini.Replace('save_file_extension = gba','save_file_extension = gbh').Replace("cooppassword = $password","cooppassword = HC$password")
+    [IO.File]::WriteAllText((Join-Path $hardCoop 'ersc_settings.ini'),$hardIni,[Text.Encoding]::ASCII)
+    $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+    $launcher = Join-Path $PSScriptRoot 'HardcoreLauncher.cs'
+    $stamp = Join-Path $PSScriptRoot 'src\DeathCode.cs'
+    foreach ($mode in 'Solo','Party','Test') {
+        $output = Join-Path $OutDir "Hardcore-$mode.exe"
+        $kind = 'winexe'
+        if ($mode -eq 'Test') {
+            $kind = 'exe'
+            $output = Join-Path $PSScriptRoot 'work\Hardcore-Test.exe'
+        }
+        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /reference:System.Windows.Forms.dll $launcher $stamp
+        if ($LASTEXITCODE -ne 0) {throw "Hardcore launcher compilation failed: $mode"}
+    }
+    & $output
+    if ($LASTEXITCODE -ne 0) {throw 'Hardcore synthetic save tests failed'}
     $me3 = Join-Path $loader 'bin\me3.exe'
-    foreach ($file in 'GreatBattle.me3','GreatBattle-Coop.me3') {
+    foreach ($file in 'GreatBattle.me3','GreatBattle-Coop.me3','Hardcore-Solo.me3','Hardcore-Party.me3') {
         & $me3 profile show -f (Join-Path $OutDir $file)
         if ($LASTEXITCODE -ne 0) {throw "Invalid profile: $file"}
     }

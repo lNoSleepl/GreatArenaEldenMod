@@ -1,0 +1,101 @@
+using SoulsFormats;
+using static System.Console;
+partial class Program
+{
+    static void CheckPartyLoss(EMEVD.Event check)
+    {
+        // Simulate the hub handoff, including a dead host rescued by surviving allies.
+        var code=check.Instructions;
+        for(int mask=0;mask<128;mask++)
+        {
+            bool guest=(mask&1)!=0;
+            var flags=new HashSet<int>();
+            int[] keys={attempt,participant,lastStand,finalClear,retreat,wiped};
+            for(int n=0;n<keys.Length;n++) if((mask&(2<<n))!=0)flags.Add(keys[n]);
+            bool expected=flags.Contains(participant) && (flags.Contains(wiped) ||
+                (!guest && flags.Contains(lastStand) && flags.Contains(attempt) &&
+                !flags.Contains(finalClear) && !flags.Contains(retreat)));
+            int LabelIndex(int id)=>code.FindIndex(i=>i.Bank==1014 && i.ID==id);
+            for(int j=0;j<code.Count;j++)
+            {
+                var i=code[j]; var a=i.ArgData;
+                if(i.Bank==1000 && i.ID==4)break;
+                if(i.Bank==1003 && i.ID==105 && guest) j=LabelIndex(a[0]);
+                if(i.Bank==1003 && i.ID==101 && flags.Contains(Int(a,4))==(a[1]==1))j=LabelIndex(a[0]);
+                if(i.Bank==1003 && i.ID==2 && flags.Contains(Int(a,4))==(a[1]==1))break;
+                if(i.Bank==3 && i.ID==0 && !flags.Contains(Int(a,4)))break;
+                if(i.Bank==2003 && i.ID is 66 or 69 && a[8]==1)flags.Add(Int(a,4));
+            }
+            Check(flags.Contains(retired)==expected,"Unexpected party retirement "+mask);
+            if(expected)
+                for(int n=0;n<DeathCode.Stamp.Length*8;n++)
+                    Check(flags.Contains(DeathCode.First+n)==((DeathCode.Stamp[n/8]&(1<<(n%8)))!=0),"Slot marker");
+        }
+        WriteLine("VERIFIED 128 party handoff paths and slot markers.");
+    }
+    static void VerifyHardcore()
+    {
+        int scenarios=0;
+        foreach(bool online in new[]{false,true})
+        {
+            string root=HardRoot(online);
+            var h=EMEVD.Read(root+evPath(hub));
+            if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==11102494));
+            var settlement=h.Events.Single(x=>x.ID==11102493);
+            var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");
+            var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
+            var goods=Table("EquipParamGoods",archive);
+            int V(PARAM.Row r,string field)=>Convert.ToInt32(r[field].Value);
+            var shop=Table("ShopLineupParam",archive).Rows.Single(x=>x.ID==mimicShop);
+            Check(V(shop,"equipId")==mimic && V(shop,"value")==500 && V(shop,"eventFlag_forRelease")==gear,"HC shop");
+            foreach(bool paid in new[]{false,true})
+            {
+                var g=goods.Rows.Single(x=>x.ID==(paid?mimic:sign));
+                Check(V(g,"refId_default")== (paid?mimicEffect:signEffect) && V(g,"isConsume")==0 && V(g,"enable_multi")==1,"HC item");
+            }
+            Check(h.Events.Single(x=>x.ID==11102491).Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==1),"Hardcore route");
+            for(int t=0;t<stageCount;t++)
+            {
+                var d=stages[t];
+                var arena=EMEVD.Read(root+evPath(d.Map));
+                var fight=arena.Events.Single(e=>e.ID==d.Base+2420);
+                Check(fight.Instructions.Where(i=>i.Bank==2003 && i.ID==14).Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{11100980}),"Hardcore inter-arena warp");
+                var deathEvent=arena.Events.Single(e=>e.ID==d.Base+2421);
+                Check(deathEvent.Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==(online?lastStand:retired)),"HC defeat watcher");
+                Check(!online || !deathEvent.Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==retired),"Individual party death");
+                foreach(var e in arena.Events.Where(e=>e.ID>=d.Base+2421 && e.ID<=d.Base+2424).Append(settlement).Append(h.Events.Single(x=>x.ID==11102494)))
+                foreach(var i in e.Instructions)
+                    Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var sizes) && sizes.Contains(i.ArgData.Length),$"HC layout {i.Bank}[{i.ID}]");
+                foreach(bool paid in new[]{false,true})
+                {
+                    var escape=arena.Events.Single(e=>e.ID==d.Base+(paid?2423:2422));
+                    Check(escape.Instructions.Count(i=>i.Bank==2003 && i.ID==24)==(paid?1:0) &&
+                        (!online || escape.Instructions.Any(i=>i.Bank==1003 && i.ID==6)),"Host consumption");
+                    for(int w=0;w<=15;w++)
+                    {
+                        var flags=new HashSet<int>{attempt,firstTier+t,60000,singleArena};
+                        if(w>0){flags.Add(lastTier+t);flags.Add(lastWave+w-1);}
+                        if(w==15){flags.Add(finalClear);flags.Add(lastStand);}
+                        else {flags.Add(retreat);if(paid) flags.Add(insured);}
+                        foreach(int fatal in new[]{wiped,retired,death})
+                            Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
+                        var expected=w==15?new[]{extra,PartialLot(t,w)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
+                        Check(Collect(settlement,flags).SequenceEqual(expected) && Collect(settlement,flags).Count==0 && !flags.Contains(retreat),"Exit payout");
+                        if(w>0 && w<15)
+                        {
+                            int key=ExitLot(t,w,paid);
+                            var bundle=lots.Values.Where(r=>r.ID>=key && r.ID<key+10).ToList();
+                            int Weight(int id)=>bundle.Where(r=>V(r,"lotItemId01")==id).Sum(r=>V(r,"lotItemNum01")*V(r,"lotItemBasePoint01"));
+                            int rate=paid?7:3;
+                            Check(Weight(runes[t])==Amount(w)*rate*100 && Weight(10100+t)==w/5*rate*100,"Exit materials");
+                            for(int b=5;b<=w;b+=5)
+                                Check(Weight(Rare(t,b))==Chance(b)*rate/10 && Weight(Bonus(t,b))==bonusOdds*rate/10,"Exit drop odds");
+                        }
+                        scenarios++;
+                    }
+                }
+            }
+        }
+        WriteLine($"VERIFIED {scenarios} hardcore scenarios: death, full clear, early exits, drop weights and replay.");
+    }
+}

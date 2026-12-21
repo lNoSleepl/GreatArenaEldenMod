@@ -8,7 +8,7 @@ partial class Program
     {
         var f = archive.Files.Single(x => Path.GetFileNameWithoutExtension(x.Name) == name);
         var p = PARAM.Read(f.Bytes);
-        var d = PARAMDEF.XmlDeserialize(sb + "PARAM/ER/Defs/" + (name == "Magic" ? "MagicParam" : name.Split('_')[0]) + ".xml", true);
+        var d = PARAMDEF.XmlDeserialize(sb + "PARAM/ER/Defs/" + (name == "SpEffectParam" ? "SpEffect" : name == "Magic" ? "MagicParam" : name.Split('_')[0]) + ".xml", true);
         p.ApplyParamdef(d.GetFilteredParamdefForRegulationVersion(ulong.Parse(archive.Version)));
         return p;
     }
@@ -102,7 +102,7 @@ partial class Program
         if (odds < 1000)
             Set(r, "lotItemBasePoint02", 1000 - odds);
     }
-    static void SaveReg()
+    static void SaveReg(string root = null)
     {
         foreach (var (name, p) in tables)
         {
@@ -110,8 +110,8 @@ partial class Program
             var file = reg.Files.Single(x => Path.GetFileNameWithoutExtension(x.Name) == name);
             file.Bytes = p.Write();
         }
-        SFUtil.EncryptERRegulation(target + "regulation.bin", reg, reg.Compression);
-        var check = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        SFUtil.EncryptERRegulation((root ?? target) + "regulation.bin", reg, reg.Compression);
+        var check = SFUtil.DecryptERRegulation((root ?? target) + "regulation.bin");
         foreach (var (n, p) in tables)
         {
             var got = Table(n, check);

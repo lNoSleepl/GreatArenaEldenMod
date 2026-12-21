@@ -11,11 +11,19 @@ partial class Program
     static void Run(string[] args)
     {
         CheckRoster();
+        if (args.Contains("hardcore"))
+        {
+            BuildHardcore();
+            VerifyHardcore();
+            return;
+        }
         if (args.Contains("coop"))
         {
             VerifyBalance();
             BuildCoop();
             VerifyCoop();
+            BuildHardcore();
+            VerifyHardcore();
             return;
         }
         if (args.Contains("verify"))
@@ -24,6 +32,7 @@ partial class Program
             CheckHub();
             VerifyBalance();
             VerifyCoop();
+            VerifyHardcore();
             return;
         }
         Directory.CreateDirectory(target);
@@ -46,6 +55,8 @@ partial class Program
         VerifyBalance();
         BuildCoop();
         VerifyCoop();
+        BuildHardcore();
+        VerifyHardcore();
         File.WriteAllLines(target + "../Positions.csv", spawnDump, new System.Text.UTF8Encoding(true));
         File.WriteAllLines(target + "../Waves.csv", waves, new System.Text.UTF8Encoding(true));
         WriteLine($"Built {waves.Count - 1} waves, {stockList.Length} shop rows");

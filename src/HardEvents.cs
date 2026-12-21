@@ -1,0 +1,200 @@
+using SoulsFormats;
+using Event = SoulsFormats.EMEVD.Event;
+using Inst = SoulsFormats.EMEVD.Instruction;
+partial class Program
+{
+    static void LocalEvent() => I(2000,2,B(0));
+    static void MarkLost()
+    {
+        for(int i=0;i<DeathCode.Stamp.Length*8;i++)
+            Flag(DeathCode.First+i,(DeathCode.Stamp[i/8]>>(i%8))&1);
+        Flag(retired);
+        Flag(hubReady,0);
+        Save();
+        Msg(msg+50);
+        Stop();
+    }
+    static void HardHub(string root,bool online)
+    {
+        string path=root+evPath(hub);
+        var s=EMEVD.Read(path);
+        var launch=s.Events.Single(e=>e.ID==11102491);
+        var start=launch.Instructions.Single(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==0);
+        start.ArgData[8]=1;
+        Prefix(launch,()=>{EndIf(retired);EndIf(wiped);});
+        New(s,11102494);
+        LocalEvent();
+        Goto(0,retired);
+        if(online)
+        {
+            // Spectating is not a loss. Only a host respawning at the table after
+            // falling in a still-open arena may publish the party wipe.
+            Goto(1,wiped);
+            ToGuest(1);
+            EndIf(attempt,0);
+            EndIf(participant,0);
+            EndIf(lastStand,0);
+            EndIf(finalClear);
+            EndIf(retreat);
+            Net(wiped);
+            Label(1);
+            IfFlag(wiped);
+            EndIf(participant,0);
+            MarkLost();
+        }
+        else
+        {
+            Goto(1,death);
+            IfFlag(joined);
+            I(4,0,(sbyte)0,10000,B(1),(sbyte)0,1f);
+            Label(1);
+            MarkLost();
+        }
+        Label(0);
+        Msg(msg+50);
+        Stop();
+        if(online)
+        {
+            New(s,11102496);
+            LocalEvent();
+            Wait(1f);
+            EndIf(wiped);
+            Flag(participant,0);
+        }
+        New(s,11102495);
+        LocalEvent();
+        EndIf(retired);
+        EndIf(wiped);
+        EndIf(signGiven);
+        Wait(0.7f);
+        if(online) HostOnly();
+        Give(signLot);
+        Flag(signGiven);
+        Save();
+        var payout=s.Events.Single(e=>e.ID==11102493);
+        var body=payout.Instructions.ToList();
+        payout.Instructions.Clear();
+        ev=payout;
+        if(online) { HostOnly(); Wait(0.25f); }
+        EndIf(retired);
+        EndIf(wiped);
+        EndIf(death);
+        Goto(19,retreat,0);
+        Wait(online ? 3.1f : 1.1f);
+        I(1003,1,B(2),B(1),B(0),60000);
+        Give(2000);
+        Flag(60000);
+        for(int t=0;t<stageCount;t++)
+        {
+            SkipOff(lastTier+t,14*5);
+            for(int w=1;w<15;w++)
+            {
+                SkipOff(lastWave+w-1,4);
+                SkipOff(insured,1);
+                Give(ExitLot(t,w,true));
+                I(1003,1,B(1),B(1),B(0),insured);
+                Give(ExitLot(t,w,false));
+            }
+        }
+        SkipOff(insured,1);
+        Msg(msg+52);
+        I(1003,1,B(1),B(1),B(0),insured);
+        Msg(msg+51);
+        Jump(18);
+        Label(19);
+        ev.Instructions.AddRange(body);
+        int cleanup=ev.Instructions.FindIndex(i=>i.Bank==1014 && i.ID==18)+1;
+        ev.Instructions.Insert(cleanup,new Inst(2003,22,new object[]{retreat,insured,B(0)}));
+        ev.Instructions.Insert(cleanup,new Inst(2003,66,new object[]{B(0),lastStand,B(0)}));
+        if(online)
+            foreach(var i in ev.Instructions)
+            {
+                if(i.Bank==2003 && i.ID==4) i.ID=36;
+                if(i.Bank==2003 && (i.ID==66 && Int(i.ArgData,4)!=hubReady || i.ID==22)) Share(i);
+            }
+        s.Write(path);
+    }
+    static void HardArena(string root,bool online,int t)
+    {
+        var d=stages[t];
+        string path=root+evPath(d.Map);
+        var s=EMEVD.Read(path);
+        var ctor=s.Events.Single(e=>e.ID==0);
+        int init=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2421);
+        Check(init>=0,"Hardcore arena initializer");
+        for(int n=2;n<=4;n++)
+            ctor.Instructions.Insert(init,new Inst(2000,0,new object[]{0,d.Base+2420+n,0}));
+        var fight=s.Events.Single(e=>e.ID==d.Base+2420);
+        var code=fight.Instructions;
+        if(t<lastStage)
+        {
+            int route=code.FindIndex(i=>i.Bank==1003 && i.ID==101 && i.ArgData[0]==18 && Int(i.ArgData,4)==singleArena);
+            int end=code.FindIndex(route,i=>i.Bank==1014 && i.ID==18);
+            code.RemoveRange(route,end-route+1);
+        }
+        // Cut off wave progression once the exit handshake has started.
+        for(int i=code.Count-1;i>=0;i--)
+            if(code[i].Bank==2003 && code[i].ID is 66 or 69 &&
+                (Int(code[i].ArgData,4)>=cleared && Int(code[i].ArgData,4)<cleared+15 ||
+                 Int(code[i].ArgData,4)>=spawnSignal && Int(code[i].ArgData,4)<spawnSignal+15))
+                code.Insert(i,new Inst(1003,2,new object[]{B(0),B(1),B(0),retreat}));
+        Prefix(fight,()=>{EndIf(retired); EndIf(wiped); EndIf(retreat);});
+        Rebuild(s,d.Base+2421);
+        LocalEvent();
+        EndIf(retired);
+        EndIf(wiped);
+        I(4,0,(sbyte)0,10000,B(1),(sbyte)0,1f);
+        EndIf(retreat);
+        if(online)
+        {
+            // Local proof of a fall, even for guests. A newly joined, living
+            // character must never inherit another group's elimination.
+            Flag(participant);
+            HostOnly();
+            Net(lastStand);
+            Save();
+            Stop();
+        }
+        else
+        {
+            Flag(death);
+            MarkLost();
+        }
+        foreach(bool paid in new[]{false,true})
+        {
+            New(s,d.Base+(paid?2423:2422),false);
+            LocalEvent();
+            if(online) HostOnly();
+            EndIf(retired);
+            EndIf(wiped);
+            int effect=paid ? mimicEffect : signEffect;
+            I(2004,21,10000,effect);
+            I(4,5,(sbyte)0,10000,effect,B(1),(sbyte)0,1f);
+            EndIf(retreat);
+            EndIf(lastStand);
+            EndIf(death);
+            EndIf(cleared+14);
+            EndIf(finalClear);
+            EndIf(active+t,0);
+            if(paid)
+            {
+                I(3,4,(sbyte)0,B(3),mimic,B(1));
+                I(2003,24,B(3),mimic,1);
+            }
+            I(2004,15,10000,B(1));
+            if(online){Net(insured,paid?1:0);Net(retreat);}
+            else {Flag(insured,paid?1:0);Flag(retreat);}
+            Save();
+            Stop();
+        }
+        New(s,d.Base+2424,false);
+        LocalEvent();
+        IfFlag(retreat);
+        EndIf(retired);
+        EndIf(wiped);
+        Wait(0.75f);
+        Home();
+        Stop();
+        s.Write(path);
+    }
+}

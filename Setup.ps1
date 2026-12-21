@@ -89,6 +89,6 @@ try {
         Install-BattleProfiles $outDir $me3 (Join-Path $ersc 'SeamlessCoop')
         Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $outDir -Force
         Copy-Item -LiteralPath (Join-Path $root 'docs') -Destination $outDir -Recurse -Force
-        Write-Host "Ready: $outDir\Start-Coop.cmd and Start-GreatBattle.cmd"
+        Write-Host "Ready: $outDir\Start-Coop.cmd, Start-GreatBattle.cmd, Hardcore-Solo.exe, Hardcore-Party.exe"
     }
 } finally { Pop-Location }

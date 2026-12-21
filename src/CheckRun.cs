@@ -73,6 +73,9 @@ partial class Program
             var arg = i.ArgData;
             switch ((i.Bank, i.ID))
             {
+                case (1003, 2):
+                    if (flags.Contains(Int(arg,4)) == (arg[1] == 1)) return awards;
+                    break;
                 case (1003, 101):
                     if (flags.Contains(Int(arg, 4)) == (arg[1] == 1))
                         j = label(arg[0]);
@@ -84,15 +87,18 @@ partial class Program
                     if (flags.Contains(Int(arg, 4)) == (arg[1] == 1))
                         j += arg[0];
                     break;
+                case (2003, 69):
                 case (2003, 66):
                     if (arg[8] == 1)
                         flags.Add(Int(arg, 4));
                     else
                         flags.Remove(Int(arg, 4));
                     break;
+                case (2003, 63):
                 case (2003, 22):
                     flags.RemoveWhere(x => x >= Int(arg) && x <= Int(arg, 4));
                     break;
+                case (2003, 36):
                 case (2003, 4):
                     awards.Add(Int(arg));
                     break;
