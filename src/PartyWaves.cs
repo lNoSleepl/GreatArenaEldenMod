@@ -11,8 +11,8 @@ partial class Program
     static int CoopZone(Arena d, int k) => d.Base + 4820 + k % places;
     // Each rotation covers two adjacent host positions. Keep a two-slot buffer on either side.
     static readonly int[] offsets = [9, 4, 14, 6, 12, 7, 15, 5, 11, 8, 13, 10];
-    static readonly string[] guards = ["fswn", "firs", "egms", "eigw", "egim", "gefm"];
-    static readonly char[] elites = ['S','W','K','B','P','D'];
+    static readonly string[][] guards = W("f+3660+e+s w+4100+3450+4280 4373+g+3610+4313 4165+3470+4321+4381 4376+4167+4385+4316 4374+4380+4314+3970");
+    static readonly string[] elites = ["p", "3360", "4353", "b", "4356", "4354"];
     record Fighter(int Id, int Players, int Phase, int Source);
     static Fighter[][] PreparePartyMap(Arena d, int t)
     {
@@ -28,7 +28,7 @@ partial class Program
             zone.Rotation = Turn(d.Start - zone.Position);
             map.Regions.Others.Add(zone);
         }
-        // Reuse this arena's own parameters, AI and models, including the Soldier of Godrick as the first arena elite.
+        // Reuse this arena's own parameters, AI and models, using only ordinary waves for escorts.
         var all = d.Waves.SelectMany((row, index) => row.Select(c => (unit:c, wave:index + 1)))
             .Select((x,i) => (x.unit, x.wave, id:d.Base + 4600 + i)).ToList();
         Check(4600 + all.Count <= extraActor, "Base actor ID range");
@@ -54,7 +54,7 @@ partial class Program
                 map.Parts.Enemies.Add(unit);
                 team.Add(new Fighter((int)unit.EntityID, players, phase, source));
             }
-            int Guard(char c) => all.Where(x => x.unit == c && (x.wave % 5 != 0 || c == 'S'))
+            int Guard(string c) => all.Where(x => x.unit == c && x.wave % 5 != 0)
                 .OrderBy(x => Math.Abs(x.wave - w)).First().id;
             if (w % 5 != 0)
             {

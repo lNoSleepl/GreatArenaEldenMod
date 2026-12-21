@@ -97,7 +97,7 @@ partial class Program
                         if (id == 34)
                             Add(msg + 300 + t * 20 + w, ru ? $"Итоги забега  ·  {a.Ru}  ·  {w} / 15   |   Награды в инвентаре" : $"Run rewards received  ·  {a.En}  ·  {w} / 15");
                         if (id == 34)
-                            Add(key, ru ? $"{a.Ru}   ·   Волна {w} / 15" : $"{a.En}   ·   Wave {w} / 15");
+                            Add(key, ru ? $"{Chapter(t, w, true)}   ·   Волна {w} / 15" : $"{Chapter(t, w, false)}   ·   Wave {w} / 15");
                         if (id == 18 && w % 5 == 0)
                             Add(key, ru ? u.Ru : u.En);
                     }

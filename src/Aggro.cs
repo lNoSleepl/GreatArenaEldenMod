@@ -35,14 +35,15 @@ partial class Program
         var orig = SFUtil.DecryptERRegulation(game + "/regulation.bin");
         var originalBrains = Table("NpcThinkParam", orig);
         int val(PARAM.Row r, string key) => Convert.ToInt32(r[key].Value);
-        var report = new List<string> { "Арена;Волна;Противник;ID;HP 0.4;HP 0.5;Профиль ИИ" };
+        var totals = new int[6,15];
+        var report = new List<string> { "Арена;Волна;Противник;ID;HP до +15%;HP 0.7;Профиль ИИ;Код;NpcParam;Модель;Карта источника;Исходный ИИ;Этап" };
         for (int t = 0; t < 6; t++)
         {
             var d = stages[t];
             var a = MSBE.Read(target + mapPath(d.Map));
             int seq = 0;
             for (int w = 1; w <= 15; w++)
-            foreach (char c in d.Waves[w - 1])
+            foreach (string c in d.Waves[w - 1])
             {
                 var eid = d.Base + 4600 + seq++;
                 var m = a.Parts.Enemies.Single(x => x.EntityID == eid);
@@ -50,16 +51,28 @@ partial class Program
                 var u = pool[c];
                 Check(m.ThinkParamID >= thinkBase && val(brain, "nose_dist") == 600 && val(brain, "BattleStartDist") == 600 && val(brain, "eye_angY") == 180 && val(brain, "backhomeDist") == 900, "Aggro " + m.EntityID);
                 double scale = new[] { 0.70, 0.88, 1, 1.15, 1.33, 1.52 }[t] * (1.0 + (w - 1) * 0.015) * (w == 15 ? 1.75 : w % 5 == 0 ? 1.38 : 1);
-                int hp04 = (int)Math.Round(Math.Max(45, Math.Round(val(npc[u.Param], "hp") * scale)) * (w % 5 == 0 ? 1.12 : 1.15));
-                int hp05 = val(npc[m.NPCParamID], "hp");
-                Check(Math.Abs(hp05 - hp04 * 1.15) < 0.501, "HP " + m.EntityID);
-                report.Add($"{t + 1};{w};{u.Ru};{m.EntityID};{hp04};{hp05};{m.ThinkParamID}");
+                double share = WaveShare(t, w, c, id => val(npc[id], "hp"));
+                int beforeBonus = (int)Math.Round(Math.Max(45, Math.Round(share * scale)) * (w % 5 == 0 ? 1.12 : 1.15));
+                int finalHp = val(npc[m.NPCParamID], "hp");
+                Check(Math.Abs(finalHp - beforeBonus * 1.15) < 0.501, "HP " + m.EntityID);
+                totals[t,w - 1] += finalHp;
+                Check(m.ModelName == $"c{u.Param / 10000:D4}" && originalBrains.Rows.Any(row => row.ID == u.Think), $"Actor {c}");
+                report.Add($"{t + 1};{w};{u.Ru};{m.EntityID};{beforeBonus};{finalHp};{m.ThinkParamID};{c};{u.Param};{m.ModelName};{u.Map};{u.Think};{Chapter(t,w,true)}");
             }
         }
         var changed = Table("NpcThinkParam", archive);
-        changed.Rows.RemoveAll(x => x.ID >= thinkBase && x.ID < thinkBase + 100);
+        changed.Rows.RemoveAll(x => x.ID >= thinkBase && x.ID < thinkBase + pool.Count);
         Check(changed.Write().SequenceEqual(originalBrains.Write()), "Vanilla AI changed");
-        Check(report.Count == 181, "Roster");
+        Check(report.Count == 1 + stages.Sum(a => a.Waves.Sum(w => w.Length)), "Roster");
+        for (int t = 0; t < 6; t++)
+        for (int i = 0; i < 15; i++)
+        {
+            if (t > 0) Check(totals[t,i] > totals[t-1,i], $"Arena HP {t+1}/{i+1}");
+            if (i % 5 > 0) Check(totals[t,i] > totals[t,i-1], $"Chapter HP {t+1}/{i+1}");
+            if (i >= 5) Check(totals[t,i] > totals[t,i-5], $"Tier HP {t+1}/{i+1}");
+            if (i is 5 or 10) Check(totals[t,i] < totals[t,i-1], $"Breather {t+1}/{i+1}");
+        }
+        WriteLine($"Verified {pool.Count} unique base-game templates, 18 chapter ramps and 12 recovery waves.");
         File.WriteAllLines(target + "../Enemies.csv", report, new System.Text.UTF8Encoding(true));
         WriteLine($"Verified HP and aggro for {report.Count - 1} enemies. Vanilla AI intact.");
     }

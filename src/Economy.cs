@@ -84,7 +84,7 @@ partial class Program
         }
         File.WriteAllLines(target + "../Shop.csv", market, new System.Text.UTF8Encoding(true));
     }
-    static int EnemyStats(int t, int w, char unit, int seq)
+    static int EnemyStats(int t, int w, string unit, int seq)
     {
         var id = 88000000 + t * 100 + seq;
         var r = CopyRow("NpcParam", pool[unit].Param, id);
@@ -99,7 +99,9 @@ partial class Program
         foreach (string field in new[] { "estusFlaskLotPoint", "hpEstusFlaskLotPoint", "mpEstusFlaskLotPoint", "estusFlaskRecovery_failedLotPointAdd", "hpEstusFlaskRecovery_failedLotPointAdd", "mpEstusFlaskRecovery_failedLotPointAdd" })
             Set(r, field, 0);
         double mult = new[] { 0.70, 0.88, 1, 1.15, 1.33, 1.52 }[t] * (1.0 + (w - 1) * 0.015) * (w == 15 ? 1.75 : w % 5 == 0 ? 1.38 : 1);
-        int before = Math.Max(45, (int)Math.Round(Convert.ToDouble(r["hp"].Value) * mult));
+        var stock = Tab("NpcParam");
+        double share = WaveShare(t, w, unit, id => Convert.ToInt32(stock.Rows.Single(row => row.ID == id)["hp"].Value));
+        int before = Math.Max(45, (int)Math.Round(share * mult));
         int v04 = (int)Math.Round(before * (w % 5 == 0 ? 1.12 : 1.15));
         Set(r, "hp", (int)Math.Round(v04 * 1.15, MidpointRounding.AwayFromZero));
         return id;

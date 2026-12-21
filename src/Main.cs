@@ -10,6 +10,7 @@ partial class Program
     }
     static void Run(string[] args)
     {
+        CheckRoster();
         if (args.Contains("coop"))
         {
             VerifyBalance();

@@ -5,12 +5,21 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
-    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс оружия за забег;Возможное оружие;ID врагов" };
-    static Dictionary<char, (MSBE map, MSBE.Part.Enemy enemy)> sources;
+    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс оружия за забег;Возможное оружие;ID врагов;Тема;Этап;Коды;Вдвоём;Втроём;Вчетвером" };
+    static Dictionary<string, (MSBE map, MSBE.Part.Enemy enemy)> sources;
     static void Sources()
     {
-        var ms = sourceMaps.Select(Map).ToList();
-        sources = pool.ToDictionary(p => p.Key, p => ms.SelectMany(m => m.Parts.Enemies.Select(e => (map: m, enemy: e))).First(x => x.enemy.NPCParamID == p.Value.Param));
+        sources = new();
+        foreach (var group in pool.GroupBy(p => p.Value.Map))
+        {
+            var map = Map(group.Key);
+            foreach (var (key, unit) in group)
+            {
+                var enemy = map.Parts.Enemies.FirstOrDefault(e => e.NPCParamID == unit.Param && e.ThinkParamID == unit.Think);
+                Check(enemy != null && enemy.ModelName == $"c{unit.Param / 10000:D4}", $"Template {key} on {group.Key}");
+                sources.Add(key, (map, enemy));
+            }
+        }
     }
     static Vector3 Turn(Vector3 direction) => new(0, -MathF.Atan2(direction.X, direction.Z) * 180 / MathF.PI, 0);
     static void Prefix(Event e, Action code)
@@ -46,11 +55,11 @@ partial class Program
             oldEnemies.AddRange([1052380800, 1052380899]);
         for (int w = 1; w <= 15; w++)
         {
-            string group = d.Waves[w - 1];
+            var group = d.Waves[w - 1];
             List<int> ids = new();
             for (int i = 0; i < group.Length; i++)
             {
-                char unit = group[i];
+                string unit = group[i];
                 var (src, template) = sources[unit];
                 if (!a.Models.Enemies.Any(x => x.Name == template.ModelName))
                     a.Models.Enemies.Add((MSBE.Model.Enemy)src.Models.Enemies.First(x => x.Name == template.ModelName).DeepCopy());
@@ -83,7 +92,8 @@ partial class Program
             MakeLot(t, w, PartialLot(t, w), true);
             if (w == 15)
                 MakeLot(t, w, PriorLot(t), false);
-            waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, $"{Chance(t, w) / 10.0:0.0}%", titles[0][Rare(t, w)], string.Join(" ", ids)));
+            waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, $"{Chance(t, w) / 10.0:0.0}%", titles[0][Rare(t, w)], string.Join(" ", ids), chapters[t][0], Chapter(t, w, true), string.Join("+", group),
+                CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4)));
         }
         var zero = s.Events.Single(x => x.ID == 0);
         int combat = d.Base + 2420, watch = d.Base + 2421;
