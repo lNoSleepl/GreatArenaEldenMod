@@ -56,7 +56,9 @@ partial class Program
             var r = Tab("CharaInitParam").Rows.Single(x => x.ID == i);
             foreach (var c in r.Cells.Where(c => c?.Def?.InternalName?.StartsWith("equip_") == true))
                 Set(r, c.Def.InternalName, -1);
-            Set(r, "equip_Wep_Right", 11010000);
+            Set(r, "soulLv", 1);
+            foreach (string stat in new[] { "baseVit", "baseWil", "baseEnd", "baseStr", "baseDex", "baseMag", "baseFai", "baseLuc" })
+                Set(r, stat, 10);
         }
     }
     static int EnemyStats(int t, int w, string unit, int seq)

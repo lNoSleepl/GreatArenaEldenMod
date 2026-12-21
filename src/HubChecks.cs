@@ -146,12 +146,12 @@ partial class Program
 
     static void CheckMarket(List<PARAM.Row> stock)
     {
-        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 420, "Duplicate item");
+        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 421, "Duplicate item");
         var rare = rareWeapons.Concat(bonusWeapons).SelectMany(a => a).ToHashSet();
         Check(rare.Count == 48 && rare.SetEquals(stockList.Where(o => o.BossWeapon).Select(o => o.Id)), "Boss inventory");
         Check(stockList.Select(o => o.Release).Distinct().Count() == 25, "Stock gates");
         var arms = stockList.Where(o => o.Type == 0 && (o.Id < 24000000 || o.Id >= 33000000 && o.Id < 50000000)).ToList();
-        Check(arms.Count == 304 && arms.All(o => o.Id != 11010000), "Weapon pool plus starting club");
+        Check(arms.Count == 305 && arms.Any(o => o.Id == 11010000 && o.Vendor == 0 && o.Rank == 1), "Weapon pool and club unlock");
         Check(stockList.All(o => o.Tier > 0 || o.Wave >= new[] { 1, 10, 5 }[o.Vendor]), "Vendor not yet unlocked");
         for (int t = 0; t < stageCount; t++)
         {
@@ -193,6 +193,6 @@ partial class Program
                 && V("sellQuantity") == -1 && V("setNum") == 1 && V("costType") == 0
                 && V("eventFlag_forRelease") == o.Release && V("eventFlag_forStock") == 0, "Stock row " + id);
         }
-        WriteLine("VERIFIED 420 offers, 25 permanent unlocks and 48 boss weapons with both purchase and drop paths.");
+        WriteLine("VERIFIED 421 offers, 25 permanent unlocks and 48 boss weapons with both purchase and drop paths.");
     }
 }

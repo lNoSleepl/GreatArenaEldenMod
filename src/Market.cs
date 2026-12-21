@@ -246,7 +246,8 @@ partial class Program
         new(18, 1, 3, 207000, 60000), // Прах Ложной Слезы
         new(18, 2, 0, 3140000, 60000), // Богохульный клинок
         .. ExtendedStock(),
-        .. BossOffers()
+        .. BossOffers(),
+        new(1, 0, 0, 11010000, 150) // Дубина
     ];
 
     static string Kind(int type,int id) => type switch
