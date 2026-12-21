@@ -78,9 +78,11 @@ partial class Program
             }
             Check(e.Instructions.Count(i => i.Bank == 2003 && i.ID == 11 && i.ArgData[0] == 1) == 3, "Boss bars");
             bcount += 3;
+            foreach (bool single in new[] { false, true })
             for (int from = 0; from <= 15; from++)
             {
                 var flags = new HashSet<int> { active + t };
+                if (single) flags.Add(singleArena);
                 for (int w = 0; w < from; w++)
                     flags.Add(cleared + w);
                 var got = new List<int>();
@@ -93,6 +95,12 @@ partial class Program
                     var arg = i.ArgData;
                     switch ((i.Bank, i.ID))
                     {
+                        case (1000, 4):
+                            j = e.Instructions.Count;
+                            break;
+                        case (1000, 103):
+                            j = e.Instructions.FindIndex(x => x.Bank == 1014 && x.ID == arg[0]);
+                            break;
                         case (1003, 101):
                             if (flags.Contains(Int(arg, 4)) == (arg[1] == 1))
                                 j = e.Instructions.FindIndex(x => x.Bank == 1014 && x.ID == arg[0]);
@@ -134,7 +142,8 @@ partial class Program
                     }
                 }
                 Check(got.SequenceEqual(Enumerable.Range(from + 1, 15 - from).Select(w => lot + t * 1000 + w * 10)), "Replay");
-                Check(targetId == (t == 5 ? 11100980 : stages[t + 1].Base + 997), "Route");
+                Check(flags.Contains(finalClear) == (single || t == 5), "Return receipt");
+                Check(targetId == (single || t == 5 ? 11100980 : stages[t + 1].Base + 997), "Route");
                 scenarios++;
             }
         }

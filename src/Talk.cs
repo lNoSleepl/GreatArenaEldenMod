@@ -5,8 +5,8 @@ partial class Program
     static byte[] Number(int x) => [0x82, .. BitConverter.GetBytes(x), 0xA1];
     static void Vendors()
     {
-        var t = BND4.Read(Get(talkPath));
-        var source = t.Files.Single(x => x.Name.Contains("600001110"));
+        var archive = BND4.Read(Get(talkPath));
+        var source = archive.Files.Single(x => x.Name.Contains("600001110"));
         for (int j = -1; j < vendorCount; j++)
         {
             int tid = 690001110 + j * 1000000;
@@ -15,16 +15,32 @@ partial class Program
             var machine = e.StateGroups[2147483644];
             if (j == -1)
             {
-                var first = machine[2].EntryCommands[0];
-                first.Arguments[1] = Number(msg + 8);
+                // Keep the native clear/show/close path, including Leave and Back.
                 var leave = machine[15].EntryCommands.Last();
-                machine[2].EntryCommands = [first, leave];
+                machine[2].EntryCommands = [new ESD.CommandCall(1, 19, Number(1), Number(msg + 8), Number(-1))];
                 machine[2].Conditions[0].TargetState = 3;
+                var back = machine[4].Conditions.Last();
                 var begin = machine[4].Conditions[0];
                 begin.TargetState = 9;
-                machine[4].Conditions = [begin, machine[4].Conditions.Last()];
-                machine[9].EntryCommands = [new ESD.CommandCall(1, 11, Number(yes), new byte[] { 0x41, 0xA1 })];
+                machine[4].Conditions = [begin];
+                ESD.CommandCall SetFlag(int flag) => new ESD.CommandCall(1, 11, Number(flag), new byte[] { 0x41, 0xA1 });
+                machine[9].EntryCommands = [SetFlag(yes)];
                 machine[9].Conditions = [new ESD.Condition(24, new byte[] { 0x41, 0xA1 })];
+                int[] targets = [5, 6, 10, 11, 12, 13];
+                for (int t = 0; t < stages.Length; t++)
+                {
+                    // Conditional AddTalkListData: GetEventFlag(Top(t)) == 1.
+                    byte[] available = [0x4F, 0x82, .. BitConverter.GetBytes(Top(t)), 0x85, 0x41, 0x95, 0xA1];
+                    machine[2].EntryCommands.Add(new ESD.CommandCall(5, 19, available, Number(t + 2), Number(msg + 30 + t), Number(-1)));
+                    // The first condition caches GetTalkListEntryResult in register 7.
+                    byte[] chosen = [0xAF, B(0x42 + t), 0x95, 0xA1];
+                    int state = targets[t];
+                    machine[4].Conditions.Add(new ESD.Condition(state, chosen));
+                    machine[state].EntryCommands = [SetFlag(pickArena + t), SetFlag(yes)];
+                    machine[state].Conditions = [new ESD.Condition(24, new byte[] { 0x41, 0xA1 })];
+                }
+                machine[2].EntryCommands.Add(leave);
+                machine[4].Conditions.Add(back);
             }
             else
             {
@@ -35,10 +51,10 @@ partial class Program
             }
             e.StateGroups[2147483647][2].EntryCommands[0].Arguments[0] = Number(button + 1 + j);
             var name = source.Name.Replace("600001110", tid.ToString());
-            t.Files.Add(new BinderFile(source.Flags, t.Files.Max(x => x.ID) + 1, name, e.Write()));
+            archive.Files.Add(new BinderFile(source.Flags, archive.Files.Max(x => x.ID) + 1, name, e.Write()));
         }
         Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
-        t.Write(target + talkPath);
+        archive.Write(target + talkPath);
         var b = BND4.Read(target + talkPath);
         foreach (var f in b.Files.TakeLast(vendorCount))
         {
@@ -74,9 +90,10 @@ partial class Program
                     Add(msg + 9, ru ? "Оружейник · Доспехи и камни" : "Armorer · Arms and upgrades");
                 }
                 if (id == 33)
-                    Add(msg + 8, ru ? "Вступить в Великую битву" : "Enter the Great Battle");
+                    Add(msg + 8, ru ? "Забег с последней открытой арены" : "Run from highest unlocked arena");
                 if (id == 34)
                 {
+                    Add(msg + 23, ru ? "Арена пройдена. Возвращение в Круглый стол" : "Arena cleared. Returning to Roundtable Hold");
                     Add(msg + 7, ru ? "Переход через 3 секунды. Отойдите для отмены." : "Travel in 3 seconds. Step away to cancel.");
                     Add(msg + 20, ru ? "В Круглом столе появился Интендант" : "Quartermaster unlocked at Roundtable Hold");
                     Add(msg + 21, ru ? "В Круглом столе открыты кузница и лавка оружейника" : "Hewg and the Armorer are ready at Roundtable Hold");
@@ -89,6 +106,8 @@ partial class Program
                 for (int t = 0; t < 6; t++)
                 {
                     var a = stages[t];
+                    if (id == 33)
+                        Add(msg + 30 + t, ru ? $"{t + 1}. {a.Ru} · 15 волн" : $"{t + 1}. {a.En} · 15 waves");
                     if (id == 34)
                         Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / 6  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / 6  ·  {a.En}\nBegin at wave one?");
                     for (int w = 1; w <= 15; w++)
@@ -110,7 +129,7 @@ partial class Program
             b.Write(target + path);
             var check = BND4.Read(target + path);
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 199 : 18))
+            if (count != (file == "menu" ? 206 : 18))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

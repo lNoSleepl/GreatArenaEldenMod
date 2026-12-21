@@ -103,15 +103,18 @@ partial class Program
         int cases = 0;
         foreach (bool old in new[] { true, false })
         {
+            foreach (bool single in new[] { false, true })
             for (int first = 0; first < 6; first++)
             {
-                for (int total = 0; total <= 15 * (6 - first); total++)
+                int length = single ? 15 : 15 * (6 - first);
+                for (int total = 0; total <= length; total++)
                 {
                     for (int outcome = 0; outcome < 3; outcome++)
                     {
-                        if (outcome == 2 && total != 15 * (6 - first))
+                        if (outcome == 2 && total != length)
                             continue;
                         var flags = new HashSet<int> { attempt, firstTier + first };
+                        if (single) flags.Add(singleArena);
                         if (old)
                             flags.Add(60000);
                         if (outcome != 0)
@@ -137,7 +140,7 @@ partial class Program
                         }
                         var got = Collect(e, flags);
                         Check(got.SequenceEqual(expected), $"Payment at {first}/{total}/{outcome}: {string.Join(',', got)} expected {string.Join(',', expected)}");
-                        Check(flags.Contains(hubReady) && !flags.Contains(attempt) && !flags.Contains(death) && !flags.Contains(finalClear), "Receipt cleanup");
+                        Check(flags.Contains(hubReady) && !flags.Contains(attempt) && !flags.Contains(death) && !flags.Contains(finalClear) && !flags.Contains(singleArena), "Receipt cleanup");
                         Check(Collect(e, flags).Count == 0, "Repeat payout");
                         cases++;
                     }

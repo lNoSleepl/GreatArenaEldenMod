@@ -91,6 +91,7 @@ partial class Program
         Save();
         WriteEvents(chapel, s);
     }
+    const int pickArena = 11100510, singleArena = 11100516;
     static int Top(int t) => unlocked + t;
     static void Lobby()
     {
@@ -143,6 +144,7 @@ partial class Program
         Reset(active, active + 5);
         Reset(cleared, cleared + 14);
         Reset(yes, cancel);
+        Reset(pickArena, pickArena + 5);
         Flag(hubReady, 0);
         I(2003, 23, 11102020);
         Enable(herald, 1);
@@ -195,11 +197,22 @@ partial class Program
         IfFlag(hubReady);
         Flag(yes, 0);
         Wait(0.4f);
+        // Only the host executes this path in co-op. Check the world unlock again
+        // even if a stale menu or a guest requested an unavailable destination.
+        Flag(singleArena, 0);
+        for (int t = 0; t < 6; t++)
+        {
+            SkipOff(pickArena + t, 3);
+            Goto(8, Top(t), 0);
+            Flag(singleArena);
+            Goto(t, pickArena + t);
+        }
         for (int t = 5; t >= 1; t--)
             Goto(t, Top(t));
         for (int t = 0; t < 6; t++)
         {
             Label(t);
+            Reset(pickArena, pickArena + 5);
             Reset(active, active + 5);
             Reset(cleared, cleared + 14);
             Flag(death, 0);
@@ -209,6 +222,9 @@ partial class Program
             I(2003, 23, 11102020);
             Go(t);
         }
+        Label(8);
+        Reset(pickArena, pickArena + 5);
+        Stop(1);
         WriteMap(hub, a);
         WriteEvents(hub, s);
     }

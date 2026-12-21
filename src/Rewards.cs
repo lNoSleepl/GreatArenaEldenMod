@@ -28,6 +28,7 @@ partial class Program
         Flag(60000);
         Label(1);
         Goto(2, finalClear, 0);
+        Goto(2, singleArena);
         Msg(msg + 4);
         Label(2);
         for (int t = 0; t < 6; t++)
@@ -60,6 +61,7 @@ partial class Program
             }
         }
         Label(18);
+        Flag(singleArena, 0);
         Reset(attempt, finalClear);
         Reset(firstTier, lastWave + 14);
         Flag(death, 0);

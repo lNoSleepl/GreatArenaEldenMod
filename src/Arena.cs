@@ -191,20 +191,26 @@ partial class Program
             Label(w);
         }
         Flag(t < 5 ? Top(t + 1) : won);
+        Goto(16, singleArena);
         Msg(t < 5 ? msg + 5 : msg + 4);
+        I(1000, 103, B(17));
+        Label(16);
+        Msg(msg + 23);
+        Label(17);
         Wait(3f);
         EndIf(death);
         Reset(cleared, cleared + 14);
         Flag(active + t, 0);
         if (t < 5)
-            Go(t + 1);
-        else
         {
-            Flag(finalClear);
-            Save();
-            Home();
-            Stop();
+            Goto(18, singleArena);
+            Go(t + 1);
+            Label(18);
         }
+        Flag(finalClear);
+        Save();
+        Home();
+        Stop();
         var all = a.Parts.GetEntries().Select(x => x.EntityID).Concat(a.Regions.GetEntries().Select(x => x.EntityID)).ToList();
         foreach (var id in groups.SelectMany(x => x).Append(d.Base + 997))
         if (all.Count(x => x == id) != 1)

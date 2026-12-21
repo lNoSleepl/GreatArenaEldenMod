@@ -20,7 +20,22 @@ partial class Program
             if (j == 0)
             {
                 var states = ESD.Read(es.Files.Single(x => x.Name.EndsWith("t" + npc.TalkID + ".esd")).Bytes).StateGroups[2147483644];
-                Check(states[2].EntryCommands.Count == 2 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
+                Check(states[2].EntryCommands.Count == 8 && states[4].Conditions.Count == 8 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
+                Check(states[4].Conditions.Last().TargetState == 7 && states[7].Conditions[0].TargetState == 24, "Leave");
+                for (int t = 0; t < 6; t++)
+                {
+                    var option = states[2].EntryCommands[t + 1];
+                    var args = option.Arguments;
+                    Check(option.CommandBank == 5 && option.CommandID == 19 && Int(args[0], 2) == Top(t)
+                        && Int(args[1], 1) == t + 2 && Int(args[2], 1) == msg + 30 + t, "Arena menu gate");
+                    var choice = states[4].Conditions[t + 1];
+                    Check(choice.Evaluator.SequenceEqual(new byte[] { 0xAF, B(0x42 + t), 0x95, 0xA1 }), "Arena menu result");
+                    var actionState = states[choice.TargetState.Value];
+                    var commands = actionState.EntryCommands;
+                    Check(commands.Count == 2 && commands.All(c => c.CommandID == 11 && c.Arguments[1][0] == 0x41)
+                        && Int(commands[0].Arguments[0], 1) == pickArena + t && Int(commands[1].Arguments[0], 1) == yes
+                        && actionState.Conditions.Single().TargetState == 24, "Arena menu selection");
+                }
             }
             if (j > 0)
             {
@@ -32,10 +47,12 @@ partial class Program
         }
         for (int tier = 0; tier < 6; tier++)
         for (int w = 0; w <= 15; w++)
-        for (int action = 0; action < 3; action++)
+        // -2 cancels, -1 starts the campaign, 0..5 request an arena (including locked ones).
+        for (int action = -2; action < 6; action++)
         {
             var flags = Enumerable.Range(unlocked, tier + 1).ToHashSet();
             flags.Add(active + tier);
+            flags.Add(pickArena + (tier + 1) % 6);
             flags.Add(death);
             for (int k = 0; k < w; k++)
                 flags.Add(cleared + k);
@@ -56,26 +73,38 @@ partial class Program
             flags.Add(hubReady);
             Check(flags.Contains(unlocked + tier) && !flags.Contains(death) && !flags.Any(x => x >= active && x < cleared + 15), "Death reset");
             int destination = 0;
-            if (action == 0)
-                flags.Add(yes);
+            if (action != -2) flags.Add(yes);
+            if (action >= 0) flags.Add(pickArena + action);
             for (int k = 0; k < prompt.Count; k++)
             {
                 var i = prompt[k];
                 var arg = i.ArgData;
                 if (i.Bank == 1000 && i.ID == 4)
                     break;
+                if (i.Bank == 1003 && i.ID == 1 && flags.Contains(Int(arg, 4)) == (arg[1] == 1))
+                    k += arg[0];
                 if (i.Bank == 1003 && i.ID == 101 && flags.Contains(Int(arg, 4)) == (arg[1] == 1))
                     k = prompt.FindIndex(x => x.Bank == 1014 && x.ID == arg[0]);
                 if (i.Bank == 3 && i.ID == 0 && !flags.Contains(Int(arg, 4)))
                     break;
-                if (i.Bank == 2003 && i.ID == 66 && arg[8] == 1)
-                    flags.Add(Int(arg, 4));
+                if (i.Bank == 2003 && i.ID == 22)
+                    flags.RemoveWhere(x => x >= Int(arg) && x <= Int(arg, 4));
+                if (i.Bank == 2003 && i.ID == 66)
+                {
+                    if (arg[8] == 1) flags.Add(Int(arg, 4));
+                    else flags.Remove(Int(arg, 4));
+                }
                 if (i.Bank == 2003 && i.ID == 14)
                     destination = Int(arg, 4);
             }
-            if (action == 0)
-                Check(flags.Contains(firstTier + tier) && flags.Contains(attempt), "New run flags");
-            Check(destination == (action == 0 ? stages[tier].Base + 997 : 0), "Dialog exit");
+            int selected = action == -1 ? tier : action;
+            bool launch = selected >= 0 && selected <= tier;
+            Check(flags.Contains(attempt) == launch && flags.Contains(singleArena) == (launch && action >= 0), "Mode");
+            Check(!flags.Any(x => x >= pickArena && x < singleArena) && !flags.Contains(yes), "Stale choice");
+            Check(Enumerable.Range(unlocked, tier + 1).All(flags.Contains), "Lost progression");
+            if (launch)
+                Check(flags.Contains(firstTier + selected) && flags.Contains(active + selected), "New run flags");
+            Check(destination == (launch ? stages[selected].Base + 997 : 0), "Dialog exit");
         }
         Check(a.Regions.Others.Any(x => x.EntityID == portal), "Balcony");
         foreach (int flag in new[] { gear, smith, spiritsOpen })
@@ -84,7 +113,7 @@ partial class Program
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
         CheckMarket(stock);
-        WriteLine("VERIFIED 288 hub paths, death reset, 4 NPCs, 3 shop ranges and spawn point.");
+        WriteLine("VERIFIED 768 hub paths, death reset, 4 NPCs, 3 shop ranges and spawn point.");
     }
 
     static void CheckMarket(List<PARAM.Row> stock)
