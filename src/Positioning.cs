@@ -47,21 +47,20 @@ partial class Program
     {
         New(s, d.Base + 2430 + w, false);
         IfFlag(spawnSignal + w - 1);
+        ChooseRoster(w, false);
         Reset(randomSlot, randomSlot + 7);
         I(2003, 17, randomSlot, randomSlot + 7, B(1));
-        foreach (var id in group)
-            Enable(id, 1);
+        ForRoster(d, w, group, (id, _) => Enable(id, 1));
         for (int k = 0; k < 8; k++)
         {
-            I(1003, 1, B(4 * group.Length), B(0), B(0), randomSlot + k);
-            for (int j = 0; j < group.Length; j++)
+            WhenSet(randomSlot + k, () => ForRoster(d, w, group, (id, j) =>
             {
                 int point = k + j * 3;
                 I(1003, 202, B(2), B(1), 10000, Zone(d, point), 1);
-                I(2004, 41, group[j], B(1), Zone(d, point), -1);
+                I(2004, 41, id, B(1), Zone(d, point), -1);
                 I(1000, 3, B(1));
-                I(2004, 41, group[j], B(1), Zone(d, point + 1), -1);
-            }
+                I(2004, 41, id, B(1), Zone(d, point + 1), -1);
+            }));
         }
         I(1001, 1, 2);
         Flag(spawnSignal + w - 1, 0);

@@ -5,7 +5,7 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
-    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс за эту волну;Редкое оружие за эту волну;ID врагов;Тема;Этап;Коды;Вдвоём;Втроём;Вчетвером;Дополнительный шанс;Дополнительное оружие" };
+    static List<string> waves = new() { "Арена;Название;Зачищено на арене;Тип;Противники;Руна;Всего рун за эту арену;Всего обычных камней;Камни мрака;Шанс за эту волну;Редкое оружие за эту волну;ID врагов;Тема;Этап;Коды;Вдвоём;Втроём;Вчетвером;Дополнительный шанс;Дополнительное оружие;Вариант 2;Вариант 3" };
     static Dictionary<string, (MSBE map, MSBE.Part.Enemy enemy)> sources;
     static void Sources()
     {
@@ -49,6 +49,7 @@ partial class Program
         a.Parts.Players.Add(start);
         var points = Ring(d, t);
         AddZones(a, d, t, points);
+        var allActors = new List<int>();
         List<int[]> groups = new();
         var oldEnemies = a.Parts.Enemies.Where(x => x.EntityID != 0 && (x.EntityID % 1000 >= 800 && x.EntityID % 1000 < 900 || Vector3.Distance(x.Position, d.Center) < 40)).Select(x => (int)x.EntityID).ToList();
         if (t == 5)
@@ -57,15 +58,15 @@ partial class Program
         {
             var group = d.Waves[w - 1];
             List<int> ids = new();
-            for (int i = 0; i < group.Length; i++)
+            void AddActor(int i, string unit, int id, int index)
             {
-                string unit = group[i];
+
                 var (src, template) = sources[unit];
                 if (!a.Models.Enemies.Any(x => x.Name == template.ModelName))
                     a.Models.Enemies.Add((MSBE.Model.Enemy)src.Models.Enemies.First(x => x.Name == template.ModelName).DeepCopy());
                 var e = (MSBE.Part.Enemy)template.DeepCopy();
-                e.EntityID = (uint)(d.Base + 4600 + seq);
-                e.InstanceID = 9600 + seq;
+                e.EntityID = (uint)id;
+                e.InstanceID = 9600 + index;
                 e.Name = e.ModelName + "_" + e.InstanceID;
                 e.Position = points[(w * 5 + i * 3) % 8];
                 e.Rotation = Turn(d.Start - e.Position);
@@ -84,16 +85,29 @@ partial class Program
                 Array.Clear(e.EntityGroupIDs);
                 Array.Clear(e.SpEffectSetParamID);
                 e.ThinkParamID = WaveBrain(template.ThinkParamID);
-                e.NPCParamID = EnemyStats(t, w, unit, seq++);
+                e.NPCParamID = EnemyStats(t, w, unit, index, group[i]);
                 a.Parts.Enemies.Add(e);
-                ids.Add((int)e.EntityID);
+                allActors.Add(id);
+            }
+            for (int i = 0; i < group.Length; i++)
+            {
+                ids.Add(d.Base + 4600 + seq);
+                AddActor(i, group[i], ids.Last(), seq++);
+            }
+            string AlternativeNames(int v)
+            {
+                if (w % 5 == 0) return "";
+                int slot = Slot(t,w);
+                string substitute = Swap(t,w)[v];
+                AddActor(slot, substitute, Alternative(d,w,v), 50 + 2 * (w-1) + v);
+                return string.Join(" + ", group.Select((c,j) => pool[j == slot ? substitute : c].Ru));
             }
             groups.Add(ids.ToArray());
             MakeLot(t, w, PartialLot(t, w));
             if (w == 15)
                 MakeLot(t, w, PriorLot(t));
             waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, OddsText(w), RareName(t, w), string.Join(" ", ids), chapters[t][0], Chapter(t, w, true), string.Join("+", group),
-                CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4), w % 5 == 0 ? "1%" : "", w % 5 == 0 ? titles[0][Bonus(t,w)] : ""));
+                CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4), w % 5 == 0 ? "1%" : "", w % 5 == 0 ? titles[0][Bonus(t,w)] : "", AlternativeNames(1), AlternativeNames(2)));
         }
         var zero = s.Events.Single(x => x.ID == 0);
         int combat = d.Base + 2420, watch = d.Base + 2421;
@@ -104,7 +118,7 @@ partial class Program
             throw new Exception("Constructor label conflict");
         Prefix(zero, () =>
         {
-            foreach (int id in groups.SelectMany(x => x))
+            foreach (int id in allActors)
             {
                 Enable(id, 0);
                 Brain(id, 0);
@@ -150,20 +164,19 @@ partial class Program
             Flag(spawnSignal + w - 1);
             IfFlag(spawnSignal + w - 1, 0);
             EndIf(death);
-            foreach (int id in ids)
+            ForRoster(d, w, ids, (id, _) =>
             {
                 I(2004, 2, id, B(6));
                 I(2004, 63, id, 600f);
                 Brain(id, 1);
                 I(2004, 11, id, 10000);
                 I(2004, 20, id);
-            }
+            });
             if (w % 5 == 0)
                 for (short bar = 0; bar < ids.Length; bar++)
                     I(2003, 11, (sbyte)1, ids[bar], bar, key);
             Wait(0.6f);
-            foreach (int id in ids)
-                I(4, 0, (sbyte)1, id, B(1), (sbyte)0, 1f);
+            ForRoster(d, w, ids, (id, _) => I(4, 0, (sbyte)1, id, B(1), (sbyte)0, 1f));
             I(0, 0, (sbyte)0, B(1), (sbyte)1);
             EndIf(death);
             Alive();
@@ -214,7 +227,7 @@ partial class Program
         Home();
         Stop();
         var all = a.Parts.GetEntries().Select(x => x.EntityID).Concat(a.Regions.GetEntries().Select(x => x.EntityID)).ToList();
-        foreach (var id in groups.SelectMany(x => x).Append(d.Base + 997))
+        foreach (var id in allActors.Append(d.Base + 997))
         if (all.Count(x => x == id) != 1)
             throw new Exception("Entity collision " + id);
         WriteMap(d.Map, a);

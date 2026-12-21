@@ -13,7 +13,7 @@ partial class Program
     static readonly int[] offsets = [9, 4, 14, 6, 12, 7, 15, 5, 11, 8, 13, 10];
     static readonly string[][] guards = W("f+3660+e+s w+4100+3450+4280 4373+g+3610+4313 4165+3470+4321+4381 4376+4167+4385+4316 4374+4380+4314+3970 4375+4315+4163+3510 4383+7000+3300+4491");
     static readonly string[] elites = ["p", "3360", "4353", "b", "4356", "4354", "4355", "3300c"];
-    record Fighter(int Id, int Players, int Phase, int Source);
+    record Fighter(int Id, int Players, int Phase, int Source, int Pick = -1, int Position = -1);
     static Fighter[][] PreparePartyMap(Arena d, int t)
     {
         var map = MSBE.Read(target + mapPath(d.Map));
@@ -76,6 +76,31 @@ partial class Program
                     Add(Guard(guards[t][j]), Math.Max(2, j + 1), 1);
                 Add(Guard(elites[t]), 2, 2);
             }
+            if (w % 5 != 0)
+            {
+                var choices = new List<Fighter>();
+                for (int j = 0; j < team.Count; j++)
+                {
+                    var f = team[j];
+                    if (j % original.Length != Slot(t,w)) continue;
+                    team[j] = f with { Pick = 0 };
+                    for (int v = 1; v <= 2; v++)
+                    {
+                        int source = Alternative(d,w,v), id = Alternative(d,w,v,f.Players);
+                        if (id != source)
+                        {
+                            Check(used.Add(id), "Party variant ID collision");
+                            var unit = (MSBE.Part.Enemy)map.Parts.Enemies.Single(x => x.EntityID == source).DeepCopy();
+                            unit.EntityID = (uint)id;
+                            unit.InstanceID = 9400 + (id - d.Base - 4850);
+                            unit.Name = unit.ModelName + "_" + unit.InstanceID;
+                            map.Parts.Enemies.Add(unit);
+                        }
+                        choices.Add(new Fighter(id, f.Players, 0, source, v, j));
+                    }
+                }
+                team.AddRange(choices);
+            }
             squads[w - 1] = team.ToArray();
         }
         map.Write(party + mapPath(d.Map));
@@ -87,6 +112,7 @@ partial class Program
     {
         int size = PartyFlag(w), pick = Formation(w);
         ToGuest(5);
+        ChooseRoster(w, true);
         // 1003[09] compares connected co-op clients, excluding the local host.
         for (int guests = 3; guests >= 1; guests--)
         {
@@ -117,6 +143,7 @@ partial class Program
             Net(pick + k);
         }
         Label(5);
+        if (w % 5 != 0) AwaitAny(Choice(w), 3);
         AwaitAny(size, 4);
         AwaitAny(pick, rotations);
     }
@@ -129,13 +156,18 @@ partial class Program
         for (int p = 1; p < min; p++)
             ev.Instructions.Insert(start, new EMEVD.Instruction(1003, 1, new object[] { checked((byte)(end - start + p - 1)), B(1), B(0), PartyFlag(w) + p - 1 }));
     }
+    static void ForFighter(int w, Fighter f, Action emit)
+    {
+        if (f.Pick < 0) ForPlayers(w, f.Players, emit);
+        else WhenSet(Choice(w) + f.Pick, () => ForPlayers(w, f.Players, emit));
+    }
     static void SpawnTeam(Arena d, int w, Fighter[] team, int phase)
     {
         for (int j = 0; j < team.Length; j++)
         {
             var f = team[j];
             if (f.Phase != phase) continue;
-            ForPlayers(w, f.Players, () =>
+            ForFighter(w, f, () =>
             {
                 Enable(f.Id, 1);
                 I(1003, 5, B(1), (sbyte)1);
@@ -144,13 +176,13 @@ partial class Program
                 for (int k = 0; k < rotations; k++)
                 {
                     SkipOff(Formation(w) + k, 1);
-                    I(2004, 41, f.Id, B(1), CoopZone(d, 2 * k + offsets[j]), -1);
+                    I(2004, 41, f.Id, B(1), CoopZone(d, 2 * k + offsets[f.Position < 0 ? j : f.Position]), -1);
                 }
             });
         }
         I(1001, 1, 3);
         foreach (var f in team.Where(x => x.Phase == phase))
-            ForPlayers(w, f.Players, () =>
+            ForFighter(w, f, () =>
             {
                 I(2004, 2, f.Id, B(6));
                 I(2004, 63, f.Id, 600f);
@@ -202,7 +234,7 @@ partial class Program
         foreach (var f in team)
         {
             if (f.Phase != 0) SkipOff(phases + 2 * (f.Phase - 1), f.Players);
-            ForPlayers(w, f.Players, () => I(4, 0, (sbyte)1, f.Id, B(1), (sbyte)0, 1f));
+            ForFighter(w, f, () => I(4, 0, (sbyte)1, f.Id, B(1), (sbyte)0, 1f));
         }
         I(0, 0, (sbyte)0, B(1), (sbyte)1);
         Net(complete + w - 1);

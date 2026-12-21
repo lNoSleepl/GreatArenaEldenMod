@@ -18,7 +18,7 @@ partial class Program
         void Test(bool ok, string reason) => Check(ok, $"{where}: {reason}");
         if (w == 1)
         {
-            var reserved = Enumerable.Range(partyFlags, phases + 4 - partyFlags)
+            var reserved = Enumerable.Range(partyFlags, phases + 4 - partyFlags).Concat(Enumerable.Range(rosterFlags,45)).Concat(Enumerable.Range(rosterRoll,3))
                 .Concat(Enumerable.Range(shared, 15 * rotations)).ToHashSet();
             var hubEvents = EMEVD.Read(party + evPath(hub)).Events;
             Test(!hubEvents.Any(e => reserved.Contains((int)e.ID)), "hub event / party flag conflict");
@@ -38,7 +38,7 @@ partial class Program
         {
             Test(map.Parts.GetEntries().Count(p => p.EntityID == actor) == 1 && !map.Regions.GetEntries().Any(p => p.EntityID == actor), $"missing or conflicting actor {actor}");
             var mob = map.Parts.Enemies.Single(x => x.EntityID == actor);
-            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base+4600 && x.EntityID < d.Base+extraActor &&
+            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base+4600 && (x.EntityID < d.Base+extraActor || x.EntityID == Alternative(d,w,1) || x.EntityID == Alternative(d,w,2)) &&
                 x.NPCParamID == mob.NPCParamID && x.ModelName == mob.ModelName && x.ThinkParamID == mob.ThinkParamID), "actor stats");
             Test(ctor.Any(i => i.Bank == 2004 && i.ID == 5 && Int(i.ArgData) == actor && i.ArgData[4] == 0), "actor not hidden");
         }
@@ -52,6 +52,7 @@ partial class Program
             CheckBossBars(moves, npc.Keys.Where(id => id < d.Base + extraActor).Order().ToArray());
         Test(original.Length == d.Waves[w - 1].Length, "base roster");
         // Outcomes: reach both thresholds, lethal burst before 70%, lethal burst after 70%.
+        for (int pick = 0; pick < (w % 5 == 0 ? 1 : 3); pick++)
         for (int players = 1; players <= 6; players++)
         for (int slot = -places; slot < 8; slot++)
         for (int outcome = 0; outcome < (w == 15 ? 3 : 1); outcome++)
@@ -91,6 +92,12 @@ partial class Program
                             if (flags.Contains(Int(a,4)) == (a[1] == 1)) k = labels[a[0]];
                             break;
                         case (2003, 17):
+                            if (Int(a) == rosterRoll)
+                            {
+                                Test(!guest && w % 5 != 0 && Int(a,4) == rosterRoll + 2, "roster authority");
+                                flags.Add(rosterRoll + pick);
+                                break;
+                            }
                             Test(!guest && slot >= 0, "formation RNG");
                             flags.Add(Int(a) + slot);
                             break;
@@ -154,7 +161,8 @@ partial class Program
                 Test(host.Keys.Count(id => original.Contains(npc[id])) == original.Length, "Boss count");
             if (w % 5 != 0)
             {
-                var copies = Enumerable.Range(0, size).SelectMany(_ => original).Order();
+                Test(sent.Contains(Choice(w) + pick) && sent.Count(x => x >= Choice(w) && x < Choice(w)+3) == 1, "shared roster");
+                var copies = Enumerable.Range(0, size).SelectMany(_ => Selected(d,w,pick).Select(id => npc[id])).Order();
                 Test(host.Keys.Select(id => npc[id]).Order().SequenceEqual(copies), "proportional roster");
             }
             Test(host.Values.Count(x => x.phase == 0) == start, $"wrong starting size p={players} slot={slot} expected={start} got={host.Count} flags={string.Join(',',sent)}");

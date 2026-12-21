@@ -77,6 +77,7 @@ partial class Program
         var teams = PreparePartyMap(d, t);
         Prefix(zero, () =>
         {
+            Reset(rosterFlags, rosterFlags + 44);
             Reset(partyFlags, phases + 3);
             Reset(shared, shared + 15 * rotations - 1);
             foreach (var f in teams.SelectMany(team => team).Where(f => f.Id != f.Source))

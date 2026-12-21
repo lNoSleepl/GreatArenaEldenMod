@@ -80,7 +80,18 @@ partial class Program
                 Check(zero.Instructions.Count(i => i.Bank == 2000 && i.ID == 0 && Int(i.ArgData, 4) == move.ID) == 1, "Position event");
                 Check(e.Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == spawnSignal + w - 1), "Trigger");
                 var group = move.Instructions.Where(i => i.Bank == 2004 && i.ID == 5 && i.ArgData[4] == 1).Select(i => Int(i.ArgData)).ToArray();
-                Check(group.Length == d.Waves[w - 1].Length, "Group size");
+                Check(group.Length == d.Waves[w - 1].Length + (w % 5 == 0 ? 0 : 2), "Group size");
+                if (w % 5 != 0)
+                {
+                    var swap = Swap(t,w);
+                    int slot = Slot(t,w);
+                    var codes = new[] { d.Waves[w-1][slot], swap[1], swap[2] };
+                    Check(codes.Distinct().Count() == 3 && codes.All(c => d.Waves.Where((_,i) => i%5 != 4).Any(row => row.Contains(c))), "Theme and variety");
+                    var alternatives = Enumerable.Range(0,3).Select(v => a.Parts.Enemies.Single(x => x.EntityID == Selected(d,w,v)[slot])).ToArray();
+                    Check(alternatives.Select(x => Convert.ToInt32(npc[x.NPCParamID]["hp"].Value)).Distinct().Count() == 1, "Variant health");
+                    for (int v = 0; v < 3; v++)
+                        Check(alternatives[v].ModelName == $"c{pool[codes[v]].Param/10000:D4}" && alternatives[v].ThinkParamID >= thinkBase, "Variant identity");
+                }
                 if (w % 5 == 0)
                 {
                     CheckBossBars(e, group);
@@ -90,7 +101,7 @@ partial class Program
                 ValidateMoves(a, move, d, w, group);
             }
             var ids = seq.ToArray();
-            Check(ids.Distinct().Count() == d.Waves.Sum(x => x.Length), "Duplicates");
+            Check(ids.Distinct().Count() == d.Waves.Sum(x => x.Length) + 24, "Duplicates");
             foreach (int id in ids)
             {
                 var m = a.Parts.Enemies.Single(x => x.EntityID == id);
@@ -99,6 +110,7 @@ partial class Program
                 Check(e.Instructions.Count(i => i.Bank == 4 && i.ID == 0 && Int(i.ArgData, 4) == id) == 1, "Kill gate");
                 mobs++;
             }
+            for (int pick = 0; pick < 3; pick++)
             foreach (bool single in new[] { false, true })
             for (int from = 0; from <= 15; from++)
             {
@@ -108,7 +120,8 @@ partial class Program
                     flags.Add(cleared + w);
                 var got = new List<int>();
                 int targetId = 0;
-                int guards = 0;
+                var guards = new List<int>();
+                var awake = new List<int>();
                 int spawned = 0;
                 for (int j = 0; j < e.Instructions.Count; j++)
                 {
@@ -126,17 +139,29 @@ partial class Program
                             if (flags.Contains(Int(arg, 4)) == (arg[1] == 1))
                                 j = e.Instructions.FindIndex(x => x.Bank == 1014 && x.ID == arg[0]);
                             break;
+                        case (1003, 1):
+                            if (flags.Contains(Int(arg,4)) == (arg[1] == 1)) j += arg[0];
+                            break;
+                        case (2004, 1):
+                            if (arg[4] == 1) awake.Add(Int(arg));
+                            break;
                         case (2003, 66):
                             int flag = Int(arg, 4);
                             if (flag >= spawnSignal && flag < spawnSignal + 15 && arg[8] == 1)
-                                spawned = d.Waves[flag - spawnSignal].Length;
+                            {
+                                int wave = flag - spawnSignal + 1;
+                                if (wave % 5 != 0) flags.Add(Choice(wave) + pick);
+                                spawned = d.Waves[wave - 1].Length;
+                            }
                             if (flag >= lastWave && flag < lastWave + 15 && arg[8] == 1)
                             {
                                 int key = PartialLot(t, flag - lastWave + 1);
                                 Check(items.ContainsKey(key), "Reward lot");
-                                Check(spawned == guards && guards == d.Waves[from + got.Count].Length, "Wave size");
+                                int w = from + got.Count + 1;
+                                var expected = Selected(d,w,w % 5 == 0 ? 0 : pick);
+                                Check(spawned == guards.Count && guards.SequenceEqual(expected) && awake.SequenceEqual(expected), "Wave activation and kill gate");
                                 got.Add(key);
-                                spawned = guards = 0;
+                                spawned = 0; guards.Clear(); awake.Clear();
                             }
                             if (arg[8] == 1)
                                 flags.Add(Int(arg, 4));
@@ -152,7 +177,7 @@ partial class Program
                             break;
                         case (4, 0):
                             if (Int(arg, 4) != 10000)
-                                guards++;
+                                guards.Add(Int(arg,4));
                             break;
                         case (2003, 4):
                             throw new Exception("Early payment");

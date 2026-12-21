@@ -12,12 +12,16 @@ partial class Program
         foreach (var r in zones.Values)
             Check(Vector3.Distance(r.Position, d.Start) > 7f, "Entry distance");
         var ins = e.Instructions;
-        var rand = ins.Single(i => i.Bank == 2003 && i.ID == 17).ArgData;
+        var rand = ins.Single(i => i.Bank == 2003 && i.ID == 17 && Int(i.ArgData) == randomSlot).ArgData;
         Check(Int(rand) == randomSlot && Int(rand, 4) == randomSlot + 7 && rand[8] == 1, "Random range");
         var variants = new HashSet<int>();
+        Check(ins.Count(i => i.Bank == 2003 && i.ID == 17) == (wave % 5 == 0 ? 1 : 2), "Roster RNG count");
+        for (int pick = 0; pick < (wave % 5 == 0 ? 1 : 3); pick++)
         for (int slot = 0; slot < 8; slot++)
         for (int mask = 0; mask < (1 << group.Length); mask++)
         {
+            group = Selected(d,wave,pick);
+            var enabled = new List<int>();
             var positions = new Dictionary<int, int>();
             int index = 0;
             for (int j = 0; j < ins.Count; j++)
@@ -27,7 +31,7 @@ partial class Program
                 switch ((i.Bank, i.ID))
                 {
                     case (1003, 1):
-                        if (Int(arg, 4) != randomSlot + slot)
+                        if (Int(arg, 4) != randomSlot + slot && Int(arg,4) != Choice(wave) + pick)
                             j += arg[0];
                         break;
                     case (1003, 202):
@@ -39,12 +43,13 @@ partial class Program
                     case (1000, 3):
                         j += arg[0];
                         break;
+                    case (2004, 5): enabled.Add(Int(arg)); break;
                     case (2004, 41):
                         positions.Add(Int(arg), Int(arg, 8));
                         break;
                 }
             }
-            Check(positions.Keys.SequenceEqual(group) && positions.Values.Distinct().Count() == group.Length, "Group overlap");
+            Check(enabled.SequenceEqual(group) && positions.Keys.SequenceEqual(group) && positions.Values.Distinct().Count() == group.Length, "Group overlap");
             foreach (var (id, pos) in positions)
             {
                 Check(zones.ContainsKey(pos), "Invalid zone");
