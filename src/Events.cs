@@ -106,11 +106,6 @@ partial class Program
         ctor.Instructions.RemoveAll(i => i.Bank == 2000 && !(i.ID == 0 && Int(i.ArgData, 4) is 11100020 or 11100030 or 11100031 or 11102600 or 11102602 or 11102605 or 11102606 or 11102620 or 11103700 or tableGraceEvent));
         pre.Instructions.RemoveAll(i => i.Bank == 2000 && Int(i.ArgData, 4) == 11100680);
         var inactive = a.Parts.Enemies.Where(x => x.EntityID != graceActor && x.EntityID != 11100140 && x.EntityID != 11100715 && x.EntityID != 11100775).ToList();
-        foreach (var extra in inactive)
-        {
-            extra.TalkID = 0;
-            extra.Position -= new Vector3(0, 80, 0);
-        }
         ev = pre;
         foreach (var extra in inactive)
         {
@@ -142,6 +137,18 @@ partial class Program
             Array.Clear(npc.EntityGroupIDs);
             npc.BackupEventAnimID = -1;
             a.Parts.Enemies.Add(npc);
+        }
+        foreach (var extra in inactive)
+        {
+            extra.TalkID = 0;
+            // Keep disabled actors on the floor: a grace reset can briefly reload them.
+            // Local rows also prevent rewards if the engine still processes a death.
+            int row = 88100000 + (int)extra.EntityID % 10000;
+            var hidden = CopyRow("NpcParam", extra.NPCParamID, row);
+            Set(hidden, "getSoul", 0);
+            Set(hidden, "itemLotId_enemy", -1);
+            Set(hidden, "itemLotId_map", -1);
+            extra.NPCParamID = row;
         }
         New(s, 11102490);
         // Native Roundtable grace and t000001000. Reapply the leveling gates on

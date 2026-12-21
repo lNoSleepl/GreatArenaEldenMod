@@ -32,6 +32,22 @@ partial class Program
         Check(a.Regions.GetEntries().Any(r => r.EntityID == Int(n.ArgData) && r.GetType().Name == "SpawnPoint"), "No respawn");
         var es = BND4.Read(target + talkPath);
         var reg2 = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        var rows = Table("NpcParam", reg2).Rows.ToDictionary(r => r.ID);
+        var hidden = a.Parts.Enemies.Where(x => x.NPCParamID is >= 88100000 and < 88110000).ToList();
+        Check(hidden.Count == 25, "Hidden Roundtable actors");
+        foreach (var npc in hidden)
+        {
+            var row = rows[npc.NPCParamID];
+            Check(npc.Position.Y > -50 && Convert.ToInt32(row["getSoul"].Value) == 0
+                && Convert.ToInt32(row["itemLotId_enemy"].Value) == -1
+                && Convert.ToInt32(row["itemLotId_map"].Value) == -1, "Hidden NPC payout");
+        }
+        var grace = ESD.Read(GraceFile(BND4.Read(target + graceTalk)).Bytes);
+        var graceCommands = grace.StateGroups.Values.SelectMany(g => g.Values).SelectMany(s => s.EntryCommands).ToList();
+        Check(!graceCommands.Any(EmptyGraceChoice), "Empty grace entry");
+        foreach (int label in new[] { 15000540, 15000390, 15000371, 15000395, 15000530 })
+            Check(graceCommands.Any(c => c.Arguments.Any(arg => arg.SequenceEqual(Number(label)))), "Missing grace action " + label);
+        WriteLine("VERIFIED no empty grace action and no rune or item drops from hidden NPCs.");
         var buttons = Table("ActionButtonParam", reg2);
         foreach (int id in new[] { 6102, 6103 })
         {

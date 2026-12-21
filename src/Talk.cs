@@ -3,8 +3,30 @@ using static System.Console;
 partial class Program
 {
     static byte[] Number(int x) => [0x82, .. BitConverter.GetBytes(x), 0xA1];
+    const string graceTalk = "script/talk/m00_00_00_00.talkesdbnd.dcx";
+    static BinderFile GraceFile(BND4 archive) =>
+        archive.Files.Single(f => f.Name.EndsWith("t000001000.esd"));
+
+    static bool EmptyGraceChoice(ESD.CommandCall call) =>
+        call.CommandBank == 1 && call.CommandID == 19 && call.Arguments.Count == 3
+        && call.Arguments[1].SequenceEqual(Number(99990301));
+
+    static void RemoveEmptyGraceChoice()
+    {
+        var archive = BND4.Read(Get(graceTalk));
+        var file = GraceFile(archive);
+        var dialog = ESD.Read(file.Bytes);
+        // The fallback for an unavailable story conversation adds an untitled option.
+        // Keep its return transition and all other grace actions intact.
+        var fallback = dialog.StateGroups[2147483601][1];
+        Check(fallback.EntryCommands.RemoveAll(EmptyGraceChoice) == 1, "Unexpected grace fallback");
+        file.Bytes = dialog.Write();
+        Directory.CreateDirectory(Path.GetDirectoryName(target + graceTalk));
+        archive.Write(target + graceTalk);
+    }
     static void Vendors()
     {
+        RemoveEmptyGraceChoice();
         var archive = BND4.Read(Get(talkPath));
         var source = archive.Files.Single(x => x.Name.Contains("600001110"));
         for (int j = -1; j < vendorCount; j++)
@@ -100,7 +122,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.19";
+    const string titleVersion = "Great Battle 0.20";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
