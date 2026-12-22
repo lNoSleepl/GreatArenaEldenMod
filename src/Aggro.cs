@@ -36,7 +36,7 @@ partial class Program
         var originalBrains = Table("NpcThinkParam", orig);
         int val(PARAM.Row r, string key) => Convert.ToInt32(r[key].Value);
         var totals = new int[stageCount,15];
-        var report = new List<string> { "Арена;Волна;Противник;ID;HP до +15%;HP 0.11;Профиль ИИ;Код;NpcParam;Модель;Карта источника;Исходный ИИ;Этап" };
+        var report = new List<string> { "Арена;Волна;Противник;ID;HP до +15%;Итоговое HP;Профиль ИИ;Код;NpcParam;Модель;Карта источника;Исходный ИИ;Этап" };
         for (int t = 0; t < stageCount; t++)
         {
             var d = stages[t];
@@ -54,7 +54,11 @@ partial class Program
                 double share = WaveShare(t, w, c, id => val(npc[id], "hp"));
                 int beforeBonus = (int)Math.Round(Math.Max(45, Math.Round(share * scale)) * (w % 5 == 0 ? 1.12 : 1.15));
                 int finalHp = val(npc[m.NPCParamID], "hp");
-                Check(Math.Abs(finalHp - beforeBonus * 1.15) < 0.501, "HP " + m.EntityID);
+                int previous = (int)Math.Round(beforeBonus * 1.15, MidpointRounding.AwayFromZero);
+                int expected = t == 0 && w <= 4 ? (int)Math.Round(previous / 3.0) : previous;
+                Check(finalHp == expected, "HP " + m.EntityID);
+                if (t == 0 && w <= 5)
+                    Check(finalHp == new[] { 26, 46, 52, 62, 290 }[w-1], "Opening balance " + w);
                 if (t == 1 && w == 5) Check(c == "W" && finalHp == 664, "White wolf HP");
                 totals[t,w - 1] += finalHp;
                 Check(m.ModelName == $"c{u.Param / 10000:D4}" && originalBrains.Rows.Any(row => row.ID == u.Think), $"Actor {c}");

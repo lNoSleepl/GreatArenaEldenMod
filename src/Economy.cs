@@ -89,7 +89,10 @@ partial class Program
         double share = WaveShare(t, w, budget, id => Convert.ToInt32(stock.Rows.Single(row => row.ID == id)["hp"].Value));
         int before = Math.Max(45, (int)Math.Round(share * mult));
         int v04 = (int)Math.Round(before * (w % 5 == 0 ? 1.12 : 1.15));
-        Set(r, "hp", (int)Math.Round(v04 * 1.15, MidpointRounding.AwayFromZero));
+        int hp = (int)Math.Round(v04 * 1.15, MidpointRounding.AwayFromZero);
+        // Round one third of the previous integer HP for every opening lineup.
+        if (t == 0 && w is >= 1 and <= 4) hp = (hp + 1) / 3;
+        Set(r, "hp", hp);
         return id;
     }
     static void Lot(int id, int good, int count = 1, int type = 1, int odds = 1000)
