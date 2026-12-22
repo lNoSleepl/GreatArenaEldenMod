@@ -75,22 +75,6 @@ partial class Program
         if (back.Parts.Enemies.Count != a.Parts.Enemies.Count || !back.Parts.Enemies.Select(x => (x.EntityID, x.ModelName, x.NPCParamID, x.Position, x.CollisionPartName)).SequenceEqual(a.Parts.Enemies.Select(x => (x.EntityID, x.ModelName, x.NPCParamID, x.Position, x.CollisionPartName))))
             throw new Exception("Map " + m);
     }
-    static void Opening()
-    {
-        var s = Script(chapel);
-        New(s, 10012609);
-        EndIf(joined);
-        IfFlag(100);
-        Wait(1.2f);
-        Flag(101);
-        Flag(102);
-        Flag(4680);
-        Flag(4681);
-        Flag(4699);
-        Flag(104);
-        Save();
-        WriteEvents(chapel, s);
-    }
     const int pickArena = 11100520, singleArena = 11100528;
     static int Top(int t) => unlocked + t;
     const int graceActor = 11100950, graceAsset = 11101950, graceId = 11100000, graceWarp = 71190;
@@ -156,6 +140,7 @@ partial class Program
         }
         // Preconstructor 50 only covers loading. Grace restores map actors and
         // clears temporary flags, so restart both ends of the travel handshake.
+        FinishOpening(s);
         New(s, 11102490, restartOnRest: true);
         HideVanillaActors();
         // Native Roundtable grace and t000001000. Reapply the leveling gates on

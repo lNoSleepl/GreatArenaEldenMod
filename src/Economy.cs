@@ -60,15 +60,7 @@ partial class Program
             Set(b, "textId", msg + (j == 0 ? 0 : 40 + j));
             Set(b, "allowAngle", 120);
         }
-        for (int i = 3000; i <= 3009; i++)
-        {
-            var r = Tab("CharaInitParam").Rows.Single(x => x.ID == i);
-            foreach (var c in r.Cells.Where(c => c?.Def?.InternalName?.StartsWith("equip_") == true))
-                Set(r, c.Def.InternalName, -1);
-            Set(r, "soulLv", 1);
-            foreach (string stat in new[] { "baseVit", "baseWil", "baseEnd", "baseStr", "baseDex", "baseMag", "baseFai", "baseLuc" })
-                Set(r, stat, 10);
-        }
+        StoryClasses();
     }
     static int EnemyStats(int t, int w, string unit, int seq, string budget)
     {

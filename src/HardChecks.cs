@@ -8,14 +8,14 @@ partial class Program
         var code=check.Instructions;
         for(int initial=0;initial<=3;initial++)
         for(int current=0;current<=3;current++)
-        for(int mask=0;mask<128;mask++)
+        for(int mask=0;mask<256;mask++)
         {
             bool guest=(mask&1)!=0;
             var flags=new HashSet<int>();
-            int[] keys={attempt,participant,lastStand,finalClear,retreat,wiped};
+            int[] keys={attempt,participant,lastStand,finalClear,retreat,wiped,duel};
             for(int n=0;n<keys.Length;n++) if((mask&(2<<n))!=0)flags.Add(keys[n]);
             for(int n=1;n<=initial;n++)flags.Add(initialGuests+n);
-            bool expected=flags.Contains(participant) && flags.Contains(lastStand) &&
+            bool expected=!flags.Contains(duel) && flags.Contains(participant) && flags.Contains(lastStand) &&
                 !flags.Contains(finalClear) && !flags.Contains(retreat) &&
                 (flags.Contains(wiped) || (!guest && current>=initial && flags.Contains(attempt)));
             int LabelIndex(int id)=>code.FindIndex(i=>i.Bank==1014 && i.ID==id);
@@ -29,7 +29,7 @@ partial class Program
                 if(i.Bank==1003 && i.ID==105 && guest) j=LabelIndex(a[0]);
                 if(i.Bank==1003 && i.ID==101 && flags.Contains(Int(a,4))==(a[1]==1))j=LabelIndex(a[0]);
                 if(i.Bank==1003 && i.ID==2 && flags.Contains(Int(a,4))==(a[1]==1))break;
-                if(i.Bank==3 && i.ID==0 && !flags.Contains(Int(a,4)))break;
+                if(i.Bank==3 && i.ID==0 && flags.Contains(Int(a,4))!=(a[1]==1))break;
                 if(i.Bank==2003 && i.ID is 66 or 69 && a[8]==1)flags.Add(Int(a,4));
             }
             Check(flags.Contains(retired)==expected,"Unexpected party retirement "+mask);
@@ -37,7 +37,7 @@ partial class Program
                 for(int n=0;n<DeathCode.Stamp.Length*8;n++)
                     Check(flags.Contains(DeathCode.First+n)==((DeathCode.Stamp[n/8]&(1<<(n%8)))!=0),"Slot marker");
         }
-        WriteLine("VERIFIED 2048 party handoff paths including disconnects and slot markers.");
+        WriteLine("VERIFIED 4096 party handoff paths including prologue, disconnects and slot markers.");
     }
     static void VerifyHardcore()
     {
@@ -51,6 +51,7 @@ partial class Program
             if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==11102494));
             var settlement=h.Events.Single(x=>x.ID==11102493);
             var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");
+            VerifyStory(root,archive);
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
             var goods=Table("EquipParamGoods",archive);
             int V(PARAM.Row r,string field)=>Convert.ToInt32(r[field].Value);

@@ -42,6 +42,8 @@ partial class Program
         Prefix(launch,()=>{EndIf(retired);EndIf(wiped);});
         New(s,11102494);
         LocalEvent();
+        // A prologue respawn must finish before arming either loss detector.
+        IfFlag(duel,0);
         Goto(0,retired);
         if(online)
         {

@@ -49,10 +49,8 @@ partial class Program
             Check(Convert.ToInt32(origin["soulLv"].Value) == 1, $"Starting level {id}");
             foreach (string stat in new[] { "baseVit", "baseWil", "baseEnd", "baseStr", "baseDex", "baseMag", "baseFai", "baseLuc" })
                 Check(Convert.ToInt32(origin[stat].Value) == 10, $"Starting {stat} for {id}");
-            foreach (var slot in origin.Cells.Where(c => c?.Def?.InternalName?.StartsWith("equip_") == true))
-                Check(Convert.ToInt32(slot.Value) == -1, $"Starting equipment {id} {slot.Def.InternalName}");
         }
-        WriteLine("VERIFIED 10 unarmed starting classes at level 1 with all 8 attributes at 10.");
+        VerifyStory(target,param);
         var npc = Table("NpcParam", param).Rows.ToDictionary(x => x.ID);
         var items = Table("ItemLotParam_map", param).Rows.ToDictionary(x => x.ID);
         var mobs = 0;

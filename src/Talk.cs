@@ -122,7 +122,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.25";
+    const string titleVersion = "Great Battle 0.26";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
@@ -169,6 +169,12 @@ partial class Program
                 }
                 if (id == 34)
                 {
+                    Add(msg + 60, ru ? "Ты возомнил себя богом, Так покажи на что способен" : "You fancy yourself a god. Show me what you can do.");
+                    Add(msg + 61, ru ? "Ты реально достиг сил превосходящие силы богов" : "You truly have attained power beyond that of the gods.");
+                    Add(msg + 62, ru ? "GREAT BATTLE\nЗа пределами божественного" : "GREAT BATTLE\nBeyond Divinity");
+                    Add(msg + 63, ru ? "Автор модификации\nlNoSleepl" : "Mod by\nlNoSleepl");
+                    Add(msg + 64, ru ? "Мир и персонажи ELDEN RING\nFromSoftware" : "World and characters of ELDEN RING\nFromSoftware");
+                    Add(msg + 65, ru ? "Конец\nСпасибо за игру" : "The End\nThank you for playing");
                     Add(msg + 23, ru ? "Арена пройдена. Возвращение в Круглый стол" : "Arena cleared. Returning to Roundtable Hold");
                     Add(msg + 7, ru ? "Переход через 3 секунды. Отойдите для отмены." : "Travel in 3 seconds. Step away to cancel.");
                     Add(msg + 20, ru ? "Открыты Оружейник, Наставник и Торговец" : "Armorer, Tutor and Merchant unlocked");
@@ -210,7 +216,7 @@ partial class Program
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
             }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 274 : 24))
+            if (count != (file == "menu" ? 280 : 24))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }
