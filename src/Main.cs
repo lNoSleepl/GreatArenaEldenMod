@@ -57,8 +57,8 @@ partial class Program
         VerifyCoop();
         BuildHardcore();
         VerifyHardcore();
-        File.WriteAllLines(target + "../Positions.csv", spawnDump, new System.Text.UTF8Encoding(true));
-        File.WriteAllLines(target + "../Waves.csv", waves, new System.Text.UTF8Encoding(true));
+        WriteReport("Positions.csv", spawnDump);
+        WriteReport("Waves.csv", waves);
         WriteLine($"Built {waves.Count - 1} waves, {stockList.Length} shop rows");
     }
 }

@@ -10,6 +10,12 @@ partial class Program
     static readonly string game = Environment.GetEnvironmentVariable("GREAT_BATTLE_GAME") ?? throw new InvalidOperationException("Set GREAT_BATTLE_GAME to the game directory.");
     const string sb = "Smithbox/Assets/", cache = "cache/";
     static readonly string target = Path.GetFullPath(Environment.GetEnvironmentVariable("GREAT_BATTLE_OUTPUT") ?? "../GreatBattle") + "/mod/";
+    static void WriteReport(string name, IEnumerable<string> rows)
+    {
+        var folder = Environment.GetEnvironmentVariable("GREAT_BATTLE_REPORTS");
+        if (!string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder))
+            File.WriteAllLines(Path.Combine(folder, name), rows, new UTF8Encoding(true));
+    }
     static ArchiveBinderVirtualFileSystem vfs;
     static string Get(string path)
     {

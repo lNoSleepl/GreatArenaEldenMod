@@ -77,7 +77,7 @@ partial class Program
             if (i is 5 or 10) Check(totals[t,i] < totals[t,i-1], $"Breather {t+1}/{i+1}");
         }
         WriteLine($"Verified {pool.Count} unique base-game templates, 24 chapter ramps and 16 recovery waves.");
-        File.WriteAllLines(target + "../Enemies.csv", report, new System.Text.UTF8Encoding(true));
+        WriteReport("Enemies.csv", report);
         WriteLine($"Verified HP and aggro for {report.Count - 1} enemies. Vanilla AI intact.");
     }
 }

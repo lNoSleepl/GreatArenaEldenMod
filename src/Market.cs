@@ -345,8 +345,8 @@ partial class Program
         }
         var ordered = records.OrderBy(r => r.Item.Rank).ThenBy(r => r.Item.Price).ToArray();
         void Export(string file, Func<Offer, bool> include) =>
-            File.WriteAllLines(target + "../" + file + ".csv",
-                ordered.Where(r => include(r.Item)).Select(r => r.Line).Prepend(header), new UTF8Encoding(true));
+            WriteReport(file + ".csv",
+                ordered.Where(r => include(r.Item)).Select(r => r.Line).Prepend(header));
         Export("Market", _ => true);
         Export("Shop", _ => true);
         Export("RareWeapons", item => item.BossWeapon);

@@ -78,6 +78,8 @@ if ((Get-BattleDigest (Join-Path $Game 'regulation.bin')) -ne $expected) {
 }
 $env:GREAT_BATTLE_GAME = $Game
 $env:GREAT_BATTLE_OUTPUT = $outDir
+$localDocs = Join-Path $root 'docs'
+$env:GREAT_BATTLE_REPORTS = if (Test-Path -LiteralPath $localDocs -PathType Container) { $localDocs } else { $null }
 $smith = Get-BattleTool 'Smithbox' 'https://github.com/vawser/Smithbox/releases/download/3.0.0/Smithbox-3.0.0.zip' 'f7a7f4f5439ec317161efc87a0b6412f764ea64d0b167c8233c0e73d1e52e024' 'Libs\Andre.SoulsFormats.dll'
 $me3 = Get-BattleTool 'me3-0.13.0' 'https://github.com/garyttierney/me3/releases/download/v0.13.0/me3-windows-amd64.zip' 'a8b693c574106f20532ab1e8b58b2452f37370679b938a884fe75f87f9b68c2b' 'bin\me3.exe'
 $ersc = Get-BattleTool 'Seamless-2.0.3' 'https://github.com/yuiamoroll/EldenRingSeamlessCoopRelease/releases/download/v2.0.3/_ersc_release_2_0_3.zip' 'dd784f4fd1ccfb387e6bc4adf85c6192b4becca47b85414f7275f3a489e773fa' 'SeamlessCoop\ersc.dll'
@@ -101,7 +103,9 @@ try {
         if ($LASTEXITCODE -ne 0) {throw 'Generation failed.'}
         Install-BattleProfiles $outDir $me3 (Join-Path $ersc 'SeamlessCoop')
         Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $outDir -Force
-        Copy-Item -LiteralPath (Join-Path $root 'docs') -Destination $outDir -Recurse -Force
+        if ($env:GREAT_BATTLE_REPORTS) {
+            Copy-Item -LiteralPath $localDocs -Destination $outDir -Recurse -Force
+        }
         Write-Host "Ready: $outDir\Start-Coop.cmd, Start-GreatBattle.cmd, Hardcore-Solo.exe, Hardcore-Party.exe"
     }
 } finally { Pop-Location }
