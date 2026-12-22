@@ -121,6 +121,23 @@ partial class Program
                         if(w>0){flags.Add(lastTier+t);flags.Add(lastWave+w-1);}
                         if(w==15){flags.Add(finalClear);flags.Add(lastStand);}
                         else {flags.Add(retreat);if(paid) flags.Add(insured);}
+                        if(online && w<15)
+                        {
+                            var run=new HashSet<int>(flags){active+t,partyReady};
+                            run.Remove(retreat);
+                            run.Remove(insured);
+                            var expectedExit=w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
+                            foreach(int blocked in new[]{arrivalCancelled,wiped,retired,death,lastStand})
+                                Check(Collect(escape,new HashSet<int>(run){blocked}).Count==0,"Invalid retreat");
+                            Check(Collect(escape,run).SequenceEqual(expectedExit) && run.Contains(retreat) &&
+                                run.Contains(exitAwarded) && run.Contains(insured)==paid,"Award before party warp");
+                            Check(Collect(escape,run).Count==0 && Collect(settlement,run).Count==0 &&
+                                !run.Contains(exitAwarded) && !run.Contains(retreat),"Repeated exit payment");
+                            var warp=arena.Events.Single(e=>e.ID==d.Base+2424).Instructions;
+                            Check(warp[0].Bank==2000 && warp[0].ID==2 && warp[0].ArgData[0]==0 &&
+                                warp.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==exitAwarded) &&
+                                warp.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==11100980),"Local party return");
+                        }
                         foreach(int fatal in new[]{wiped,retired,death})
                             Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
                         var expected=w==15?new[]{extra,PartialLot(t,w),TrophyLot(t)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};

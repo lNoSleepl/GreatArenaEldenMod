@@ -41,6 +41,15 @@ partial class Program
             && cancel.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==11100980),"Timeout must return without loss");
         Check(!timer.Concat(cancel).Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)!=attempt &&
             Int(i.ArgData,4)!=arrivalCancelled),"Timeout cannot publish defeat or rewards");
+        foreach(int guard in new[]{partyReady,retreat,cleared})
+        {
+            var during=new HashSet<int>{attempt,guard,active+t};
+            Collect(s.Events.Single(e=>e.ID==d.Base+2428),during);
+            Check(!during.Contains(arrivalCancelled) && during.Contains(attempt),"Timeout during play or retreat");
+        }
+        var waiting=new HashSet<int>{attempt,active+t};
+        Collect(s.Events.Single(e=>e.ID==d.Base+2428),waiting);
+        Check(waiting.Contains(arrivalCancelled) && !waiting.Contains(attempt),"Arrival timeout");
         // Execute one polling iteration before and after the stability delay.
         for(int expected=0;expected<=3;expected++)
         for(int before=0;before<=3;before++)
@@ -97,6 +106,8 @@ partial class Program
             var mob = map.Parts.Enemies.Single(x => x.EntityID == actor);
             Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base+4600 && (x.EntityID < d.Base+extraActor || x.EntityID == Alternative(d,w,1) || x.EntityID == Alternative(d,w,2)) &&
                 x.NPCParamID == mob.NPCParamID && x.ModelName == mob.ModelName && x.ThinkParamID == mob.ThinkParamID), "actor stats");
+            Test((s.Events.SingleOrDefault(e=>e.ID==50)?.Instructions??ctor)
+                .Any(i=>i.Bank==2004 && i.ID==29 && Int(i.ArgData)==actor && i.ArgData[4]==1),"inactive actor loaded");
             Test(ctor.Any(i => i.Bank == 2004 && i.ID == 5 && Int(i.ArgData) == actor && i.ArgData[4] == 0), "actor not hidden");
         }
         var zones = map.Regions.Others.Where(x => x.EntityID >= CoopZone(d,0) && x.EntityID < CoopZone(d,0) + places).ToDictionary(x => (int)x.EntityID);
@@ -124,6 +135,10 @@ partial class Program
                 var coords = new Dictionary<int,(int point,int phase)>();
                 var enabled = new HashSet<int>();
                 var streaming = new HashSet<int>();
+                var ranged = new HashSet<int>();
+                var networked = new HashSet<int>();
+                var fixedRate = new HashSet<int>();
+                var authority = new HashSet<int>();
                 bool released=false;
                 var awake = new HashSet<int>();
                 var killed = new HashSet<int>();
@@ -183,8 +198,20 @@ partial class Program
                             if (a[2] == 255) { Test(ready, "missing selection"); ready = false; }
                             if (a[2] == 1) Test(killed.SetEquals(enabled), "kill gate");
                             break;
-                        case (2004, 28): Test(!guest, "guest authority"); break;
-                        case (2004, 29): Test(!released && a[4]==0 && streaming.Add(Int(a)), "preload order"); break;
+                        case (2004, 28): Test(!guest && authority.Add(Int(a)), "guest authority"); break;
+                        case (2004, 63): if(BitConverter.ToSingle(a,4)==600f) ranged.Add(Int(a)); break;
+                        case (2004, 70): if(a[4]==0)networked.Add(Int(a)); break;
+                        case (2004, 34):
+                            if(a[4]==1 && a[5]==0)fixedRate.Add(Int(a));
+                            else fixedRate.Remove(Int(a));
+                            break;
+                        case (2004, 29):
+                            int id=Int(a);
+                            if(a[4]==0)
+                                Test(!released && streaming.Add(id) && ranged.Contains(id) && networked.Contains(id)
+                                    && fixedRate.Contains(id) && (guest || authority.Contains(id)), "preload order");
+                            else Test(flags.Contains(complete+w-1) && streaming.Remove(id),"early unload");
+                            break;
                         case (2004, 5):
                             Test(released && streaming.Contains(Int(a)), "spawn before host reveal");
                             Test(enabled.Add(Int(a)), "duplicate spawn"); break;
@@ -206,6 +233,7 @@ partial class Program
                         case (2003, 66): finished = Int(a,4) == spawnSignal + w - 1 && a[8] == 0; break;
                     }
                 }
+                Test(streaming.Count==0 && fixedRate.Count==0,"Leaked streaming or network slot");
                 Test(finished && flags.Contains(complete + w - 1), "no completion");
                 Test(enabled.SetEquals(coords.Keys) && awake.SetEquals(enabled), "AI or position");
                 Test(coords.Values.Select(x => x.point).Distinct().Count() == enabled.Count && coords.Values.All(x => zones.ContainsKey(x.point)), "overlapping placements");

@@ -4,7 +4,7 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 partial class Program
 {
     static void LocalEvent() => I(2000,2,B(0));
-    const int initialGuests=11100560;
+    const int initialGuests=11100560, exitAwarded=11100597;
     static void RecordFall()
     {
         for(int i=0;i<DeathCode.Fall.Length*8;i++)
@@ -134,6 +134,8 @@ partial class Program
         I(1003,1,B(2),B(1),B(0),60000);
         Give(2000);
         Flag(60000);
+        // Retain the hub fallback for older saves and solo retreats.
+        if(online) Goto(17,exitAwarded);
         for(int t=0;t<stageCount;t++)
         {
             SkipOff(lastTier+t,14*5);
@@ -146,6 +148,7 @@ partial class Program
                 Give(ExitLot(t,w,false));
             }
         }
+        if(online) Label(17);
         SkipOff(insured,1);
         Msg(msg+52);
         I(1003,1,B(1),B(1),B(0),insured);
@@ -167,6 +170,7 @@ partial class Program
         }
         ev.Instructions.AddRange(body.Skip(endOfRun));
         int cleanup=ev.Instructions.FindIndex(i=>i.Bank==1014 && i.ID==18)+1;
+        if(online) ev.Instructions.Insert(cleanup,new Inst(2003,66,new object[]{B(0),exitAwarded,B(0)}));
         ev.Instructions.Insert(cleanup,new Inst(2003,22,new object[]{retreat,insured,B(0)}));
         ev.Instructions.Insert(cleanup,new Inst(2003,66,new object[]{B(0),lastStand,B(0)}));
         if(online)
@@ -331,8 +335,8 @@ partial class Program
         foreach(bool paid in new[]{false,true})
         {
             New(s,d.Base+(paid?2423:2422),false);
-            LocalEvent();
-            if(online) HostOnly();
+            // The host alone owns the item and publishes the team award.
+            if(online) HostOnly(); else LocalEvent();
             EndIf(retired);
             EndIf(wiped);
             if(online) IfFlag(partyReady);
@@ -340,6 +344,7 @@ partial class Program
             I(2004,21,10000,effect);
             I(4,5,(sbyte)0,10000,effect,B(1),(sbyte)0,1f);
             EndIf(retreat);
+            if(online) { EndIf(exitAwarded); EndIf(arrivalCancelled); }
             EndIf(lastStand);
             EndIf(death);
             EndIf(cleared+14);
@@ -351,16 +356,41 @@ partial class Program
                 I(2003,24,B(3),shard,1);
             }
             I(2004,15,10000,B(1));
-            if(online){Net(insured,paid?1:0);Net(retreat);}
+            if(online)
+            {
+                // Award while all peers are still in the arena. A fast host can
+                // otherwise settle in the hub before a slow guest has arrived.
+                Net(insured,paid?1:0);
+                for(int w=1;w<15;w++)
+                {
+                    SkipOff(lastWave+w-1,1);
+                    I(2003,36,ExitLot(t,w,paid));
+                }
+                Net(exitAwarded);
+                Net(retreat);
+            }
             else {Flag(insured,paid?1:0);Flag(retreat);}
             Save();
             Stop();
         }
         New(s,d.Base+2424,false);
         LocalEvent();
-        IfFlag(retreat);
+        if(online)
+        {
+            IfFlag(retreat,1,-1);
+            IfFlag(exitAwarded,1,-1);
+            I(0,0,(sbyte)0,B(1),(sbyte)-1);
+        }
+        else IfFlag(retreat);
         EndIf(retired);
         EndIf(wiped);
+        if(online)
+        {
+            I(2004,15,10000,B(1));
+            // Keep the host on the arena until the guests start their warp.
+            I(1003,5,B(1),(sbyte)1);
+            Wait(2f);
+        }
         Wait(0.75f);
         Home();
         Stop();

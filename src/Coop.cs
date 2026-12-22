@@ -32,7 +32,8 @@ partial class Program
     // Remember the expected number before the loading screen. Keep these
     // separate from Hardcore's original-party snapshot used for wipe detection.
     const int expectedGuests=11100592, arrivalCancelled=11100595;
-    const int partyReady=11102500, revealWave=11102510;
+    // Readiness is latched until the next departure, including reloads.
+    const int partyReady=11100596, revealWave=11102510;
     static int ArrivalZone(Arena d)=>d.Base+4840;
 
     static void SnapshotParty()
@@ -62,7 +63,6 @@ partial class Program
         // Poll both client count and native all-player presence. Empty slots
         // during loading must not be mistaken for a solo run.
         New(s,d.Base+2427,false);
-        LocalEvent();
         HostOnly();
         Wait(0.25f);
         void RequireParty()
@@ -85,7 +85,6 @@ partial class Program
         Stop();
 
         New(s,d.Base+2428,false);
-        LocalEvent();
         HostOnly();
         // Retire the timer when the gate opens, even if the next arena
         // resets partyReady while this map is unloading.
@@ -94,6 +93,9 @@ partial class Program
         I(0,0,(sbyte)0,B(1),(sbyte)-1);
         EndIf(partyReady);
         EndIf(arrivalCancelled);
+        EndIf(active+Array.IndexOf(stages,d),0);
+        EndIf(cleared);
+        EndIf(retreat);
         Net(attempt,0);
         Net(arrivalCancelled);
         Save();
@@ -102,6 +104,9 @@ partial class Program
         New(s,d.Base+2429,false);
         LocalEvent();
         IfFlag(arrivalCancelled);
+        EndIf(partyReady);
+        EndIf(retreat);
+        EndIf(cleared);
         Msg(msg+67);
         Wait(1.5f);
         Home();
@@ -162,11 +167,23 @@ partial class Program
         var s = Built(d.Map);
         var zero = s.Events.Single(x => x.ID == 0);
         var teams = PreparePartyMap(d, t);
+        // Disabled actors still consume streaming slots. Keep all inactive
+        // variants out of backread, including on maps with no preconstructor.
+        void ParkTeams()
+        {
+            foreach(int id in teams.SelectMany(team=>team).Select(f=>f.Id).Distinct())
+                I(2004,29,id,B(1));
+        }
+        var pre=s.Events.SingleOrDefault(e=>e.ID==50);
+        Prefix(pre??zero,ParkTeams);
         Prefix(zero, () =>
         {
-            Reset(rosterFlags, rosterFlags + 44);
-            Reset(partyFlags, phases + 3);
-            Reset(shared, shared + 15 * rotations - 1);
+            // A late client must not erase a selection already sent by the host.
+            I(1003,5,B(4),(sbyte)1);
+            I(2003,63,rosterFlags,rosterFlags+44,B(0));
+            I(2003,63,partyFlags,phases+3,B(0));
+            I(2003,63,shared,shared+15*rotations-1,B(0));
+            I(2003,63,revealWave,revealWave+14,B(0));
             foreach (var f in teams.SelectMany(team => team).Where(f => f.Id != f.Source))
             {
                 Enable(f.Id, 0);

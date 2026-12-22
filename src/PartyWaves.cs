@@ -176,9 +176,6 @@ partial class Program
             ForFighter(w, f, () =>
             {
                 Enable(f.Id, 1);
-                I(1003, 5, B(1), (sbyte)1);
-                I(2004, 28, f.Id, 8192);
-                I(2004, 34, f.Id, B(1), (sbyte)0);
                 for (int k = 0; k < rotations; k++)
                 {
                     SkipOff(Formation(w) + k, 1);
@@ -227,7 +224,17 @@ partial class Program
         Msg(key);
         // Request streaming before the reveal, including boss reinforcements.
         foreach(var f in team)
-            ForFighter(w,f,()=>I(2004,29,f.Id,B(0)));
+            ForFighter(w,f,()=>
+            {
+                // Apply range and network ownership before the first visible frame.
+                I(2004,63,f.Id,600f);
+                I(2004,70,f.Id,B(0));
+                I(1003,5,B(1),(sbyte)1);
+                I(2004,28,f.Id,8192);
+                I(2004,34,f.Id,B(1),(sbyte)0);
+                I(2004,73,f.Id,B(0));
+                I(2004,29,f.Id,B(0));
+            });
         ToGuest(14);
         Wait(1.3f);
         Net(revealWave+w-1);
@@ -258,6 +265,13 @@ partial class Program
         if (w % 5 == 0)
             for (short bar = 0; bar < d.Waves[w - 1].Length; bar++)
                 I(2003, 11, (sbyte)0, team[bar].Id, bar, key);
+        // Release the previous wave and unused reinforcements, not just their AI.
+        foreach(var f in team)
+            ForFighter(w,f,()=>
+            {
+                I(2004,34,f.Id,B(0),(sbyte)0);
+                I(2004,29,f.Id,B(1));
+            });
         Flag(spawnSignal + w - 1, 0);
         Stop();
     }
