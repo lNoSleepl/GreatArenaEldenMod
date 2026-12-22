@@ -9,10 +9,28 @@ partial class Program
         retired = 11100554, legacySignGiven = 11100555, lastStand = 11100556;
     const int memoryExitLot = 8989000, shardShop = merchant + vendorCount * shopRange - 1;
     static int ExitLot(int t, int w, bool paid) => 8980000 + (paid ? 4000 : 0) + t * 400 + w * 10;
+    const int pumpkinBase=440000, pumpkinHelm=8844000, pumpkinLife=898002;
+    const int pumpkinLot=8989100, pumpkinClaim=11100557;
+    static void AddPumpkinHelm()
+    {
+        // Use the passive HP multiplier of the Crimson Amber Medallion.
+        var life=CopyRow("SpEffectParam",310000,pumpkinLife);
+        life["maxHpRate"].Value=1.20f;
+        var helm=CopyRow("EquipParamProtector",pumpkinBase,pumpkinHelm);
+        Check(Convert.ToInt32(helm["residentSpEffectId2"].Value)==-1,"Pumpkin passive slot occupied");
+        Set(helm,"residentSpEffectId2",pumpkinLife);
+        Set(helm,"sortId",510051);
+        Set(helm,"isDrop",0);
+        Set(helm,"disableMultiDropShare",1);
+        // The native item lot keeps the claim on each recipient, not the host.
+        Lot(pumpkinLot,pumpkinHelm,1,3);
+        Set(Tab("ItemLotParam_map").Rows.Single(r=>r.ID==pumpkinLot),"getItemFlagId",pumpkinClaim);
+    }
     static void HardGoods()
     {
         reg = SFUtil.DecryptERRegulation(target + "regulation.bin");
         tables.Clear();
+        AddPumpkinHelm();
         foreach (bool paid in new[] {false,true})
         {
             int effect = paid ? shardEffect : memoryEffect;
@@ -96,6 +114,14 @@ partial class Program
                 else row.Text=text;
                 fm.Entries.Sort((a,b)=>a.ID.CompareTo(b.ID));
                 file.Bytes=fm.Write();
+            }
+            if(kind=="item")
+            {
+                Change(12,pumpkinHelm,ru?"Шлем Тыквоголового безумца":"Mad Pumpkin Helm");
+                Change(22,pumpkinHelm,ru?"Увеличивает максимум ОЗ на 20%.":"Raises maximum HP by 20%.");
+                Change(26,pumpkinHelm,ru
+                    ?"Тяжёлый железный шлем Тыквоголового безумца, поверженного во Дворе Лоретты.\n\nГлухой звон железа заглушает шум битвы.\n\nПока шлем надет, максимум ОЗ увеличен на 20%."
+                    :"Heavy iron helm of the Mad Pumpkin Head defeated in Loretta's Courtyard.\n\nThe dull ringing of iron drowns out the din of battle.\n\nRaises maximum HP by 20% while worn.");
             }
             if(kind=="menu")
             {

@@ -54,6 +54,17 @@ partial class Program
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
             var goods=Table("EquipParamGoods",archive);
             int V(PARAM.Row r,string field)=>Convert.ToInt32(r[field].Value);
+            var armor=Table("EquipParamProtector",archive);
+            var original=armor.Rows.Single(x=>x.ID==pumpkinBase);
+            var helm=armor.Rows.Single(x=>x.ID==pumpkinHelm);
+            var life=Table("SpEffectParam",archive).Rows.Single(x=>x.ID==pumpkinLife);
+            Check(V(helm,"residentSpEffectId")==V(original,"residentSpEffectId") && V(original,"residentSpEffectId2")==-1
+                && V(helm,"residentSpEffectId2")==pumpkinLife && Convert.ToSingle(life["maxHpRate"].Value)==1.20f
+                && Convert.ToSingle(life["effectEndurance"].Value)==-1f,"Pumpkin Helm HP");
+            Check(V(lots[pumpkinLot],"lotItemId01")==pumpkinHelm && V(lots[pumpkinLot],"lotItemCategory01")==3
+                && V(lots[pumpkinLot],"lotItemNum01")==1 && V(lots[pumpkinLot],"lotItemBasePoint01")==1000
+                && lots.Values.Single(x=>V(x,"getItemFlagId")==pumpkinClaim).ID==pumpkinLot,"Pumpkin lot");
+            Check(settlement.Instructions.Count(i=>i.Bank==2003 && i.ID==(online?36:4) && Int(i.ArgData)==pumpkinLot)==1,"Trophy recipients");
             var shop=Table("ShopLineupParam",archive).Rows.Single(x=>x.ID==shardShop);
             Check(V(shop,"equipId")==shard && V(shop,"value")==500 && V(shop,"eventFlag_forRelease")==gear,"HC shop");
             foreach(bool paid in new[]{false,true})
@@ -73,6 +84,8 @@ partial class Program
             {
                 var bundle=BND4.Read(root+"msg/"+lang+"/item"+suffix+".msgbnd.dcx");
                 string Text(int file,int key)=>FMG.Read(bundle.Files.Single(f=>f.ID==file).Bytes).Entries.Single(e=>e.ID==key).Text;
+                Check(Text(12,pumpkinHelm)==(lang=="rusru"?"Шлем Тыквоголового безумца":"Mad Pumpkin Helm")
+                    && Text(22,pumpkinHelm).Contains("20%") && Text(26,pumpkinHelm).Contains("20%"),"Trophy text");
                 Check(Text(10,memoryOfGrace)==(lang=="rusru"?"Воспоминание о благодати":"Memory of Grace")
                     && Text(10,shard)==(lang=="rusru"?"Осколок святости":"Shard of Sanctity"),"Retreat names");
                 foreach(int file in new[]{20,24})
@@ -105,7 +118,7 @@ partial class Program
                         else {flags.Add(retreat);if(paid) flags.Add(insured);}
                         foreach(int fatal in new[]{wiped,retired,death})
                             Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
-                        var expected=w==15?new[]{extra,PartialLot(t,w)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
+                        var expected=w==15?(t==0?new[]{extra,PartialLot(t,w),pumpkinLot}:new[]{extra,PartialLot(t,w)}):w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
                         Check(Collect(settlement,flags).SequenceEqual(expected) && Collect(settlement,flags).Count==0 && !flags.Contains(retreat),"Exit payout");
                         if(w>0 && w<15)
                         {

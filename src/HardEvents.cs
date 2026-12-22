@@ -142,7 +142,17 @@ partial class Program
         Msg(msg+51);
         Jump(18);
         Label(19);
-        ev.Instructions.AddRange(body);
+        // Only the completed-run path falls through to the trophy. Both exits
+        // and an empty settlement jump directly to label 18.
+        int endOfRun=body.FindIndex(i=>i.Bank==1014 && i.ID==18);
+        Check(endOfRun>0,"Missing settlement cleanup");
+        ev.Instructions.AddRange(body.Take(endOfRun));
+        SkipOff(finalClear,4);
+        SkipOff(firstTier,3);
+        SkipOff(lastTier,2);
+        SkipOff(lastWave+14,1);
+        Give(pumpkinLot);
+        ev.Instructions.AddRange(body.Skip(endOfRun));
         int cleanup=ev.Instructions.FindIndex(i=>i.Bank==1014 && i.ID==18)+1;
         ev.Instructions.Insert(cleanup,new Inst(2003,22,new object[]{retreat,insured,B(0)}));
         ev.Instructions.Insert(cleanup,new Inst(2003,66,new object[]{B(0),lastStand,B(0)}));
