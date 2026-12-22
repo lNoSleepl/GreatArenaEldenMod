@@ -33,16 +33,52 @@ function Find-BattleGame {
         if (Test-Path -LiteralPath (Join-Path $path 'eldenring.exe')) {return $path}
     }
 }
+function Save-BattleArchive($name,$url,$digest,$zip,$algorithm) {
+    $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+    $part = "$zip.$([Guid]::NewGuid().ToString('N')).part"
+    $previous = [Net.ServicePointManager]::SecurityProtocol
+    try {
+        if ($previous -ne 0) {
+            [Net.ServicePointManager]::SecurityProtocol = $previous -bor [Net.SecurityProtocolType]::Tls12
+        }
+        Write-Host "Downloading $name from $url"
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+                if ($attempt -eq 2 -and (Test-Path -LiteralPath $curl -PathType Leaf)) {
+                    & $curl --disable --fail --location --proto '=https' --proto-redir '=https' --connect-timeout 25 --max-time 1800 --silent --show-error --output $part $url
+                    if ($LASTEXITCODE -ne 0) { throw "curl.exe exit code $LASTEXITCODE" }
+                } else {
+                    Invoke-WebRequest -Uri $url -OutFile $part -UseBasicParsing -TimeoutSec 1800 -ErrorAction Stop
+                }
+                if ((Get-BattleDigest $part $algorithm) -ne $digest) {
+                    throw "Checksum mismatch for $name. The downloaded file was rejected."
+                }
+                if ([IO.File]::Exists($zip)) {
+                    [IO.File]::Replace($part,$zip,"$zip.$([Guid]::NewGuid().ToString('N')).invalid")
+                } else {
+                    [IO.File]::Move($part,$zip)
+                }
+                return
+            } catch {
+                Write-Warning "$name (attempt $attempt/3): $($_.Exception.Message)"
+                if ($attempt -lt 3) { Start-Sleep -Seconds ($attempt * 2) }
+            } finally {
+                if ([IO.File]::Exists($part)) { [IO.File]::Delete($part) }
+            }
+        }
+        throw "Could not download $name. Open this URL in a browser or use another connection:`n$url`nSave the ZIP without extracting it as:`n$zip`nThen run Setup.cmd again."
+    } finally {
+        [Net.ServicePointManager]::SecurityProtocol = $previous
+    }
+}
+
 function Get-BattleTool($name,$url,$digest,$file) {
     $zip = Join-Path $work "$name.zip"
     $folder = Join-Path $work $name
-    if (-not (Test-Path -LiteralPath $zip)) {
-        Write-Host "Downloading $name"
-        Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
-    }
     $algorithm = if ($digest.Length -eq 128) {'SHA512'} else {'SHA256'}
-    if ((Get-BattleDigest $zip $algorithm) -ne $digest) {
-        throw "Checksum mismatch. Check the downloaded file: $zip"
+    if (-not [IO.File]::Exists($zip) -or (Get-BattleDigest $zip $algorithm) -ne $digest) {
+        if ([IO.File]::Exists($zip)) { Write-Warning "Invalid or incomplete cache: $zip. Downloading a verified replacement." }
+        Save-BattleArchive $name $url $digest $zip $algorithm
     }
     if (-not (Test-Path -LiteralPath (Join-Path $folder '.complete'))) {
         if (Test-Path -LiteralPath $folder) { throw "Incomplete extraction. Move $folder aside and retry." }

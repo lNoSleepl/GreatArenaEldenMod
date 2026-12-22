@@ -169,6 +169,8 @@ partial class Program
                 }
                 if (id == 34)
                 {
+                    Add(msg + 66, ru ? "Ожидание группы на арене · до 90 секунд" : "Waiting for the party to arrive · up to 90 seconds");
+                    Add(msg + 67, ru ? "Группа не собралась. Возвращение за Круглый стол без поражения" : "Party incomplete. Returning to Roundtable Hold without a defeat");
                     Add(msg + 60, ru ? "Ты возомнил себя богом, Так покажи на что способен" : "You fancy yourself a god. Show me what you can do.");
                     Add(msg + 61, ru ? "Ты реально достиг сил превосходящие силы богов" : "You truly have attained power beyond that of the gods.");
                     Add(msg + 62, ru ? "GREAT BATTLE\nЗа пределами божественного" : "GREAT BATTLE\nBeyond Divinity");
@@ -216,7 +218,7 @@ partial class Program
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
             }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 280 : 24))
+            if (count != (file == "menu" ? 282 : 24))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

@@ -29,6 +29,84 @@ partial class Program
         ev.Instructions.Clear();
         return ev;
     }
+    // Remember the expected number before the loading screen. Keep these
+    // separate from Hardcore's original-party snapshot used for wipe detection.
+    const int expectedGuests=11100592, arrivalCancelled=11100595;
+    const int partyReady=11102500, revealWave=11102510;
+    static int ArrivalZone(Arena d)=>d.Base+4840;
+
+    static void SnapshotParty()
+    {
+        int start=ev.Instructions.Count;
+        Net(arrivalCancelled,0);
+        Net(partyReady,0);
+        I(2003,63,revealWave,revealWave+14,B(0));
+        for(int n=1;n<=3;n++)
+        {
+            Flag(expectedGuests+n-1,0);
+            I(1003,9,B(1),B(3),B(n));
+            Flag(expectedGuests+n-1);
+        }
+        // A multiplayer session can be visible before its first guest count.
+        I(1003,5,B(1),(sbyte)4);
+        Flag(expectedGuests);
+        ev.Instructions.Insert(start,new Inst(1003,5,new object[]{checked((byte)(ev.Instructions.Count-start)),(sbyte)1}));
+    }
+    static void ArrivalEvents(EMEVD s,Arena d,Event ctor)
+    {
+        int at=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2420);
+        Check(at>=0,"Missing co-op combat initializer");
+        for(int j=0;j<3;j++)
+            ctor.Instructions.Insert(at+j,new Inst(2000,0,new object[]{0,d.Base+2427+j,0}));
+
+        // Poll both client count and native all-player presence. Empty slots
+        // during loading must not be mistaken for a solo run.
+        New(s,d.Base+2427,false);
+        LocalEvent();
+        HostOnly();
+        Wait(0.25f);
+        void RequireParty()
+        {
+            EndIf(arrivalCancelled);
+            for(int n=1;n<=3;n++)
+            {
+                SkipOff(expectedGuests+n-1,3);
+                I(1003,9,B(1),B(3),B(n));
+                I(1000,3,B(1));
+                Stop(1);
+            }
+            I(3,7,(sbyte)1,B(1),ArrivalZone(d));
+            I(1000,2,B(1),B(0),(sbyte)1);
+        }
+        RequireParty();
+        Wait(1f);
+        RequireParty();
+        Net(partyReady);
+        Stop();
+
+        New(s,d.Base+2428,false);
+        LocalEvent();
+        HostOnly();
+        // Retire the timer when the gate opens, even if the next arena
+        // resets partyReady while this map is unloading.
+        IfFlag(partyReady,1,-1);
+        I(1,0,(sbyte)-1,90f);
+        I(0,0,(sbyte)0,B(1),(sbyte)-1);
+        EndIf(partyReady);
+        EndIf(arrivalCancelled);
+        Net(attempt,0);
+        Net(arrivalCancelled);
+        Save();
+        Stop();
+
+        New(s,d.Base+2429,false);
+        LocalEvent();
+        IfFlag(arrivalCancelled);
+        Msg(msg+67);
+        Wait(1.5f);
+        Home();
+        Stop();
+    }
     static void CoopLobby()
     {
         var s = Built(hub);
@@ -52,7 +130,16 @@ partial class Program
                 continue;
             Share(i);
         }
-        Prefix(lobby, () => ToGuest(9));
+        // Insert after the host accepts the destination, before publishing active.
+        var travel=lobby.Instructions.ToList();
+        Rebuild(s,11102491);
+        ToGuest(9);
+        foreach(var i in travel)
+        {
+            if(i.Bank==2003 && i.ID==69 && Int(i.ArgData,4)>=active && Int(i.ArgData,4)<active+stageCount && i.ArgData[8]==1)
+                SnapshotParty();
+            ev.Instructions.Add(i);
+        }
         ev = lobby;
         Label(9);
         AwaitAny(active, stageCount);
@@ -88,15 +175,17 @@ partial class Program
         });
         for (int w = 1; w <= 15; w++)
             CoopPositions(s, d, t, w, teams[w - 1]);
+        ArrivalEvents(s,d,zero);
         var watcher = s.Events.Single(x => x.ID == d.Base + 2421);
         // A downed host can spectate. Seamless handles the party wipe and respawn.
         foreach (var i in watcher.Instructions)
             Share(i);
-        Prefix(watcher, HostOnly);
+        Prefix(watcher, ()=>{HostOnly();IfFlag(partyReady);});
         var fight = s.Events.Single(x => x.ID == d.Base + 2420);
         var code = fight.Instructions.ToList();
         Rebuild(s, d.Base + 2420);
-        Wait(3f);
+        Msg(msg+66);
+        IfFlag(partyReady);
         // The wave event now owns AI, boss bars, and the entire kill gate.
         bool inCombat = false;
         int replaced = 0;
@@ -118,11 +207,23 @@ partial class Program
                 continue;
             if (i.Bank == 1000 && i.ID == 2 && arg[2] == 14)
                 continue;
+            if(i.Bank==1001 && i.ID==0)
+            {
+                float delay=BitConverter.ToSingle(arg);
+                // Move the warning window to the wave event. Guests await
+                // host selection instead of accumulating inter-wave drift.
+                if(delay==2.5f || delay==1.3f) continue;
+                if(replaced<15 && (delay==2.2f || delay==1f)) I(1003,5,B(1),(sbyte)1);
+            }
+            if(i.Bank==2007 && i.ID==4 && Int(arg)>msg+100+t*20 && Int(arg)<=msg+115+t*20) continue;
             if (i.Bank == 2003 && i.ID == 66)
             {
                 var flag = Int(arg, 4);
                 if (flag >= active && flag < active + stageCount && arg[8] == 1)
+                {
+                    SnapshotParty();
                     Net(death, 0);
+                }
                 if (flag < spawnSignal || flag >= spawnSignal + 15)
                     Share(i);
             }
@@ -167,6 +268,7 @@ partial class Program
             Check(lobby.Count(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + 997) == 2, "Host and guest routes");
             Check(!s.Events.Single(e => e.ID == d.Base + 2420).Instructions.Any(i => i.Bank == 1003 && i.ID == 2 && Int(i.ArgData, 4) == death), "Spectator stall");
             var map = MSBE.Read(party + mapPath(d.Map));
+            CheckArrival(s,map,t,false);
             for (int w = 1; w <= 15; w++)
             {
                 var moves = s.Events.Single(e => e.ID == d.Base + 2430 + w);

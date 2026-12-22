@@ -19,6 +19,12 @@ partial class Program
         var map = MSBE.Read(target + mapPath(d.Map));
         var points = Ring(d, t, places);
         var template = map.Regions.Others.Single(x => x.EntityID == Zone(d, 0));
+        var arrival=(MSBE.Region.Other)template.DeepCopy();
+        arrival.Name="GB_PartyArrival";
+        arrival.EntityID=(uint)ArrivalZone(d);
+        arrival.Position=d.Start;
+        arrival.Shape=new MSB.Shape.Sphere(60f);
+        map.Regions.Others.Add(arrival);
         for (int i = 0; i < places; i++)
         {
             var zone = (MSBE.Region.Other)template.DeepCopy();
@@ -217,8 +223,17 @@ partial class Program
         Rebuild(s, d.Base + 2430 + w);
         IfFlag(spawnSignal + w - 1);
         ChooseParty(d, w);
-        SpawnTeam(d, w, team, 0);
         int key = msg + 100 + t * 20 + w;
+        Msg(key);
+        // Request streaming before the reveal, including boss reinforcements.
+        foreach(var f in team)
+            ForFighter(w,f,()=>I(2004,29,f.Id,B(0)));
+        ToGuest(14);
+        Wait(1.3f);
+        Net(revealWave+w-1);
+        Label(14);
+        IfFlag(revealWave+w-1);
+        SpawnTeam(d, w, team, 0);
         if (w % 5 == 0)
             for (short bar = 0; bar < d.Waves[w - 1].Length; bar++)
                 I(2003, 11, (sbyte)1, team[bar].Id, bar, key);

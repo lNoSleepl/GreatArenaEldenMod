@@ -2,8 +2,38 @@ using SoulsFormats;
 using static System.Console;
 partial class Program
 {
+    static void CheckBalcony(EMEVD script,MSBE map)
+    {
+        var hall=map.Regions.Others.Single(x=>x.EntityID==lowerHall);
+        var box=(MSB.Shape.Box)hall.Shape;
+        bool Inside(System.Numerics.Vector3 p)
+        {
+            var d=p-hall.Position;
+            return Math.Abs(d.X)<=box.Width/2 && Math.Abs(d.Z)<=box.Depth/2 && d.Y>=0 && d.Y<=box.Height;
+        }
+        var pickup=map.Parts.Assets.Single(a=>a.Name=="AEG099_600_9000");
+        Check(!map.Events.Treasures.Any(t=>t.ItemLotID==11100000 || t.TreasurePartName==pickup.Name),"Free Cipher Pata");
+        var spawn=map.Regions.GetEntries().Single(x=>x.EntityID==tableSpawn);
+        var balcony=map.Regions.Others.Single(x=>x.EntityID==portal);
+        Check(Inside(pickup.Position) && Inside(new(balcony.Position.X,-32.61f,balcony.Position.Z))
+            && map.Parts.Assets.Where(x=>x.EntityID is 11101670 or 11101671 or 11101620).All(x=>Inside(x.Position)),
+            "Lower hall and side room coverage");
+        Check(!Inside(spawn.Position) && !Inside(balcony.Position) &&
+            map.Parts.Enemies.Where(x=>x.EntityID==graceActor || x.EntityID>=herald && x.EntityID<=herald+vendorCount)
+                .All(x=>!Inside(x.Position)), "Upper floor blocked");
+        var rescue=script.Events.Single(x=>x.ID==returnFromHall);
+        var code=rescue.Instructions;
+        Check(script.Events.Single(e=>e.ID==0).Instructions.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==returnFromHall)==1 &&
+            rescue.RestBehavior==EMEVD.Event.RestBehaviorType.Restart &&
+            code.Select(i=>(i.Bank,i.ID)).SequenceEqual(new[]{(2000,2),(3,2),(2004,74),(1001,0),(1000,4)}) &&
+            code[0].ArgData[0]==0 && code[1].ArgData[1]==1 && Int(code[1].ArgData,4)==10000 && Int(code[1].ArgData,8)==lowerHall &&
+            code[2].ArgData.Length==24 && Int(code[2].ArgData)==10000 && Int(code[2].ArgData,8)==tableSpawn &&
+            Int(code[2].ArgData,16)==herald && code[4].ArgData[0]==1,"Local repeatable balcony return");
+        WriteLine("VERIFIED lower hall recovery, upper floor, local warp and removed pickup.");
+    }
     static void CheckAfterRest(EMEVD script, MSBE map)
     {
+        CheckBalcony(script,map);
         EMEVD.Event EventAt(long id) => script.Events.Single(e=>e.ID==id);
         foreach(int id in new[]{11102490,11102491,11102492,11102493})
         {

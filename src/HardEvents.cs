@@ -307,6 +307,7 @@ partial class Program
         Prefix(fight,()=>{EndIf(retired); EndIf(wiped); EndIf(retreat);});
         Rebuild(s,d.Base+2421);
         LocalEvent();
+        if(online) IfFlag(partyReady);
         EndIf(retired);
         EndIf(wiped);
         I(4,0,(sbyte)0,10000,B(1),(sbyte)0,1f);
@@ -334,6 +335,7 @@ partial class Program
             if(online) HostOnly();
             EndIf(retired);
             EndIf(wiped);
+            if(online) IfFlag(partyReady);
             int effect=paid ? shardEffect : memoryEffect;
             I(2004,21,10000,effect);
             I(4,5,(sbyte)0,10000,effect,B(1),(sbyte)0,1f);

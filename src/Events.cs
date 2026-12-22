@@ -80,6 +80,29 @@ partial class Program
     const int graceActor = 11100950, graceAsset = 11101950, graceId = 11100000, graceWarp = 71190;
     // Native event selects the Roundtable prompt (6102/6103) instead of the small field grace.
     const int tableGraceEvent = 11100790, tableGraceMode = 11102790;
+    const int lowerHall=11102612, returnFromHall=11102611, tableSpawn=11102020;
+    static void BalconyReturn(MSBE map, EMEVD script)
+    {
+        // The Cipher Pata pickup is a map treasure, independent of NPC drops.
+        Check(map.Events.Treasures.RemoveAll(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000")==1,
+            "Lower hall pickup");
+        var hall=(MSBE.Region.Other)map.Regions.Others.Single(r=>r.EntityID==11102766).DeepCopy();
+        hall.Name="GreatBattle_LowerHall";
+        hall.EntityID=lowerHall;
+        hall.Position=new(-297f,-34f,-294f);
+        hall.Rotation=Vector3.Zero;
+        hall.Shape=new MSB.Shape.Box { Width=120f, Depth=120f, Height=8f };
+        map.Regions.Others.Add(hall);
+
+        // A local in-map warp also recovers a save loaded in a side room.
+        // Copy the herald's upper-floor collision without reloading the lobby.
+        New(script,returnFromHall,restartOnRest:true);
+        LocalEvent();
+        I(3,2,(sbyte)0,B(1),10000,lowerHall,1);
+        I(2004,74,10000,B(1),tableSpawn,-1,herald,B(0),B(1));
+        Wait(1.5f);
+        Stop(1);
+    }
     static void Lobby()
     {
         var a = Map(hub);
@@ -140,6 +163,7 @@ partial class Program
         }
         // Preconstructor 50 only covers loading. Grace restores map actors and
         // clears temporary flags, so restart both ends of the travel handshake.
+        BalconyReturn(a,s);
         FinishOpening(s);
         New(s, 11102490, restartOnRest: true);
         HideVanillaActors();

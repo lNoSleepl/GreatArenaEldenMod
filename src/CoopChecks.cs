@@ -12,6 +12,63 @@ partial class Program
                 n:i.GetProperty("ID").GetInt32(), sizes:i.GetProperty("Lengths").EnumerateArray().Select(l => l.GetInt32()).ToArray())))
             .ToDictionary(x => (x.b, x.n), x => x.sizes);
     });
+    static void CheckArrival(EMEVD s,MSBE map,int t,bool hardcore)
+    {
+        var d=stages[t];
+        var area=map.Regions.Others.Single(x=>x.EntityID==ArrivalZone(d));
+        Check(area.Position==d.Start && area.Shape is MSB.Shape.Sphere sphere && sphere.Radius>=40f,"Arrival area");
+        var ctor=s.Events.Single(x=>x.ID==0).Instructions;
+        List<EMEVD.Instruction> Code(int offset)=>s.Events.Single(x=>x.ID==d.Base+offset).Instructions;
+        foreach(int n in new[]{2427,2428,2429})
+        {
+            Check(ctor.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+n)==1,"Arrival initializer");
+            foreach(var i in Code(n))
+                Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var sizes) && sizes.Contains(i.ArgData.Length),"Arrival layout "+i.Bank+"/"+i.ID);
+        }
+        var poll=Code(2427);
+        var timer=Code(2428);
+        var cancel=Code(2429);
+        bool Waits(EMEVD.Instruction i,int flag)=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==flag && i.ArgData[1]==1;
+        bool Publishes(EMEVD.Instruction i,int flag,int value)=>i.Bank==2003 && i.ID==69 && Int(i.ArgData,4)==flag && i.ArgData[8]==value;
+        var fight=Code(2420);
+        int gate=fight.FindIndex(i=>Waits(i,partyReady));
+        Check(gate>=0 && gate<fight.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==spawnSignal),"Early start");
+        Check(Code(2421).Any(i=>Waits(i,partyReady)),"Loss before party ready");
+        if(hardcore) foreach(int n in new[]{2422,2423}) Check(Code(n).Any(i=>Waits(i,partyReady)),"Exit before party ready");
+        Check(timer.Any(i=>i.Bank==1 && i.ID==0 && BitConverter.ToSingle(i.ArgData,4)==90f)
+            && timer.Any(i=>Waits(i,partyReady)) && timer.Any(i=>Publishes(i,attempt,0))
+            && timer.Any(i=>Publishes(i,arrivalCancelled,1)) && cancel.Any(i=>Waits(i,arrivalCancelled))
+            && cancel.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==11100980),"Timeout must return without loss");
+        Check(!timer.Concat(cancel).Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)!=attempt &&
+            Int(i.ArgData,4)!=arrivalCancelled),"Timeout cannot publish defeat or rewards");
+        // Execute one polling iteration before and after the stability delay.
+        for(int expected=0;expected<=3;expected++)
+        for(int before=0;before<=3;before++)
+        for(int after=0;after<=3;after++)
+        for(int mask=0;mask<8;mask++)
+        {
+            int clients=before,reads=0;
+            bool started=false,inside=false;
+            for(int k=0;k<poll.Count;k++)
+            {
+                var i=poll[k];var a=i.ArgData;
+                if(i.Bank==1003 && i.ID==2 && (mask&4)!=0) break;
+                if(i.Bank==1003 && i.ID==1 && Int(a,4)-expectedGuests>=expected) k+=a[0];
+                if(i.Bank==1003 && i.ID==9 && clients<a[2]) k+=a[0];
+                if(i.Bank==1000 && i.ID==3) k+=a[0];
+                if(i.Bank==1000 && i.ID==4) break;
+                if(i.Bank==3 && i.ID==7)
+                {
+                    Check(a[1]==1 && Int(a,4)==ArrivalZone(d),"Wrong group area");
+                    inside=(mask&(1<<reads++))!=0;
+                }
+                if(i.Bank==1000 && i.ID==2 && !inside)break;
+                if(i.Bank==1001 && i.ID==0 && BitConverter.ToSingle(a)==1f) clients=after;
+                if(Publishes(i,partyReady,1))started=true;
+            }
+            Check(started==(before>=expected && after>=expected && mask==3),"Party loading race");
+        }
+    }
     static void CheckPartyWave(EMEVD s, MSBE map, Event moves, Arena d, int w)
     {
         string where = d.Map + "/" + w;
@@ -66,6 +123,8 @@ partial class Program
                 var flags = new HashSet<int>(sent) { spawnSignal + w - 1 };
                 var coords = new Dictionary<int,(int point,int phase)>();
                 var enabled = new HashSet<int>();
+                var streaming = new HashSet<int>();
+                bool released=false;
                 var awake = new HashSet<int>();
                 var killed = new HashSet<int>();
                 bool ready = false, lethal = false, finished = false;
@@ -116,6 +175,7 @@ partial class Program
                             flags.Add(Int(a,4));
                             break;
                         case (3, 0):
+                            if(Int(a,4)==revealWave+w-1) released=true;
                             if (a[0] == 255) ready |= flags.Contains(Int(a,4));
                             else Test(flags.Contains(Int(a,4)), "missing signal");
                             break;
@@ -124,7 +184,10 @@ partial class Program
                             if (a[2] == 1) Test(killed.SetEquals(enabled), "kill gate");
                             break;
                         case (2004, 28): Test(!guest, "guest authority"); break;
-                        case (2004, 5): Test(enabled.Add(Int(a)), "duplicate spawn"); break;
+                        case (2004, 29): Test(!released && a[4]==0 && streaming.Add(Int(a)), "preload order"); break;
+                        case (2004, 5):
+                            Test(released && streaming.Contains(Int(a)), "spawn before host reveal");
+                            Test(enabled.Add(Int(a)), "duplicate spawn"); break;
                         case (2004, 41): coords.Add(Int(a), (Int(a,8),phase)); break;
                         case (2004, 1): if (a[4] == 1) awake.Add(Int(a)); break;
                         case (2003, 11): if (a[0] == 1) boss = Int(a,4); break;

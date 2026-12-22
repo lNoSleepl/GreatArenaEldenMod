@@ -100,6 +100,7 @@ partial class Program
             {
                 var d=stages[t];
                 var arena=EMEVD.Read(root+evPath(d.Map));
+                if(online) CheckArrival(arena,MSBE.Read(root+mapPath(d.Map)),t,true);
                 CheckRelicEvents(arena,d.Base);
                 var fight=arena.Events.Single(e=>e.ID==d.Base+2420);
                 Check(fight.Instructions.Where(i=>i.Bank==2003 && i.ID==14).Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{11100980}),"Hardcore inter-arena warp");
