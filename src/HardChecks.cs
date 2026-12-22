@@ -55,6 +55,7 @@ partial class Program
             var goods=Table("EquipParamGoods",archive);
             int V(PARAM.Row r,string field)=>Convert.ToInt32(r[field].Value);
             var armor=Table("EquipParamProtector",archive);
+            CheckRelics(archive,lots,settlement,online);
             var original=armor.Rows.Single(x=>x.ID==pumpkinBase);
             var helm=armor.Rows.Single(x=>x.ID==pumpkinHelm);
             var life=Table("SpEffectParam",archive).Rows.Single(x=>x.ID==pumpkinLife);
@@ -84,6 +85,7 @@ partial class Program
             {
                 var bundle=BND4.Read(root+"msg/"+lang+"/item"+suffix+".msgbnd.dcx");
                 string Text(int file,int key)=>FMG.Read(bundle.Files.Single(f=>f.ID==file).Bytes).Entries.Single(e=>e.ID==key).Text;
+                RelicText(lang=="rusru",(file,key,value)=>Check(Text(file,key)==value,"Relic text "+key));
                 Check(Text(12,pumpkinHelm)==(lang=="rusru"?"Шлем Тыквоголового безумца":"Mad Pumpkin Helm")
                     && Text(22,pumpkinHelm).Contains("20%") && Text(26,pumpkinHelm).Contains("20%"),"Trophy text");
                 Check(Text(10,memoryOfGrace)==(lang=="rusru"?"Воспоминание о благодати":"Memory of Grace")
@@ -97,6 +99,7 @@ partial class Program
             {
                 var d=stages[t];
                 var arena=EMEVD.Read(root+evPath(d.Map));
+                CheckRelicEvents(arena,d.Base);
                 var fight=arena.Events.Single(e=>e.ID==d.Base+2420);
                 Check(fight.Instructions.Where(i=>i.Bank==2003 && i.ID==14).Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{11100980}),"Hardcore inter-arena warp");
                 var deathEvent=arena.Events.Single(e=>e.ID==d.Base+2421);
@@ -118,7 +121,7 @@ partial class Program
                         else {flags.Add(retreat);if(paid) flags.Add(insured);}
                         foreach(int fatal in new[]{wiped,retired,death})
                             Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
-                        var expected=w==15?(t==0?new[]{extra,PartialLot(t,w),pumpkinLot}:new[]{extra,PartialLot(t,w)}):w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
+                        var expected=w==15?new[]{extra,PartialLot(t,w),TrophyLot(t)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
                         Check(Collect(settlement,flags).SequenceEqual(expected) && Collect(settlement,flags).Count==0 && !flags.Contains(retreat),"Exit payout");
                         if(w>0 && w<15)
                         {

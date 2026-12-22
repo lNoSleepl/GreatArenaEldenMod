@@ -92,6 +92,14 @@ partial class Program
             Flag(participant,0);
             Reset(DeathCode.First-DeathCode.Fall.Length*8,DeathCode.First-1);
         }
+        // A charge lasts for the entire visit, including arena reloads.
+        New(s,11102499);
+        LocalEvent();
+        SkipOff(featherArmed,1);
+        I(2004,12,10000,B(0));
+        SkipOff(featherShield,1);
+        I(2004,15,10000,B(0));
+        Reset(featherSpent,featherShield);
         New(s,11102495);
         LocalEvent();
         EndIf(retired);
@@ -147,11 +155,14 @@ partial class Program
         int endOfRun=body.FindIndex(i=>i.Bank==1014 && i.ID==18);
         Check(endOfRun>0,"Missing settlement cleanup");
         ev.Instructions.AddRange(body.Take(endOfRun));
-        SkipOff(finalClear,4);
-        SkipOff(firstTier,3);
-        SkipOff(lastTier,2);
-        SkipOff(lastWave+14,1);
-        Give(pumpkinLot);
+        for(int t=0;t<stageCount;t++)
+        {
+            SkipOff(finalClear,4);
+            SkipOff(firstTier+t,3);
+            SkipOff(lastTier+t,2);
+            SkipOff(lastWave+14,1);
+            Give(TrophyLot(t));
+        }
         ev.Instructions.AddRange(body.Skip(endOfRun));
         int cleanup=ev.Instructions.FindIndex(i=>i.Bank==1014 && i.ID==18)+1;
         ev.Instructions.Insert(cleanup,new Inst(2003,22,new object[]{retreat,insured,B(0)}));
@@ -164,6 +175,107 @@ partial class Program
             }
         s.Write(path);
     }
+    static void WatchKills(EMEVD s,int start,bool online)
+    {
+        // Arena enemies give zero runes. Hook the actual activation so skipped
+        // variants and cancelled reinforcements never count as kills. Replacing
+        // one instruction preserves all nested team-size and roster skip counts.
+        int slot=0;
+        int id=start+2426;
+        foreach(var source in s.Events.Where(e=>online ? e.ID>start+2430 && e.ID<=start+2445 : e.ID==start+2420))
+        {
+            var code=source.Instructions;
+            for(int j=0;j<code.Count;j++)
+            {
+                var ai=code[j];
+                if(ai.Bank!=2004 || ai.ID!=20) continue;
+                code[j]=new Inst(2000,0,new object[]{slot++,id,Int(ai.ArgData)});
+            }
+        }
+        Check(slot>=15,"Missing kill watchers");
+        New(s,id,false);
+        LocalEvent();
+        // Both instructions take the spawned character from the event argument.
+        ev.Parameters.Add(new EMEVD.Parameter(ev.Instructions.Count,0,0,4));
+        I(2004,20,0);
+        ev.Parameters.Add(new EMEVD.Parameter(ev.Instructions.Count,4,0,4));
+        I(4,0,(sbyte)0,0,B(1),(sbyte)0,1f);
+        EndIf(retreat);
+        EndIf(retired);
+        EndIf(wiped);
+        Alive();
+        I(4,5,(sbyte)1,10000,898012,B(1),(sbyte)0,1f);
+        I(1000,2,B(0),B(0),(sbyte)1);
+        I(2004,8,10000,898023);
+        Stop();
+    }
+    static void RelicArena(EMEVD s,EMEVD.Event ctor,int init,int t)
+    {
+        void Local(int offset)
+        {
+            int id=stages[t].Base+offset;
+            ctor.Instructions.Insert(init++,new Inst(2000,0,new object[]{0,id,0}));
+            New(s,id,false);
+            LocalEvent();
+            EndIf(retired);
+            EndIf(wiped);
+            EndIf(retreat);
+        }
+        void Hp(int group,int comparison)=>I(4,14,(sbyte)group,10000,(sbyte)comparison,1,(sbyte)0,1f);
+        void Equipped(int group,int effect,int state)=>I(4,5,(sbyte)group,10000,effect,B(state),(sbyte)0,1f);
+        // Ignore already cleared waves on reload. Check the local wearer only at the transition.
+        for(int w=0;w<15;w++)
+        {
+            Local(2470+w);
+            EndIf(cleared+w);
+            IfFlag(cleared+w);
+            EndIf(retreat);
+            EndIf(wiped);
+            EndIf(retired);
+            Alive();
+            Equipped(1,heartEffect,1);
+            I(1000,2,B(0),B(0),(sbyte)1);
+            I(2004,8,10000,waveHeal);
+            Stop();
+        }
+        Local(2425);
+        EndIf(featherSpent);
+        Equipped(1,featherEffect,1);
+        Hp(1,2); // Require more than one HP before arming.
+        IfFlag(active+t,1,1);
+        I(0,0,(sbyte)0,B(1),(sbyte)1);
+        EndIf(retreat);
+        EndIf(wiped);
+        EndIf(retired);
+        Flag(featherArmed);
+        I(2004,12,10000,B(1));
+        Hp(-1,0);
+        Equipped(-1,featherEffect,0);
+        IfFlag(active+t,0,-1);
+        IfFlag(retreat,1,-1);
+        IfFlag(wiped,1,-1);
+        I(0,0,(sbyte)0,B(1),(sbyte)-1);
+        Hp(1,0);
+        I(1000,101,B(0),B(1),(sbyte)1);
+        I(2004,12,10000,B(0));
+        Flag(featherArmed,0);
+        Stop(1);
+        Label(0);
+        Flag(featherSpent);
+        Flag(featherShield);
+        I(2004,15,10000,B(1));
+        I(2004,12,10000,B(0));
+        Flag(featherArmed,0);
+        I(2004,8,10000,rescueHeal);
+        Msg(msg+53);
+        Save();
+        Wait(3f);
+        // Retreat takes ownership of invincibility until the warp.
+        EndIf(retreat);
+        I(2004,15,10000,B(0));
+        Flag(featherShield,0);
+        Stop();
+    }
     static void HardArena(string root,bool online,int t)
     {
         var d=stages[t];
@@ -174,6 +286,8 @@ partial class Program
         Check(init>=0,"Hardcore arena initializer");
         for(int n=2;n<=4;n++)
             ctor.Instructions.Insert(init,new Inst(2000,0,new object[]{0,d.Base+2420+n,0}));
+        WatchKills(s,d.Base,online);
+        RelicArena(s,ctor,init,t);
         var fight=s.Events.Single(e=>e.ID==d.Base+2420);
         var code=fight.Instructions;
         if(t<lastStage)

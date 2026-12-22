@@ -20,8 +20,7 @@ partial class Program
         Check(Convert.ToInt32(helm["residentSpEffectId2"].Value)==-1,"Pumpkin passive slot occupied");
         Set(helm,"residentSpEffectId2",pumpkinLife);
         Set(helm,"sortId",510051);
-        Set(helm,"isDrop",0);
-        Set(helm,"disableMultiDropShare",1);
+        BindTrophy(helm);
         // The native item lot keeps the claim on each recipient, not the host.
         Lot(pumpkinLot,pumpkinHelm,1,3);
         Set(Tab("ItemLotParam_map").Rows.Single(r=>r.ID==pumpkinLot),"getItemFlagId",pumpkinClaim);
@@ -31,6 +30,7 @@ partial class Program
         reg = SFUtil.DecryptERRegulation(target + "regulation.bin");
         tables.Clear();
         AddPumpkinHelm();
+        AddRelics();
         foreach (bool paid in new[] {false,true})
         {
             int effect = paid ? shardEffect : memoryEffect;
@@ -105,18 +105,19 @@ partial class Program
         {
             string path = folder + kind + suffix + ".msgbnd.dcx";
             var archive = BND4.Read(path);
+            var edits=new Dictionary<int,FMG>();
             void Change(int id,int key,string text)
             {
-                var file = archive.Files.Single(x=>x.ID==id);
-                var fm = FMG.Read(file.Bytes);
+                if(!edits.TryGetValue(id,out var fm))
+                    edits[id]=fm=FMG.Read(archive.Files.Single(x=>x.ID==id).Bytes);
                 var row = fm.Entries.SingleOrDefault(e=>e.ID==key);
                 if(row==null) fm.Entries.Add(new FMG.Entry(fm,key,text));
                 else row.Text=text;
-                fm.Entries.Sort((a,b)=>a.ID.CompareTo(b.ID));
-                file.Bytes=fm.Write();
+
             }
             if(kind=="item")
             {
+                RelicText(ru,Change);
                 Change(12,pumpkinHelm,ru?"Шлем Тыквоголового безумца":"Mad Pumpkin Helm");
                 Change(22,pumpkinHelm,ru?"Увеличивает максимум ОЗ на 20%.":"Raises maximum HP by 20%.");
                 Change(26,pumpkinHelm,ru
@@ -134,6 +135,7 @@ partial class Program
                 Change(34,msg+3,ru ? "ХАРДКОР  |  Одна жизнь. Воспоминание о благодати сохраняет в среднем 30% добычи" : "HARDCORE  |  One life. Memory of Grace retains 30% of loot");
                 Change(34,msg+50,ru ? "ХАРДКОР  |  Герой погиб. Возвращение в главное меню…" : "HARDCORE  |  Character lost. Returning to the title screen…");
                 Change(34,msg+51,ru ? "Воспоминание о благодати  |  Сохранено 30% добычи в среднем" : "Memory of Grace  |  30% of loot retained on average");
+                Change(34,msg+53,ru ? "Перо последнего вздоха  |  Защита на 3 секунды" : "Feather of the Last Breath  |  Protected for 3 seconds");
                 Change(34,msg+52,ru ? "Осколок святости  |  Сохранено 70% добычи в среднем" : "Shard of Sanctity  |  70% of loot retained on average");
             }
             else foreach(bool paid in new[]{false,true})
@@ -151,6 +153,11 @@ partial class Program
                 Change(10,id,title);
                 Change(20,id,desc);
                 Change(24,id,detail);
+            }
+            foreach(var (id,fm) in edits)
+            {
+                fm.Entries.Sort((a,b)=>a.ID.CompareTo(b.ID));
+                archive.Files.Single(x=>x.ID==id).Bytes=fm.Write();
             }
             archive.Write(path);
         }
