@@ -47,6 +47,7 @@ partial class Program
             string root=HardRoot(online);
             TitleMenus(online,true);
             var h=EMEVD.Read(root+evPath(hub));
+            CheckAfterRest(h,MSBE.Read(root+mapPath(hub)));
             if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==11102494));
             var settlement=h.Events.Single(x=>x.ID==11102493);
             var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");

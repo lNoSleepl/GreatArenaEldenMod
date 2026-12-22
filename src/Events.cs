@@ -25,7 +25,7 @@ partial class Program
     static void Enable(int id, int value) => I(2004, 5, id, B(value));
     static void Brain(int id, int value) => I(2004, 1, id, B(value));
     static void Init(int id) => I(2000, 0, 0, id, 0);
-    static void New(EMEVD s, int id, bool init = true)
+    static void New(EMEVD s, int id, bool init = true, bool restartOnRest = false)
     {
         if (s.Events.Any(x => x.ID == id))
             throw new Exception("Event collision " + id);
@@ -34,7 +34,7 @@ partial class Program
             ev = s.Events.Single(x => x.ID == 0);
             Init(id);
         }
-        ev = new Event(id, Event.RestBehaviorType.Default);
+        ev = new Event(id, restartOnRest ? Event.RestBehaviorType.Restart : Event.RestBehaviorType.Default);
         s.Events.Add(ev);
     }
     static void Warp(string map, int player)
@@ -106,13 +106,17 @@ partial class Program
         ctor.Instructions.RemoveAll(i => i.Bank == 2000 && !(i.ID == 0 && Int(i.ArgData, 4) is 11100020 or 11100030 or 11100031 or 11102600 or 11102602 or 11102605 or 11102606 or 11102620 or 11103700 or tableGraceEvent));
         pre.Instructions.RemoveAll(i => i.Bank == 2000 && Int(i.ArgData, 4) == 11100680);
         var inactive = a.Parts.Enemies.Where(x => x.EntityID != graceActor && x.EntityID != 11100140 && x.EntityID != 11100715 && x.EntityID != 11100775).ToList();
-        ev = pre;
-        foreach (var extra in inactive)
+        void HideVanillaActors()
         {
-            int id = (int)extra.EntityID;
-            Enable(id, 0);
-            I(2004, 29, id, B(1));
+            foreach (var extra in inactive)
+            {
+                int id = (int)extra.EntityID;
+                Enable(id, 0);
+                I(2004, 29, id, B(1));
+            }
         }
+        ev = pre;
+        HideVanillaActors();
         var hewg = s.Events.Single(x => x.ID == 11103700);
         Prefix(hewg, () => EndIf(smith, 0));
         var back = (MSBE.Region.Other)a.Regions.Others.First(x => x.EntityID == 11102766).DeepCopy();
@@ -150,7 +154,10 @@ partial class Program
             Set(hidden, "itemLotId_map", -1);
             extra.NPCParamID = row;
         }
-        New(s, 11102490);
+        // Preconstructor 50 only covers loading. Grace restores map actors and
+        // clears temporary flags, so restart both ends of the travel handshake.
+        New(s, 11102490, restartOnRest: true);
+        HideVanillaActors();
         // Native Roundtable grace and t000001000. Reapply the leveling gates on
         // every visit, including saves that skipped the introductory chapel.
         Flag(graceId);
@@ -197,26 +204,25 @@ partial class Program
             Flag(StockFlag(t, 1));
             Flag(StockFlag(t, 2));
         }
-        Goto(1, gift);
+        EndIf(gift);
         Lot(lot + 9000, 8590);
         Lot(lot + 9001, 8158);
         Give(lot + 9000);
         Flag(gift);
         Save();
-        Label(1);
         EndIf(attempt);
         Msg(msg + 3);
-        New(s, 11102493);
+        New(s, 11102493, restartOnRest: true);
         Wait(1.1f);
         Settlement();
-        New(s, 11102492);
+        New(s, 11102492, restartOnRest: true);
         I(3, 2, (sbyte)0, B(1), 10000, portal, 1);
         Msg(msg + 7);
         Wait(3f);
         I(1003, 201, B(1), B(0), 10000, portal, 1);
         Flag(yes);
         Stop();
-        New(s, 11102491);
+        New(s, 11102491, restartOnRest: true);
         IfFlag(yes);
         IfFlag(hubReady);
         Flag(yes, 0);

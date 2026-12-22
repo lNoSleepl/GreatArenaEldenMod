@@ -2,8 +2,56 @@ using SoulsFormats;
 using static System.Console;
 partial class Program
 {
+    static void CheckAfterRest(EMEVD script, MSBE map)
+    {
+        EMEVD.Event EventAt(long id) => script.Events.Single(e=>e.ID==id);
+        foreach(int id in new[]{11102490,11102491,11102492,11102493})
+        {
+            Check(EventAt(id).RestBehavior==EMEVD.Event.RestBehaviorType.Restart, "Rest handler "+id);
+            Check(EventAt(0).Instructions.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==id)==1, "Hub initialization "+id);
+        }
+        var entry=EventAt(11102490);
+        var route=EventAt(11102491).Instructions;
+        var hidden=map.Parts.Enemies.Where(n=>n.NPCParamID is >=88100000 and <88110000).Select(n=>(int)n.EntityID).ToArray();
+        Check(hidden.Length==25 && route.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==hubReady),"Rest route");
+        Check(EventAt(11102492).Instructions.Any(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Balcony confirmation");
+        for(int mask=0;mask<8;mask++)
+        {
+            var flags=new HashSet<int>{gift,joined,unlocked};
+            if((mask&1)!=0)flags.Add(gear);
+            if((mask&2)!=0)flags.Add(smith);
+            if((mask&4)!=0)flags.Add(spiritsOpen);
+            for(int rest=0;rest<3;rest++)
+            {
+                flags.Remove(hubReady);
+                flags.Add(yes);
+                flags.Add(pickArena+2);
+                var enabled=new Dictionary<int,bool>();
+                var disabled=new Dictionary<int,bool>();
+                var code=entry.Instructions;
+                for(int j=0;j<code.Count;j++)
+                {
+                    var op=code[j]; var a=op.ArgData;
+                    if(op.Bank==1001)break;
+                    if(op.Bank==1003 && op.ID==101 && flags.Contains(Int(a,4))==(a[1]==1))
+                        j=code.FindIndex(x=>x.Bank==1014 && x.ID==a[0]);
+                    if(op.Bank==2004 && op.ID==5)enabled[Int(a)]=a[4]==1;
+                    if(op.Bank==2004 && op.ID==29)disabled[Int(a)]=a[4]==1;
+                }
+                Check(hidden.All(id=>!enabled[id] && disabled[id]),"Vanilla NPC after rest");
+                Check(enabled[herald] && !disabled[herald] && enabled[graceActor],"Herald or table after rest");
+                for(int n=1;n<=vendorCount;n++)
+                    Check(enabled[herald+n]==flags.Contains(VendorFlag(n)) && disabled[herald+n]!=enabled[herald+n],"Vendor after rest");
+                if(!flags.Contains(smith))Check(!enabled[11100715] && disabled[11100715],"Smith after rest");
+                Check(Collect(entry,flags).Count==0 && !flags.Contains(yes) && !flags.Contains(pickArena+2),"Stale choice or repeat gift");
+                Check(Collect(EventAt(11102493),flags).Count==0 && flags.Contains(hubReady),"Rest payout or travel lock");
+            }
+        }
+        WriteLine("VERIFIED 24 Roundtable rest cycles: NPC visibility, no duplicate awards and travel readiness.");
+    }
     static void CheckGrace(EMEVD script, MSBE map)
     {
+        CheckAfterRest(script,map);
         var actor = map.Parts.Enemies.Single(x => x.EntityID == graceActor);
         var site = map.Parts.Assets.Single(x => x.EntityID == graceAsset);
         Check(actor.TalkID == 1000 && site.ModelName == "AEG099_060"
