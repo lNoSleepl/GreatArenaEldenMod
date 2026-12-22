@@ -54,13 +54,31 @@ partial class Program
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
             var goods=Table("EquipParamGoods",archive);
             int V(PARAM.Row r,string field)=>Convert.ToInt32(r[field].Value);
-            var shop=Table("ShopLineupParam",archive).Rows.Single(x=>x.ID==mimicShop);
-            Check(V(shop,"equipId")==mimic && V(shop,"value")==500 && V(shop,"eventFlag_forRelease")==gear,"HC shop");
+            var shop=Table("ShopLineupParam",archive).Rows.Single(x=>x.ID==shardShop);
+            Check(V(shop,"equipId")==shard && V(shop,"value")==500 && V(shop,"eventFlag_forRelease")==gear,"HC shop");
             foreach(bool paid in new[]{false,true})
             {
-                var g=goods.Rows.Single(x=>x.ID==(paid?mimic:sign));
-                Check(V(g,"refId_default")== (paid?mimicEffect:signEffect) && V(g,"isConsume")==0 && V(g,"enable_multi")==1,"HC item");
+                var g=goods.Rows.Single(x=>x.ID==(paid?shard:memoryOfGrace));
+                Check(V(g,"refId_default")== (paid?shardEffect:memoryEffect) && V(g,"isConsume")==0 && V(g,"enable_multi")==1,"HC item");
             }
+            var memory=goods.Rows.Single(g=>g.ID==memoryOfGrace);
+            Check(V(memory,"yesNoDialogMessageId")==-1 && V(memory,"opmeMenuType")==0 &&
+                V(memory,"isOnlyOne")==1 && V(memory,"maxNum")==1,"Native memory action");
+            Check(V(goods.Rows.Single(g=>g.ID==legacySign),"refId_default")==-1 &&
+                V(lots[memoryExitLot],"lotItemId01")==memoryOfGrace,"Legacy item disabled");
+            Check(h.Events.Single(e=>e.ID==11102495).Instructions.Single(i=>i.Bank==2003 && i.ID==24)
+                .ArgData.Skip(4).Take(4).SequenceEqual(BitConverter.GetBytes(legacySign)),"Old item migration");
+            foreach(string lang in new[]{"engus","rusru"})
+            foreach(string suffix in new[]{"","_dlc01","_dlc02"})
+            {
+                var bundle=BND4.Read(root+"msg/"+lang+"/item"+suffix+".msgbnd.dcx");
+                string Text(int file,int key)=>FMG.Read(bundle.Files.Single(f=>f.ID==file).Bytes).Entries.Single(e=>e.ID==key).Text;
+                Check(Text(10,memoryOfGrace)==(lang=="rusru"?"Воспоминание о благодати":"Memory of Grace")
+                    && Text(10,shard)==(lang=="rusru"?"Осколок святости":"Shard of Sanctity"),"Retreat names");
+                foreach(int file in new[]{20,24})
+                    Check(Text(file,memoryOfGrace).Contains("30%") && Text(file,shard).Contains("70%"),"Retreat descriptions");
+            }
+            WriteLine("VERIFIED Memory of Grace, legacy removal, Shard of Sanctity and localized descriptions.");
             Check(h.Events.Single(x=>x.ID==11102491).Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==1),"Hardcore route");
             for(int t=0;t<stageCount;t++)
             {

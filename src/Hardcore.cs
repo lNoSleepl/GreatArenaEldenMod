@@ -4,10 +4,10 @@ using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
     static string HardRoot(bool online) => target + (online ? "../hardcore-coop/" : "../hardcore/");
-    const int sign = 8996, mimic = 8997, signEffect = 898000, mimicEffect = 898001;
+    const int memoryOfGrace = 115, legacySign = 8996, shard = 8997, memoryEffect = 898000, shardEffect = 898001;
     const int retreat = 11100550, insured = 11100551, wiped = 11100552, participant = 11100553,
-        retired = 11100554, signGiven = 11100555, lastStand = 11100556;
-    const int signLot = 8989000, mimicShop = merchant + vendorCount * shopRange - 1;
+        retired = 11100554, legacySignGiven = 11100555, lastStand = 11100556;
+    const int memoryExitLot = 8989000, shardShop = merchant + vendorCount * shopRange - 1;
     static int ExitLot(int t, int w, bool paid) => 8980000 + (paid ? 4000 : 0) + t * 400 + w * 10;
     static void HardGoods()
     {
@@ -15,26 +15,41 @@ partial class Program
         tables.Clear();
         foreach (bool paid in new[] {false,true})
         {
-            int effect = paid ? mimicEffect : signEffect;
+            int effect = paid ? shardEffect : memoryEffect;
             var sp = CopyRow("SpEffectParam", 3953, effect);
             sp["effectEndurance"].Value = 3f;
             foreach (string field in new[] {"staminaRecoverChangeSpeed","spCategory","categoryPriority"}) Set(sp,field,0);
             Set(sp,"iconId",-1);
             Set(sp,"vfxId",-1);
             // Signal only. The arena commits consumption on host acceptance.
-            var good = CopyRow("EquipParamGoods",900,paid ? mimic : sign);
+            var good = paid ? CopyRow("EquipParamGoods",900,shard)
+                : Tab("EquipParamGoods").Rows.Single(r=>r.ID==memoryOfGrace);
+            if(!paid)
+            {
+                // Preserve the native key item and its inventory slot. Replace its
+                // homeward action and all-runes prompt with the arena signal.
+                var use=Tab("EquipParamGoods").Rows.Single(r=>r.ID==900);
+                foreach(string field in new[]{"opmeMenuType","yesNoDialogMessageId","goodsUseAnim",
+                    "enable_multi","useLimitSpEffectType","quickMatchUseRestriction","disableUseAtColiseum",
+                    "isUseMultiPlayPreparation","sfxVariationId","fireSfxId","effectSfxId"})
+                    good[field].Value=use[field].Value;
+            }
             Set(good,"refId_default",effect);
             Set(good,"iconId",paid ? 572 : 9);
-            Set(good,"sortId",paid ? 502 : 501);
+            if(paid) Set(good,"sortId",502);
             Set(good,"maxNum",paid ? 99 : 1);
             Set(good,"sellValue",-1);
             Set(good,"isOnlyOne",paid ? 0 : 1);
             foreach (string key in new[]{"isConsume","isDiscard","isDeposit","isDrop","autoReplenishType","quickMatchReplenish","enable_Ladder","enable_friendly","enable_hostile","isUseNoAttackRegion"})
                 Set(good,key,0);
         }
-        Lot(signLot,sign);
-        var shop = CopyRow("ShopLineupParam",100000,mimicShop);
-        Set(shop,"equipId",mimic);
+        // Keep an inert row only until older characters reach the Roundtable.
+        var obsolete=CopyRow("EquipParamGoods",memoryOfGrace,legacySign);
+        foreach(string field in new[]{"enable_multi","enable_live","enable_gray","isEquip"}) Set(obsolete,field,0);
+        Set(obsolete,"refId_default",-1);
+        Lot(memoryExitLot,memoryOfGrace);
+        var shop = CopyRow("ShopLineupParam",100000,shardShop);
+        Set(shop,"equipId",shard);
         Set(shop,"value",500);
         Set(shop,"equipType",3);
         Set(shop,"sellQuantity",-1);
@@ -90,20 +105,26 @@ partial class Program
                     Change(200,id,"HARDCORE · "+old);
                 }
                 Change(33,msg+8,ru ? "Последняя открытая арена · 15 волн" : "Highest arena · 15 waves");
-                Change(34,msg+3,ru ? "ХАРДКОР  |  Одна жизнь. Тёмный знак возвращает с 30% добычи" : "HARDCORE  |  One life. Dark Sign retains 30% of loot");
+                Change(34,msg+3,ru ? "ХАРДКОР  |  Одна жизнь. Воспоминание о благодати сохраняет в среднем 30% добычи" : "HARDCORE  |  One life. Memory of Grace retains 30% of loot");
                 Change(34,msg+50,ru ? "ХАРДКОР  |  Герой погиб. Выйдите из игры для удаления персонажа" : "HARDCORE  |  Character lost. Exit the game to retire this slot");
-                Change(34,msg+51,ru ? "Тёмный знак  |  Сохранено 30% добычи в среднем" : "Dark Sign  |  30% of loot retained on average");
-                Change(34,msg+52,ru ? "Мимик благодати  |  Сохранено 70% добычи в среднем" : "Grace Mimic  |  70% of loot retained on average");
+                Change(34,msg+51,ru ? "Воспоминание о благодати  |  Сохранено 30% добычи в среднем" : "Memory of Grace  |  30% of loot retained on average");
+                Change(34,msg+52,ru ? "Осколок святости  |  Сохранено 70% добычи в среднем" : "Shard of Sanctity  |  70% of loot retained on average");
             }
             else foreach(bool paid in new[]{false,true})
             {
-                int id=paid?mimic:sign;
-                string title=paid ? (ru?"Мимик благодати":"Grace Mimic") : (ru?"Тёмный знак":"Dark Sign");
-                string desc=paid ? (ru?"Возвращает группу к столу. Потеря 30% добычи. Расходуется у хоста.":"Return the party. Lose 30% of loot. Consumes one from the host.")
-                    : (ru?"Возвращает группу к столу. Потеря 70% добычи. Многоразовый.":"Return the party. Lose 70% of loot. Reusable.");
+                int id=paid?shard:memoryOfGrace;
+                string title=paid ? (ru?"Осколок святости":"Shard of Sanctity") : (ru?"Воспоминание о благодати":"Memory of Grace");
+                int keep=paid?70:30;
+                string desc=ru ? $"Вернуться к Круглому столу, сохранив в среднем {keep}% добычи"
+                    : $"Return to Roundtable Hold, keeping {keep}% of loot on average";
+                string cost=paid ? (ru?"При отступлении расходуется один осколок.":"Consumes one shard.")
+                    : (ru?"Можно использовать многократно.":"Reusable.");
+                string detail=ru
+                    ? $"Возвращает с арены в Крепость Круглого стола. {cost}\n\nСохраняет в среднем {keep}% награды за завершённые волны. Уже полученные руны и предметы остаются у вас.\n\nВ группе только хост может вернуть всех к столу."
+                    : $"Return from the arena to Roundtable Hold. {cost}\n\nKeep {keep}% of rewards for completed waves on average. Runes and items already held are safe.\n\nOnly the host can return the entire party.";
                 Change(10,id,title);
                 Change(20,id,desc);
-                Change(24,id,desc+"\n"+(ru?"Только на арене. В группе использует хост. Учитываются завершённые волны.":"Arena only. Host use only. Counts completed waves."));
+                Change(24,id,detail);
             }
             archive.Write(path);
         }

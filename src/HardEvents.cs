@@ -96,11 +96,20 @@ partial class Program
         LocalEvent();
         EndIf(retired);
         EndIf(wiped);
-        EndIf(signGiven);
+        EndIf(legacySignGiven,0);
         Wait(0.7f);
+        I(2003,24,B(3),legacySign,1);
+        Flag(legacySignGiven,0);
+        Save();
+        // A normal starter already owns Memory of Grace. Only fill a missing slot.
+        New(s,11102498);
+        LocalEvent();
         if(online) HostOnly();
-        Give(signLot);
-        Flag(signGiven);
+        EndIf(retired);
+        EndIf(wiped);
+        Wait(1f);
+        I(3,4,(sbyte)0,B(3),memoryOfGrace,B(0));
+        Give(memoryExitLot);
         Save();
         var payout=s.Events.Single(e=>e.ID==11102493);
         var body=payout.Instructions.ToList();
@@ -199,7 +208,7 @@ partial class Program
             if(online) HostOnly();
             EndIf(retired);
             EndIf(wiped);
-            int effect=paid ? mimicEffect : signEffect;
+            int effect=paid ? shardEffect : memoryEffect;
             I(2004,21,10000,effect);
             I(4,5,(sbyte)0,10000,effect,B(1),(sbyte)0,1f);
             EndIf(retreat);
@@ -210,8 +219,8 @@ partial class Program
             EndIf(active+t,0);
             if(paid)
             {
-                I(3,4,(sbyte)0,B(3),mimic,B(1));
-                I(2003,24,B(3),mimic,1);
+                I(3,4,(sbyte)0,B(3),shard,B(1));
+                I(2003,24,B(3),shard,1);
             }
             I(2004,15,10000,B(1));
             if(online){Net(insured,paid?1:0);Net(retreat);}
