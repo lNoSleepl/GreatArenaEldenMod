@@ -187,11 +187,15 @@ partial class Program
         foreach (var f in team.Where(x => x.Phase == phase))
             ForFighter(w, f, () =>
             {
+                int slot=f.Position<0?Array.IndexOf(team,f):f.Position;
+                Check(slot>=0 && slot<12,"Trace slot overflow");
                 I(2004, 2, f.Id, B(6));
                 I(2004, 63, f.Id, 600f);
                 Brain(f.Id, 1);
                 I(2004, 11, f.Id, 10000);
                 I(2004, 20, f.Id);
+                I(2000,0,(w-1)*12+slot,d.Base+2490,f.Id,traceSlot+slot,
+                    traceSlot+12+slot,traceSlot+24+slot,complete+w-1);
             });
     }
     static void BossPhase(Arena d, Fighter[] team, int phase, float threshold)
@@ -219,7 +223,10 @@ partial class Program
     {
         Rebuild(s, d.Base + 2430 + w);
         IfFlag(spawnSignal + w - 1);
+        Reset(traceSlot,traceSlot+35);
+        Flag(traceWave+w-1);
         ChooseParty(d, w);
+        Flag(traceWave+15+w-1);
         int key = msg + 100 + t * 20 + w;
         Msg(key);
         // Request streaming before the reveal, including boss reinforcements.
@@ -240,7 +247,9 @@ partial class Program
         Net(revealWave+w-1);
         Label(14);
         IfFlag(revealWave+w-1);
+        Flag(traceWave+30+w-1);
         SpawnTeam(d, w, team, 0);
+        Flag(traceWave+45+w-1);
         if (w % 5 == 0)
             for (short bar = 0; bar < d.Waves[w - 1].Length; bar++)
                 I(2003, 11, (sbyte)1, team[bar].Id, bar, key);
@@ -272,6 +281,7 @@ partial class Program
                 I(2004,34,f.Id,B(0),(sbyte)0);
                 I(2004,29,f.Id,B(1));
             });
+        Flag(traceWave+60+w-1);
         Flag(spawnSignal + w - 1, 0);
         Stop();
     }

@@ -11,3 +11,7 @@ path = "coop"
 [[natives]]
 path = "SeamlessCoop/ersc.dll"
 optional = false
+
+[[natives]]
+path = "CoopLog.dll"
+optional = false

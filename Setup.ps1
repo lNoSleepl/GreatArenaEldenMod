@@ -141,6 +141,8 @@ try {
         $env:ZIG_GLOBAL_CACHE_DIR = Join-Path $work 'zig-cache'
         & (Join-Path $zig 'zig-x86_64-windows-0.14.1\zig.exe') cc -shared -target x86_64-windows-gnu -Os -s -o (Join-Path $outDir 'TitleBridge.dll') (Join-Path $root 'TitleBridge.c')
         if ($LASTEXITCODE -ne 0) {throw 'Hardcore title bridge compilation failed.'}
+        & (Join-Path $zig 'zig-x86_64-windows-0.14.1\zig.exe') cc -shared -target x86_64-windows-gnu -Os -s -o (Join-Path $outDir 'CoopLog.dll') (Join-Path $root 'src\CoopLog.c') -lversion
+        if ($LASTEXITCODE -ne 0) {throw 'Co-op logger compilation failed.'}
         Install-BattleProfiles $outDir $me3 (Join-Path $ersc 'SeamlessCoop')
         Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $outDir -Force
         if ($env:GREAT_BATTLE_REPORTS) {

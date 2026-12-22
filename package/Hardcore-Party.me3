@@ -15,3 +15,7 @@ optional = false
 [[natives]]
 path = "TitleBridge.dll"
 optional = false
+
+[[natives]]
+path = "CoopLog.dll"
+optional = false

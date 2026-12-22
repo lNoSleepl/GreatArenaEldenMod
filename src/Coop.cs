@@ -36,9 +36,48 @@ partial class Program
     const int partyReady=11100596, revealWave=11102510;
     static int ArrivalZone(Arena d)=>d.Base+4840;
 
+    // Read-only diagnostics consume these markers. Gameplay never waits on them.
+    // 11100610..641: host's four octal digits, refreshed before each arena.
+    // 11102540..575, 11102630..649, 11102690..764: local observations, see CoopLog.c.
+    const int traceKey=11100610, trace=11102630, traceSlot=11102540, traceWave=11102690;
+    static void TraceKey()
+    {
+        I(2003,63,traceKey,traceKey+31,B(0));
+        for(int digit=0;digit<4;digit++)
+        {
+            int first=traceKey+8*digit;
+            Reset(randomSlot,randomSlot+7);
+            I(2003,17,randomSlot,randomSlot+7,B(1));
+            for(int i=0;i<8;i++) { SkipOff(randomSlot+i,1); Net(first+i); }
+        }
+    }
+    static void TraceActor(EMEVD script,Arena d)
+    {
+        // An independent observer per selected spawn slot. Never delay AI or
+        // the kill gate if a peer doesn't see the NPC enter combat.
+        New(script,d.Base+2490,false);
+        LocalEvent();
+        void Arg(int target,int source)=>ev.Parameters.Add(new EMEVD.Parameter(ev.Instructions.Count,target,source,4));
+        Arg(4,4);
+        Flag(0);
+        for(int n=0;n<2;n++)
+        {
+            Arg(4,0);
+            I(4,n==0?7:9,(sbyte)-1,0,B(n==0?1:3),(sbyte)0,1f);
+            Arg(4,16);
+            IfFlag(0,1,-1);
+            I(0,0,(sbyte)0,B(1),(sbyte)-1);
+            Arg(4,16);
+            EndIf(0);
+            Arg(4,8+4*n);
+            Flag(0);
+        }
+        Stop();
+    }
     static void SnapshotParty()
     {
         int start=ev.Instructions.Count;
+        TraceKey();
         Net(arrivalCancelled,0);
         Net(partyReady,0);
         I(2003,63,revealWave,revealWave+14,B(0));
@@ -64,10 +103,13 @@ partial class Program
         // during loading must not be mistaken for a solo run.
         New(s,d.Base+2427,false);
         HostOnly();
+        Flag(trace+9,0);
         Wait(0.25f);
         void RequireParty()
         {
             EndIf(arrivalCancelled);
+            Flag(trace+7,0); // enough connected guests
+            Flag(trace+8,0); // everyone inside the arrival zone
             for(int n=1;n<=3;n++)
             {
                 SkipOff(expectedGuests+n-1,3);
@@ -75,10 +117,13 @@ partial class Program
                 I(1000,3,B(1));
                 Stop(1);
             }
+            Flag(trace+7);
             I(3,7,(sbyte)1,B(1),ArrivalZone(d));
             I(1000,2,B(1),B(0),(sbyte)1);
+            Flag(trace+8);
         }
         RequireParty();
+        Flag(trace+9);
         Wait(1f);
         RequireParty();
         Net(partyReady);
@@ -101,6 +146,17 @@ partial class Program
         Save();
         Stop();
 
+        ctor.Instructions.Insert(at,new Inst(2000,0,new object[]{0,d.Base+2489,0}));
+        New(s,d.Base+2489,false);
+        LocalEvent();
+        Reset(trace,trace+19);
+        Reset(traceSlot,traceSlot+35);
+        Reset(traceWave,traceWave+74);
+        I(1003,5,B(1),(sbyte)1);
+        Flag(trace);
+        Flag(trace+1);
+        Flag(trace+10+Array.IndexOf(stages,d));
+        Stop();
         New(s,d.Base+2429,false);
         LocalEvent();
         IfFlag(arrivalCancelled);
@@ -115,6 +171,13 @@ partial class Program
     static void CoopLobby()
     {
         var s = Built(hub);
+        New(s,11102487);
+        LocalEvent();
+        Reset(trace,trace+19);
+        Reset(traceSlot,traceSlot+35);
+        Reset(traceWave,traceWave+74);
+        Flag(trace+2);
+        Stop();
         var settle = s.Events.Single(x => x.ID == 11102493);
         // Only the host requests the bundle. The native award command includes clients.
         foreach (var i in settle.Instructions)
@@ -192,6 +255,7 @@ partial class Program
         });
         for (int w = 1; w <= 15; w++)
             CoopPositions(s, d, t, w, teams[w - 1]);
+        TraceActor(s,d);
         ArrivalEvents(s,d,zero);
         var watcher = s.Events.Single(x => x.ID == d.Base + 2421);
         // A downed host can spectate. Seamless handles the party wipe and respawn.
@@ -203,6 +267,7 @@ partial class Program
         Rebuild(s, d.Base + 2420);
         Msg(msg+66);
         IfFlag(partyReady);
+        Flag(trace+3);
         // The wave event now owns AI, boss bars, and the entire kill gate.
         bool inCombat = false;
         int replaced = 0;

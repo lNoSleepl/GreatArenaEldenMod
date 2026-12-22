@@ -19,12 +19,16 @@ partial class Program
         Check(area.Position==d.Start && area.Shape is MSB.Shape.Sphere sphere && sphere.Radius>=40f,"Arrival area");
         var ctor=s.Events.Single(x=>x.ID==0).Instructions;
         List<EMEVD.Instruction> Code(int offset)=>s.Events.Single(x=>x.ID==d.Base+offset).Instructions;
-        foreach(int n in new[]{2427,2428,2429})
+        foreach(int n in new[]{2427,2428,2429,2489})
         {
             Check(ctor.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+n)==1,"Arrival initializer");
             foreach(var i in Code(n))
                 Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var sizes) && sizes.Contains(i.ArgData.Length),"Arrival layout "+i.Bank+"/"+i.ID);
         }
+        var observer=s.Events.Single(e=>e.ID==d.Base+2490);
+        foreach(var i in observer.Instructions)
+            Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var lengths) && lengths.Contains(i.ArgData.Length),"Observer layout "+i.Bank+"/"+i.ID);
+        Check(observer.Parameters.Count==9 && observer.Instructions.Count(i=>i.Bank==4 && i.ID is 7 or 9)==2,"Trace observer");
         var poll=Code(2427);
         var timer=Code(2428);
         var cancel=Code(2429);
@@ -85,7 +89,9 @@ partial class Program
         if (w == 1)
         {
             var reserved = Enumerable.Range(partyFlags, phases + 4 - partyFlags).Concat(Enumerable.Range(rosterFlags,45)).Concat(Enumerable.Range(rosterRoll,3))
-                .Concat(Enumerable.Range(shared, 15 * rotations)).ToHashSet();
+                .Concat(Enumerable.Range(shared, 15 * rotations)).Concat(Enumerable.Range(trace,20))
+                .Concat(Enumerable.Range(traceSlot,36)).Concat(Enumerable.Range(traceWave,75))
+                .Concat(Enumerable.Range(traceKey,32)).ToHashSet();
             var hubEvents = EMEVD.Read(party + evPath(hub)).Events;
             Test(!hubEvents.Any(e => reserved.Contains((int)e.ID)), "hub event / party flag conflict");
             Test(!reserved.Contains(hubReady) && !reserved.Overlaps(Enumerable.Range(spawnSignal, 15))
@@ -134,6 +140,7 @@ partial class Program
                 var flags = new HashSet<int>(sent) { spawnSignal + w - 1 };
                 var coords = new Dictionary<int,(int point,int phase)>();
                 var enabled = new HashSet<int>();
+                var monitored = new Dictionary<int,int>();
                 var streaming = new HashSet<int>();
                 var ranged = new HashSet<int>();
                 var networked = new HashSet<int>();
@@ -198,6 +205,9 @@ partial class Program
                             if (a[2] == 255) { Test(ready, "missing selection"); ready = false; }
                             if (a[2] == 1) Test(killed.SetEquals(enabled), "kill gate");
                             break;
+                        case (2000, 0):
+                            if(Int(a,4)==d.Base+2490) monitored.Add(Int(a,12),Int(a,8));
+                            break;
                         case (2004, 28): Test(!guest && authority.Add(Int(a)), "guest authority"); break;
                         case (2004, 63): if(BitConverter.ToSingle(a,4)==600f) ranged.Add(Int(a)); break;
                         case (2004, 70): if(a[4]==0)networked.Add(Int(a)); break;
@@ -233,6 +243,7 @@ partial class Program
                         case (2003, 66): finished = Int(a,4) == spawnSignal + w - 1 && a[8] == 0; break;
                     }
                 }
+                Test(enabled.SetEquals(monitored.Values),"Missing observer or duplicate slot");
                 Test(streaming.Count==0 && fixedRate.Count==0,"Leaked streaming or network slot");
                 Test(finished && flags.Contains(complete + w - 1), "no completion");
                 Test(enabled.SetEquals(coords.Keys) && awake.SetEquals(enabled), "AI or position");
