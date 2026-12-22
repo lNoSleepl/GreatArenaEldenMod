@@ -9,14 +9,14 @@ using System.Security.Cryptography;
 using Microsoft.Win32;
 using System.Windows.Forms;
 
-internal static class HardcoreLauncher
+internal static partial class HardcoreLauncher
 {
 #if PARTY
     const string Mode = "Пати", FileName = "ER0000.gbh", Profile = "Hardcore-Party.me3", Package = "hardcore-coop";
 #else
     const string Mode = "Соло", FileName = "GBHC01.sl2", Profile = "Hardcore-Solo.me3", Package = "hardcore";
 #endif
-    const string Title = "Great Battle 0.23.3  |  ХАРДКОР  ·  " + Mode;
+    const string Title = "Great Battle 0.24  |  ХАРДКОР  ·  " + Mode;
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
     static int At(int index) { return 0x310 + index * (Slot + 16); }
     static void Require(bool ok, string reason) { if (!ok) throw new InvalidDataException(reason); }
@@ -47,7 +47,9 @@ internal static class HardcoreLauncher
             if(n!=stamp.Length)continue;
             int proof=pos-DeathCode.Fall.Length;
             if(proof>=start && DeathCode.Fall.SequenceEqual(data.Skip(proof).Take(DeathCode.Fall.Length)))return true;
+#if !TEST
             BattleGuard.Log("loss-without-local-proof");
+#endif
         }
         return false;
     }
@@ -134,7 +136,7 @@ internal static class HardcoreLauncher
         Require(settings.Contains("cooppassword = HC"+pass.Groups[1].Value),"Не задан пароль хардкора.");
         File.WriteAllText(cfg,settings,Encoding.ASCII);
 #else
-        Require(profile.Contains("savefile = \"GBHC01.sl2\"") && !profile.Contains("[[natives]]"),"Неверный профиль соло.");
+        Require(profile.Contains("savefile = \"GBHC01.sl2\"") && profile.Contains("TitleBridge.dll"),"Неверный профиль соло.");
 #endif
     }
 #if TEST
@@ -157,6 +159,20 @@ internal static class HardcoreLauncher
         }
         Checksum(data,Meta,0x60000,true);
         byte[] valid=(byte[])data.Clone();
+        var title=new Frame{slot=3,data=1,menu=1};
+        Require(title.Unloaded(3) && !title.Unloaded(2),"slot mismatch");
+        title.world=1;
+        Require(!title.Unloaded(3),"map transfer");
+        title.world=0; title.saving=1;
+        Require(!title.Unloaded(3),"save pending");
+        byte[] candidate;
+        Require(!OnlyLoss(valid,77,0,out candidate),"multiple losses during play");
+        Require(!OnlyLoss(valid,77,1,out candidate),"missing proof during play");
+        var single=(byte[])valid.Clone();
+        single[At(9)+0x55003]^=1;
+        Checksum(single,At(9),Slot,true);
+        Require(!OnlyLoss(single,77,9,out candidate) && OnlyLoss(single,77,0,out candidate),"active slot");
+        Require(candidate[Active]==0 && candidate[Active+1]==1 && candidate[Active+9]==1,"one title loss");
         data[At(9)+5]^=1;
         try { Retire(data,77); return 2; } catch(InvalidDataException) {}
         data=(byte[])valid.Clone();
@@ -164,7 +180,7 @@ internal static class HardcoreLauncher
         Require(Retire(data,77)==2 && Retire(data,77)==0,"repeat");
         Require(data[Active]==0 && data[Active+1]==1 && data[Active+9]==0 && data[Summary+0x24C]==55,"active");
         Require(valid.Skip(At(1)-16).Take(Slot+16).SequenceEqual(data.Skip(At(1)-16).Take(Slot+16)),"other slot");
-        Console.WriteLine("PASS: isolated synthetic slots, invalid checksum, wrong owner, partial marker and repeat");
+        Console.WriteLine("PASS: isolated synthetic slots, wrong owner, partial marker, repeat, menu state and one-slot retirement");
         return 0;
     }
 #else
@@ -198,6 +214,11 @@ internal static class HardcoreLauncher
                     Thread.Sleep(500);
                 }
                 Require(IsRunning(),"Elden Ring не запустился. Проверьте Steam.");
+                try { WatchTitle(account,save); }
+                catch(Exception ex) {
+                    BattleGuard.Log("title-fallback");
+                    Debug.WriteLine(ex.GetType().Name);
+                }
                 while(IsRunning())Thread.Sleep(1500);
                 Thread.Sleep(2000);
                 if(Steam()==account)

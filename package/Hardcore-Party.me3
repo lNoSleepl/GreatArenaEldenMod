@@ -11,3 +11,7 @@ path = "hardcore-coop"
 [[natives]]
 path = "HardcoreSeamless/ersc.dll"
 optional = false
+
+[[natives]]
+path = "TitleBridge.dll"
+optional = false

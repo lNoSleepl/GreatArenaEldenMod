@@ -8,3 +8,7 @@ game = "eldenring"
 [[packages]]
 id = "great-battle-hc"
 path = "hardcore"
+
+[[natives]]
+path = "TitleBridge.dll"
+optional = false

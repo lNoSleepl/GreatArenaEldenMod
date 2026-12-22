@@ -101,6 +101,10 @@ try {
     } else {
         & $dotnet (Join-Path $build 'battle.dll')
         if ($LASTEXITCODE -ne 0) {throw 'Generation failed.'}
+        $zig = Get-BattleTool 'zig-0.14.1' 'https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip' '554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c' 'zig-x86_64-windows-0.14.1\zig.exe'
+        $env:ZIG_GLOBAL_CACHE_DIR = Join-Path $work 'zig-cache'
+        & (Join-Path $zig 'zig-x86_64-windows-0.14.1\zig.exe') cc -shared -target x86_64-windows-gnu -Os -s -o (Join-Path $outDir 'TitleBridge.dll') (Join-Path $root 'TitleBridge.c')
+        if ($LASTEXITCODE -ne 0) {throw 'Hardcore title bridge compilation failed.'}
         Install-BattleProfiles $outDir $me3 (Join-Path $ersc 'SeamlessCoop')
         Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $outDir -Force
         if ($env:GREAT_BATTLE_REPORTS) {

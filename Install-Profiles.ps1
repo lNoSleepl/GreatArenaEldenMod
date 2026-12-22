@@ -41,7 +41,7 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     $stamp = Join-Path $PSScriptRoot 'src\DeathCode.cs'
     $guard = Join-Path $PSScriptRoot 'BattleGuard.cs'
     $manifest = Join-Path $PSScriptRoot 'work\battle.files'
-    $files = @('loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
+    $files = @('TitleBridge.dll','loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
         'GreatBattle.me3','GreatBattle-Coop.me3','Hardcore-Solo.me3','Hardcore-Party.me3')
     foreach ($folder in 'SeamlessCoop','HardcoreSeamless') {
         $files += "$folder\ersc.dll","$folder\crashpad\crashpad_handler.exe"
@@ -61,7 +61,7 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
             $kind = 'exe'
             $output = Join-Path $PSScriptRoot 'work\Hardcore-Test.exe'
         }
-        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $launcher $stamp $guard
+        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $launcher $stamp $guard (Join-Path $PSScriptRoot 'TitleWatch.cs')
         if ($LASTEXITCODE -ne 0) {throw "Hardcore launcher compilation failed: $mode"}
     }
     & $output

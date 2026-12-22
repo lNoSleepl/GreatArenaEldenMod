@@ -106,7 +106,7 @@ partial class Program
                 }
                 Change(33,msg+8,ru ? "Последняя открытая арена · 15 волн" : "Highest arena · 15 waves");
                 Change(34,msg+3,ru ? "ХАРДКОР  |  Одна жизнь. Воспоминание о благодати сохраняет в среднем 30% добычи" : "HARDCORE  |  One life. Memory of Grace retains 30% of loot");
-                Change(34,msg+50,ru ? "ХАРДКОР  |  Герой погиб. Выйдите из игры для удаления персонажа" : "HARDCORE  |  Character lost. Exit the game to retire this slot");
+                Change(34,msg+50,ru ? "ХАРДКОР  |  Герой погиб. Возвращение в главное меню…" : "HARDCORE  |  Character lost. Returning to the title screen…");
                 Change(34,msg+51,ru ? "Воспоминание о благодати  |  Сохранено 30% добычи в среднем" : "Memory of Grace  |  30% of loot retained on average");
                 Change(34,msg+52,ru ? "Осколок святости  |  Сохранено 70% добычи в среднем" : "Shard of Sanctity  |  70% of loot retained on average");
             }
