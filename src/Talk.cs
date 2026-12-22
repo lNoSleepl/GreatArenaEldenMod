@@ -24,6 +24,35 @@ partial class Program
         Directory.CreateDirectory(Path.GetDirectoryName(target + graceTalk));
         archive.Write(target + graceTalk);
     }
+    const int heraldMet = 11100446, heraldText = msg + 70;
+    const string dialogClosed = "7A4085A64095A1";
+    static readonly (string Ru, string En)[] heraldLines = [
+        ("Полубог павший в битве с Великой.", "Demigod, fallen in battle against the Great One."),
+        ("Ты потерял все, но это еще не конец,\nпройди путь агнца.", "You have lost everything, yet this is not the end.\nWalk the path of the lamb."),
+        ("Убей всех апостолов и верни себе\nсвое могущество.", "Slay all the apostles and reclaim your might."),
+        ("Срази Великую как это завещали Легенды", "Strike down the Great One, as the Legends decreed.")
+    ];
+
+    static void AddHeraldGreeting(ESD talk)
+    {
+        var m = talk.StateGroups[2147483644];
+        const int first = 30;
+        // Branch after the native talk setup, before the menu clears its list.
+        byte[] alreadyMet = [0x4F, 0x82, .. BitConverter.GetBytes(heraldMet), 0x85, 0x41, 0x95, 0xA1];
+        m[8].Conditions = [new ESD.Condition(1, alreadyMet), new ESD.Condition(first, [0x41, 0xA1])];
+        for (int i = 0; i < heraldLines.Length; i++)
+        {
+            m.Add(first + i, new ESD.State {
+                EntryCommands = [new ESD.CommandCall(1, 17, Number(7), Number(heraldText + i), Number(1), Number(0), Number(1))],
+                Conditions = [new ESD.Condition(first + i + 1, Convert.FromHexString(dialogClosed))]
+            });
+        }
+        // An interrupted conversation can be retried. Never set an arena request here.
+        m.Add(first + heraldLines.Length, new ESD.State {
+            EntryCommands = [new ESD.CommandCall(1, 11, Number(heraldMet), [0x41, 0xA1])],
+            Conditions = [new ESD.Condition(1, [0x41, 0xA1])]
+        });
+    }
     static void Vendors()
     {
         RemoveEmptyGraceChoice();
@@ -63,6 +92,7 @@ partial class Program
                 }
                 machine[2].EntryCommands.Add(leave);
                 machine[4].Conditions.Add(back);
+                AddHeraldGreeting(e);
             }
             else
             {
@@ -103,7 +133,6 @@ partial class Program
         m[4].Conditions = [shop, Go(5, "AF4295A1"), m[4].Conditions.Last()];
 
         // Check inventory, ask for confirmation, then wait for the native rebirth screen.
-        const string dialogClosed = "7A4085A64095A1";
         m[5].Conditions = [Go(10, "6F4382F91F000044414089A64195A1"), Go(11)];
         m[10].EntryCommands = [new ESD.CommandCall(1, 17, Number(8), Number(22001000), Number(3), Number(4), Number(2))];
         m[10].Conditions = [Go(12, dialogClosed)];
@@ -122,7 +151,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.26";
+    const string titleVersion = "Great Battle 0.27";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
@@ -164,6 +193,8 @@ partial class Program
                 }
                 if (id == 33)
                 {
+                    for (int i = 0; i < heraldLines.Length; i++)
+                        Add(heraldText + i, ru ? heraldLines[i].Ru : heraldLines[i].En);
                     Add(msg + 40, ru ? "Купить предметы" : "Purchase items");
                     Add(msg + 8, ru ? "Забег с последней открытой арены" : "Run from highest unlocked arena");
                 }
@@ -218,7 +249,7 @@ partial class Program
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
             }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 282 : 24))
+            if (count != (file == "menu" ? 282 + heraldLines.Length : 24))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

@@ -137,6 +137,16 @@ partial class Program
         var stock = Table("ShopLineupParam", reg2).Rows.Where(x => x.ID >= merchant && x.ID < merchant + vendorCount * shopRange).ToList();
         var traders = a.Parts.Enemies.Where(x => x.EntityID >= herald && x.EntityID <= herald + vendorCount).ToList();
         Check(traders.Select(x => x.CharaInitID).Distinct().Count() == 7 && traders.Select(x => x.TalkID).Distinct().Count() == 7, "Unique merchants");
+        var center = a.Parts.Assets.Single(x => x.EntityID == graceAsset).Position;
+        var arrival = a.Regions.GetEntries().Single(x => x.EntityID == tableSpawn).Position;
+        foreach (var x in traders)
+        {
+            var delta = center - x.Position;
+            Check(delta.Length() is >= 8f and <= 9.25f && MathF.Abs(delta.Y) < 0.1f, "Roundtable perimeter");
+            Check(System.Numerics.Vector3.Distance(x.Position, arrival) >= 2f, "Blocked hub arrival");
+            float angle = x.Rotation.Y * MathF.PI / 180;
+            Check((MathF.Sin(angle) * delta.X + MathF.Cos(angle) * delta.Z) / delta.Length() > .99f, "NPC facing away from table");
+        }
         foreach (var x in traders)
         foreach (var y in traders.Where(y => y.EntityID > x.EntityID))
             Check(System.Numerics.Vector3.Distance(x.Position, y.Position) >= 3, "Vendor spacing");
@@ -147,6 +157,24 @@ partial class Program
             if (j == 0)
             {
                 var states = ESD.Read(es.Files.Single(x => x.Name.EndsWith("t" + npc.TalkID + ".esd")).Bytes).StateGroups[2147483644];
+                var gate = states[8].Conditions;
+                Check(states[0].Conditions.Single().TargetState == 8 && gate.Count == 2
+                    && gate[0].Evaluator.SequenceEqual((byte[])[0x4F, 0x82, .. BitConverter.GetBytes(heraldMet), 0x85, 0x41, 0x95, 0xA1])
+                    && gate[0].TargetState == 1 && states[1].Conditions.Single().TargetState == 2, "Herald repeat visit");
+                var page = states[gate[1].TargetState.Value];
+                foreach (int i in Enumerable.Range(0, heraldLines.Length))
+                {
+                    var show = page.EntryCommands.Single();
+                    var next = page.Conditions.Single();
+                    Check(show.CommandBank == 1 && show.CommandID == 17 && Int(show.Arguments[0], 1) == 7
+                        && Int(show.Arguments[1], 1) == heraldText + i
+                        && next.Evaluator.SequenceEqual(Convert.FromHexString(dialogClosed)), "Herald greeting page " + i);
+                    page = states[next.TargetState.Value];
+                }
+                var mark = page.EntryCommands.Single();
+                Check(mark.CommandID == 11 && Int(mark.Arguments[0], 1) == heraldMet && mark.Arguments[1][0] == 0x41
+                    && page.Conditions.Single().TargetState == 1, "Herald greeting completion");
+                WriteLine("VERIFIED Roundtable perimeter, first greeting and return to arena selection.");
                 Check(states[2].EntryCommands.Count == stageCount + 2 && states[4].Conditions.Count == stageCount + 2 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
                 Check(!states[2].EntryCommands.Any(c => c.Arguments.Any(a => a.SequenceEqual(Number(15000540))))
                     && !states[4].Conditions.Any(c => c.TargetState == 17), "Unexpected Herald level up");

@@ -132,9 +132,17 @@ partial class Program
         back.Position = new(-305.236f, -19.889f, -297.818f);
         back.Shape = new MSB.Shape.Sphere(2.25f);
         a.Regions.Others.Add(back);
-        var spots = new[] { new Vector3(-328.40f, -21.96f, -304.70f), new Vector3(-325.90f, -21.96f, -313.06f), new Vector3(-318.76f, -21.96f, -312.75f), new Vector3(-320.51f, -21.98f, -303.88f),
-            new Vector3(-328.65f, -21.96f, -309.35f), new Vector3(-315.48f, -21.96f, -306.00f),
-            new Vector3(-325.10f, -21.96f, -302.10f) };
+        // Keep the table, its chairs and the routes out of the hall clear.
+        var table = a.Parts.Assets.Single(x => x.EntityID == graceAsset).Position;
+        Vector3[] spots = [
+            new(-331.39f, -21.96f, -307.78f),
+            new(-325.05f, -21.96f, -316.64f),
+            new(-318.50f, -21.96f, -315.58f),
+            new(-318.62f, -21.96f, -300.95f),
+            new(-328.04f, -21.96f, -314.13f),
+            new(-314.72f, -21.96f, -308.39f),
+            new(-326.45f, -21.96f, -299.93f)
+        ];
         for (int j = 0; j <= vendorCount; j++)
         {
             var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == new[] { 11100730, 11100725, 11100750, 11100735, 11100710, 11100745, 11100740 }[j]).DeepCopy();
@@ -142,7 +150,8 @@ partial class Program
             npc.Name = "c0000_" + (9700 + j);
             npc.InstanceID = 9700 + j;
             npc.Position = spots[j];
-            npc.Rotation = new(0, new[] { 115f, -32f, 38f, -165f, 77f, -105f, 158f }[j], 0);
+            var inward = table - npc.Position;
+            npc.Rotation = new(0, MathF.Atan2(inward.X, inward.Z) * 180 / MathF.PI, 0);
             npc.TalkID = 689001110 + j * 1000000;
             npc.WalkRouteName = null;
             Array.Clear(npc.EntityGroupIDs);

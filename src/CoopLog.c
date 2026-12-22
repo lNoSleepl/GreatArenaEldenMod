@@ -1,4 +1,4 @@
-// Great Battle 0.26, cooperative profiles only. No save, network or input access.
+// Great Battle, cooperative profiles only. No save, network or input access.
 // ER 2.7.2.0: veeenu/eldenring-practice-tool, codegen/base_addresses.rs.
 // Event group layout: vswarte/eldenring-rs, cs/event_flag.rs and MSVC 2015 DLMap.
 #define WIN32_LEAN_AND_MEAN
