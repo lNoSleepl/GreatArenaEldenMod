@@ -39,6 +39,21 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     $launcher = Join-Path $PSScriptRoot 'HardcoreLauncher.cs'
     $stamp = Join-Path $PSScriptRoot 'src\DeathCode.cs'
+    $guard = Join-Path $PSScriptRoot 'BattleGuard.cs'
+    $manifest = Join-Path $PSScriptRoot 'work\battle.files'
+    $files = @('loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
+        'GreatBattle.me3','GreatBattle-Coop.me3','Hardcore-Solo.me3','Hardcore-Party.me3')
+    foreach ($folder in 'SeamlessCoop','HardcoreSeamless') {
+        $files += "$folder\ersc.dll","$folder\crashpad\crashpad_handler.exe"
+    }
+    foreach ($folder in 'hardcore','hardcore-coop') {
+        $files += Get-ChildItem -LiteralPath (Join-Path $OutDir "$folder\event") -File -Filter '*.emevd.dcx' |
+            ForEach-Object { "$folder\event\$($_.Name)" }
+    }
+    $rows = foreach ($relative in $files) {
+        (Get-BattleDigest (Join-Path $OutDir $relative))+' '+$relative
+    }
+    [IO.File]::WriteAllLines($manifest,[string[]]$rows,[Text.Encoding]::ASCII)
     foreach ($mode in 'Solo','Party','Test') {
         $output = Join-Path $OutDir "Hardcore-$mode.exe"
         $kind = 'winexe'
@@ -46,11 +61,16 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
             $kind = 'exe'
             $output = Join-Path $PSScriptRoot 'work\Hardcore-Test.exe'
         }
-        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /reference:System.Windows.Forms.dll $launcher $stamp
+        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $launcher $stamp $guard
         if ($LASTEXITCODE -ne 0) {throw "Hardcore launcher compilation failed: $mode"}
     }
     & $output
     if ($LASTEXITCODE -ne 0) {throw 'Hardcore synthetic save tests failed'}
+    $checker = Join-Path $OutDir 'BattleGuard.exe'
+    & $csc /nologo /optimize+ /codepage:65001 /define:GUARD /target:exe "/out:$checker" "/resource:$manifest,battle.files" $guard
+    if ($LASTEXITCODE -ne 0) {throw 'Integrity checker compilation failed'}
+    & $checker check
+    if ($LASTEXITCODE -ne 0) {throw 'Post-install integrity verification failed'}
     $me3 = Join-Path $loader 'bin\me3.exe'
     foreach ($file in 'GreatBattle.me3','GreatBattle-Coop.me3','Hardcore-Solo.me3','Hardcore-Party.me3') {
         & $me3 profile show -f (Join-Path $OutDir $file)

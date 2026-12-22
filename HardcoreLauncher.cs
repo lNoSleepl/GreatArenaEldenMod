@@ -16,7 +16,7 @@ internal static class HardcoreLauncher
 #else
     const string Mode = "Соло", FileName = "GBHC01.sl2", Profile = "Hardcore-Solo.me3", Package = "hardcore";
 #endif
-    const string Title = "Great Battle 0.22  |  ХАРДКОР  ·  " + Mode;
+    const string Title = "Great Battle 0.23  |  ХАРДКОР  ·  " + Mode;
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
     static int At(int index) { return 0x310 + index * (Slot + 16); }
     static void Require(bool ok, string reason) { if (!ok) throw new InvalidDataException(reason); }
@@ -44,7 +44,10 @@ internal static class HardcoreLauncher
             if(data[pos]!=stamp[0]) continue;
             int n=1;
             while(n<stamp.Length && data[pos+n]==stamp[n]) n++;
-            if(n==stamp.Length) return true;
+            if(n!=stamp.Length)continue;
+            int proof=pos-DeathCode.Fall.Length;
+            if(proof>=start && DeathCode.Fall.SequenceEqual(data.Skip(proof).Take(DeathCode.Fall.Length)))return true;
+            BattleGuard.Log("loss-without-local-proof");
         }
         return false;
     }
@@ -74,7 +77,7 @@ internal static class HardcoreLauncher
         if(count>0) Checksum(data,Meta,0x60000,true);
         return count;
     }
-    static void Clean(ulong account)
+    static void Clean(ulong account,bool starting)
     {
         Require(!IsRunning(),"Закройте Elden Ring через меню игры.");
         string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"EldenRing",account.ToString());
@@ -85,7 +88,11 @@ internal static class HardcoreLauncher
         var before=File.ReadAllBytes(path);
         var data=(byte[])before.Clone();
         int removed=Retire(data,account);
-        if(removed==0)return;
+        if(removed==0){
+            if(starting) BattleGuard.Snapshot(account,FileName,before,"session");
+            return;
+        }
+        BattleGuard.Snapshot(account,FileName,before,"loss");
         Require(Retire(data,account)==0,"Не удалось проверить результат.");
         string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         using(var stream=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
@@ -95,6 +102,7 @@ internal static class HardcoreLauncher
         string backup=path+".last-loss";
         if(File.Exists(backup))Require((File.GetAttributes(backup)&FileAttributes.ReparsePoint)==0,"Недоступна резервная копия.");
         File.Replace(temp,path,backup);
+        BattleGuard.Log("loss-committed");
         MessageBox.Show("Удалено погибших персонажей: "+removed+". Остальные слоты сохранены.",Title);
     }
     static void SelectTitle(bool first)
@@ -118,6 +126,7 @@ internal static class HardcoreLauncher
         const string cfg="HardcoreSeamless/ersc_settings.ini";
         string settings=File.ReadAllText(cfg);
         Require(profile.Contains("HardcoreSeamless/ersc.dll") && Regex.IsMatch(settings,@"(?m)^save_file_extension *= *gbh\r?$")
+            && Regex.IsMatch(settings,@"(?m)^allow_invaders *= *0\r?$")
             && Regex.IsMatch(settings,@"(?m)^always_spectate_on_death *= *1\r?$"),"Проверьте настройки HardcoreSeamless.");
         var pass=Regex.Match(File.ReadAllText("SeamlessCoop/ersc_settings.ini"),@"(?m)^cooppassword *= *([a-zA-Z0-9]+)\r?$");
         Require(pass.Success,"Укажите пароль в SeamlessCoop/ersc_settings.ini.");
@@ -142,7 +151,8 @@ internal static class HardcoreLauncher
             data[Summary+n*0x24C]=55;
             BitConverter.GetBytes(262).CopyTo(data,At(n));
             DeathCode.Stamp.CopyTo(data,At(n)+0x55003);
-            if(n==1)data[At(n)+0x55004]^=1;
+            if(n!=1)DeathCode.Fall.CopyTo(data,At(n)+0x55003-DeathCode.Fall.Length);
+            // Slot 1 has the complete settlement stamp but no local death.
             Checksum(data,At(n),Slot,true);
         }
         Checksum(data,Meta,0x60000,true);
@@ -167,9 +177,10 @@ internal static class HardcoreLauncher
         try
         {
             Require(acquired && !IsRunning(),"Сначала закройте игру и предыдущий запуск.");
+            BattleGuard.Verify();
             ulong account=Steam();
             Prepare();
-            Clean(account);
+            Clean(account,true);
             string appData=Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             string seen=Path.Combine(appData,"GreatBattle",account.ToString(),Package+".title-seen");
             string save=Path.Combine(appData,"EldenRing",account.ToString(),FileName);
@@ -197,11 +208,13 @@ internal static class HardcoreLauncher
                         Directory.CreateDirectory(Path.GetDirectoryName(seen));
                         File.WriteAllText(seen,"1");
                     }
-                    Clean(account);
+                    BattleGuard.Verify();
+                    Clean(account,false);
+                    BattleGuard.Log("session-closed");
                 }
             }
         }
-        catch(Exception ex){MessageBox.Show(ex.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Error);}
+        catch(Exception ex){BattleGuard.Log("hardcore-stop");MessageBox.Show(ex.Message,Title,MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }
 #endif
 }

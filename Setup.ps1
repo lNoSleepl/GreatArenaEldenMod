@@ -51,6 +51,19 @@ function Get-BattleTool($name,$url,$digest,$file) {
         [IO.File]::WriteAllText((Join-Path $folder '.complete'),$digest)
     }
     if (-not (Test-Path -LiteralPath (Join-Path $folder $file))) {throw "Missing $file"}
+    # Revalidate extracted dependencies against the pinned archive on reuse.
+    $archive = [IO.Compression.ZipFile]::OpenRead($zip)
+    try {
+        foreach ($entry in $archive.Entries) {
+            if (!$entry.Name) {continue}
+            $path = Join-Path $folder $entry.FullName
+            $stream = $entry.Open()
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try { $expectedFile = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
+            finally { $stream.Dispose(); $sha.Dispose() }
+            if ((Get-BattleDigest $path) -ne $expectedFile) {throw "Cached file mismatch in $name. Extract the mod in a clean directory."}
+        }
+    } finally { $archive.Dispose() }
     return $folder
 }
 

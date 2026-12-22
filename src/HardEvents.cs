@@ -4,6 +4,12 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 partial class Program
 {
     static void LocalEvent() => I(2000,2,B(0));
+    const int initialGuests=11100560;
+    static void RecordFall()
+    {
+        for(int i=0;i<DeathCode.Fall.Length*8;i++)
+            Flag(DeathCode.First-DeathCode.Fall.Length*8+i,(DeathCode.Fall[i/8]>>(i%8))&1);
+    }
     static void MarkLost()
     {
         for(int i=0;i<DeathCode.Stamp.Length*8;i++)
@@ -21,6 +27,18 @@ partial class Program
         var launch=s.Events.Single(e=>e.ID==11102491);
         var start=launch.Instructions.Single(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==0);
         start.ArgData[8]=1;
+        if(online)
+        {
+            // Snapshot thresholds on the host before the warp. Do not infer
+            // a wipe if fewer clients return, including after a disconnect.
+            int at=launch.Instructions.IndexOf(start);
+            for(int n=1;n<=3;n++)
+            {
+                launch.Instructions.Insert(at++,new Inst(2003,66,new object[]{B(0),initialGuests+n,B(0)}));
+                launch.Instructions.Insert(at++,new Inst(1003,9,new object[]{B(1),B(3),B(n)}));
+                launch.Instructions.Insert(at++,new Inst(2003,66,new object[]{B(0),initialGuests+n,B(1)}));
+            }
+        }
         Prefix(launch,()=>{EndIf(retired);EndIf(wiped);});
         New(s,11102494);
         LocalEvent();
@@ -36,9 +54,20 @@ partial class Program
             EndIf(lastStand,0);
             EndIf(finalClear);
             EndIf(retreat);
+            for(int n=1;n<=3;n++)
+            {
+                SkipOff(initialGuests+n,3);
+                I(1003,9,B(1),B(3),B(n));
+                Jump(2+n);
+                Stop();
+                Label(2+n);
+            }
             Net(wiped);
             Label(1);
             IfFlag(wiped);
+            EndIf(finalClear);
+            EndIf(retreat);
+            EndIf(lastStand,0);
             EndIf(participant,0);
             MarkLost();
         }
@@ -48,6 +77,7 @@ partial class Program
             IfFlag(joined);
             I(4,0,(sbyte)0,10000,B(1),(sbyte)0,1f);
             Label(1);
+            RecordFall();
             MarkLost();
         }
         Label(0);
@@ -60,6 +90,7 @@ partial class Program
             Wait(1f);
             EndIf(wiped);
             Flag(participant,0);
+            Reset(DeathCode.First-DeathCode.Fall.Length*8,DeathCode.First-1);
         }
         New(s,11102495);
         LocalEvent();
@@ -145,6 +176,7 @@ partial class Program
         EndIf(wiped);
         I(4,0,(sbyte)0,10000,B(1),(sbyte)0,1f);
         EndIf(retreat);
+        RecordFall();
         if(online)
         {
             // Local proof of a fall, even for guests. A newly joined, living

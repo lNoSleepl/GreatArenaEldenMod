@@ -6,20 +6,26 @@ partial class Program
     {
         // Simulate the hub handoff, including a dead host rescued by surviving allies.
         var code=check.Instructions;
+        for(int initial=0;initial<=3;initial++)
+        for(int current=0;current<=3;current++)
         for(int mask=0;mask<128;mask++)
         {
             bool guest=(mask&1)!=0;
             var flags=new HashSet<int>();
             int[] keys={attempt,participant,lastStand,finalClear,retreat,wiped};
             for(int n=0;n<keys.Length;n++) if((mask&(2<<n))!=0)flags.Add(keys[n]);
-            bool expected=flags.Contains(participant) && (flags.Contains(wiped) ||
-                (!guest && flags.Contains(lastStand) && flags.Contains(attempt) &&
-                !flags.Contains(finalClear) && !flags.Contains(retreat)));
+            for(int n=1;n<=initial;n++)flags.Add(initialGuests+n);
+            bool expected=flags.Contains(participant) && flags.Contains(lastStand) &&
+                !flags.Contains(finalClear) && !flags.Contains(retreat) &&
+                (flags.Contains(wiped) || (!guest && current>=initial && flags.Contains(attempt)));
             int LabelIndex(int id)=>code.FindIndex(i=>i.Bank==1014 && i.ID==id);
             for(int j=0;j<code.Count;j++)
             {
                 var i=code[j]; var a=i.ArgData;
                 if(i.Bank==1000 && i.ID==4)break;
+                if(i.Bank==1000 && i.ID==103) j=LabelIndex(a[0]);
+                if(i.Bank==1003 && i.ID==1 && flags.Contains(Int(a,4))==(a[1]==1))j+=a[0];
+                if(i.Bank==1003 && i.ID==9 && current<a[2])j+=a[0];
                 if(i.Bank==1003 && i.ID==105 && guest) j=LabelIndex(a[0]);
                 if(i.Bank==1003 && i.ID==101 && flags.Contains(Int(a,4))==(a[1]==1))j=LabelIndex(a[0]);
                 if(i.Bank==1003 && i.ID==2 && flags.Contains(Int(a,4))==(a[1]==1))break;
@@ -31,7 +37,7 @@ partial class Program
                 for(int n=0;n<DeathCode.Stamp.Length*8;n++)
                     Check(flags.Contains(DeathCode.First+n)==((DeathCode.Stamp[n/8]&(1<<(n%8)))!=0),"Slot marker");
         }
-        WriteLine("VERIFIED 128 party handoff paths and slot markers.");
+        WriteLine("VERIFIED 2048 party handoff paths including disconnects and slot markers.");
     }
     static void VerifyHardcore()
     {

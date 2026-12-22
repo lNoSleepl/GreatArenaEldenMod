@@ -13,7 +13,9 @@ findstr /x /c:"save_file_extension = gba" SeamlessCoop\ersc_settings.ini >nul ||
 findstr /r /b /c:"cooppassword = [a-zA-Z0-9]" SeamlessCoop\ersc_settings.ini >nul || goto fail
 findstr /x /c:"enemy_health_scaling = 0" SeamlessCoop\ersc_settings.ini >nul || goto fail
 findstr /x /c:"boss_health_scaling = 0" SeamlessCoop\ersc_settings.ini >nul || goto fail
-echo Great Battle 0.22 - Seamless Co-op - ER0000.gba
+findstr /x /c:"allow_invaders = 0" SeamlessCoop\ersc_settings.ini >nul || goto fail
+"BattleGuard.exe" coop || goto fail
+echo Great Battle 0.23 - Seamless Co-op - ER0000.gba
 echo Both players need the same version and session password.
 "loader\bin\me3.exe" launch -p "GreatBattle-Coop.me3"
 if errorlevel 1 pause
