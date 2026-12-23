@@ -27,6 +27,23 @@ partial class Program
         Check(lot.ID==doomedLot && V(lot,"lotItemId01")==doomedKatana && V(lot,"lotItemCategory01")==2 &&
             V(lot,"lotItemNum01")==1 && V(lot,"lotItemBasePoint01")==1000,"One blade per hero");
         var warn=lobby.Events.Single(x=>x.ID==warningEvent).Instructions;
+        foreach(bool clearedCourt in new[]{false,true})
+        foreach(bool owned in new[]{false,true})
+        {
+            var state=new HashSet<int>();
+            if(clearedCourt) state.Add(Top(1));
+            if(owned) state.Add(bladeTaken);
+            bool enabled=false;
+            for(int k=0;k<warn.Count;k++)
+            {
+                var op=warn[k]; var args=op.ArgData;
+                if(op.Bank==1003 && op.ID==2 && state.Contains(Int(args,4))==(args[1]==1)) break;
+                if(op.Bank==1003 && op.ID==1 && state.Contains(Int(args,4))==(args[1]==1)) k+=args[0];
+                if(op.Bank==2005 && op.ID==4 && Int(args)==bladePickup) enabled=args[4]==1;
+                if(op.Bank==3 && op.ID==0) break;
+            }
+            Check(enabled==(!clearedCourt && !owned),"Katana pickup availability");
+        }
         int index=warn.FindIndex(i=>i.Bank==2007 && i.ID==1 && Int(i.ArgData)==bladeWarning);
         Check(index>0 && warn.Take(index).Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==bladeTaken) &&
             warn.Take(index).Any(i=>i.Bank==1003 && i.ID==2 && Int(i.ArgData,4)==warned) &&
@@ -148,10 +165,10 @@ partial class Program
         foreach(bool gone in new[]{false,true})
         foreach(bool wonFight in new[]{false,true})
         {
-            bool duelPending=cursed || online && other;
+            bool duelPending=!gone && (cursed || online && other);
             bool spoke=false, hostile=false, bar=false, waited=false, home=false, visible=false;
             var flags=new HashSet<int>{active,cleared+14};
-            if(duelPending) flags.Add(trial);
+            if(cursed || online && other) flags.Add(trial);
             if(cursed) flags.Add(darkPath);
             if(gone) flags.Add(emptyCourt);
             for(int j=start;j<code.Count;j++)
@@ -183,7 +200,7 @@ partial class Program
             bool finished=!duelPending || wonFight;
             Check(spoke==(duelPending || !gone) && hostile==duelPending && waited==duelPending &&
                 bar==!finished && home==finished && flags.Contains(finalClear)==finished &&
-                flags.Contains(Top(1))==finished && flags.Contains(heraldSlain)==(cursed && wonFight),"Court resolution");
+                flags.Contains(Top(1))==finished && flags.Contains(heraldSlain)==(!gone && cursed && wonFight),"Court resolution");
         }
     }
 }

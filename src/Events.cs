@@ -245,6 +245,8 @@ partial class Program
         // even if a stale menu or a guest requested an unavailable destination.
         Flag(singleArena, 0);
         Flag(emptyCourt,0);
+        SkipOff(Top(1),1);
+        Flag(emptyCourt);
         SkipOff(heraldSlain,1);
         Flag(emptyCourt);
         Flag(ashRun,0);
@@ -274,6 +276,14 @@ partial class Program
             Reset(firstTier, lastWave + 14);
             Flag(attempt);
             Flag(firstTier + t);
+            // Capture the chosen arena's permanent clear state before wave 15 updates it.
+            Flag(seedEligible,0);
+            foreach(bool ash in new[]{false,true})
+            {
+                I(1003,1,B(2),B(ash?0:1),B(0),ashRun);
+                I(1003,1,B(1),B(1),B(0),Access(t+1,ash));
+                Flag(seedEligible);
+            }
             I(2003, 23, tableSpawn);
             Go(t);
         }

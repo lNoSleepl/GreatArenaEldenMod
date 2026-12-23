@@ -14,5 +14,9 @@
   "story.armed": {
     "start": 11100499,
     "count": 1
+  },
+  "rewards.seed": {
+    "start": 11100516,
+    "count": 1
   }
 }

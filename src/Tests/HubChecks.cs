@@ -39,10 +39,10 @@ partial class Program
             && !Inside(balconyLanding,center) && !Inside(lowerHall,spawn.Position) && !Inside(lowerHall,balcony.Position),"Hub recovery overlap");
         var treasure=map.Events.Treasures.Single(t=>t.ItemLotID==doomedLot);
         var pickup=map.Parts.Assets.Single(a=>a.Name==treasure.TreasurePartName);
-        Check(!map.Events.Treasures.Any(t=>t.ItemLotID==11100000) && treasure.StartDisabled==0 &&
+        Check(!map.Events.Treasures.Any(t=>t.ItemLotID==11100000) && treasure.StartDisabled==1 &&
             treasure.InChest==0 && treasure.ActionButtonID==-1 && pickup.ModelName=="AEG099_990" &&
-            pickup.GameEditionDisable==0 && pickup.MapStudioLayer==uint.MaxValue && pickup.EntityID==0 &&
-            pickup.PartNames.All(string.IsNullOrEmpty) && pickup.EntityGroupIDs.All(g=>g==0),"Unconditional floor pickup");
+            pickup.GameEditionDisable==0 && pickup.MapStudioLayer==uint.MaxValue && pickup.EntityID==bladePickup &&
+            pickup.PartNames.All(string.IsNullOrEmpty) && pickup.EntityGroupIDs.All(g=>g==0),"Story-gated floor pickup");
         var seal=map.Parts.Assets.Single(a=>a.EntityID==11101570);
         var fog=map.Parts.Assets.Single(a=>a.EntityID==11101573);
         // A clear rectangle inside the lower corridor's walkable polygon.
@@ -354,6 +354,9 @@ partial class Program
             Check(flags.Contains(attempt) == launch && flags.Contains(singleArena) == launch, $"Mode choice={action} tier={tier} other={other} ash={ash}");
             Check(!flags.Any(x => x >= pickArena && x < singleArena) && !flags.Contains(yes), "Stale choice");
             Check(Enumerable.Range(unlocked, tier + 1).All(flags.Contains), "Lost progression");
+            if (launch)
+                Check(flags.Contains(seedEligible)==!flags.Contains(Access(selected+1,ash)) &&
+                    flags.Contains(emptyCourt)==flags.Contains(Top(1)), "Arena replay state");
             if (launch)
                 Check(flags.Contains(firstTier + selected) && flags.Contains(active + selected), "New run flags");
             Check(destination == (launch ? (ash && selected>0 ? ashPath[selected] : stages[selected]).Base + ArenaOffset.PlayerEntry : 0), "Dialog exit");

@@ -158,13 +158,15 @@ partial class Program
                             {
                                 for (int p = first; p < t; p++)
                                     expected.Add(PriorLot(p));
-                                if (total >= 15)
-                                    expected.Add(extra);
                                 if (total >= 30)
                                     expected.Add(extra + 10);
                                 expected.Add(PartialLot(t, w));
                             }
                         }
+                        var fresh = new HashSet<int>(flags){seedEligible};
+                        var firstAwards = Collect(e, fresh);
+                        Check(firstAwards.Count(x=>x==extra)==(outcome==2?1:0) && !fresh.Contains(seedEligible)
+                            && Collect(e,fresh).Count==0,"Seed only on first victory");
                         var got = Collect(e, flags);
                         Check(got.SequenceEqual(expected), $"Payment at {first}/{total}/{outcome}: {string.Join(',', got)} expected {string.Join(',', expected)}");
                         Check(flags.Contains(hubReady) && !flags.Contains(attempt) && !flags.Contains(death) && !flags.Contains(finalClear) && !flags.Contains(singleArena), "Receipt cleanup");

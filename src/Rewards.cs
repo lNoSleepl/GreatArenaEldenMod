@@ -1,6 +1,7 @@
 using SoulsFormats;
 partial class Program
 {
+    static int seedEligible => FlagRegistry.Start("rewards.seed");
     static void MakeLot(int t, int w, int key)
     {
         Lot(key++, runes[t], Amount(w));
@@ -38,22 +39,21 @@ partial class Program
         for (int t = 0; t < stageCount; t++)
         {
             Goto(3 + t, lastTier + t, 0);
-            for (int first = 0; first <= t; first++)
+            for (int first = 0; first < t; first++)
             {
                 int prior = t - first;
-                SkipOff(firstTier + first, prior + (prior == 1 ? 3 : 2));
+                SkipOff(firstTier + first, prior + (prior == 1 ? 2 : 1));
                 for (int p = first; p < t; p++)
                     Give(PriorLot(p));
-                if (prior == 0)
-                    SkipOff(lastWave + 14, 1);
-                Give(extra);
                 if (prior == 1)
                     SkipOff(lastWave + 14, 1);
-                if (prior > 0)
-                    Give(extra + 10);
+                Give(extra + 10);
             }
             Label(3 + t);
         }
+        SkipOff(finalClear,2);
+        SkipOff(seedEligible,1);
+        Give(extra);
         for (int t = 0; t < stageCount; t++)
         {
             SkipOff(lastTier + t, 45);
@@ -75,6 +75,7 @@ partial class Program
             if (t == 1) Give(tearLot);
             Flag(milestoneBase + t);
         }
+        Flag(seedEligible,0);
         Flag(singleArena, 0);
         Reset(attempt, finalClear);
         Reset(firstTier, lastWave + 14);

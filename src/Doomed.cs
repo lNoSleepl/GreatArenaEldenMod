@@ -3,6 +3,7 @@ using System.Numerics;
 partial class Program
 {
     const int doomedKatana=9050000, doomedModel=9550, doomedIcon=63550;
+    const int bladePickup=11101970;
     const int doubleSlash=112;
     const int doomedHit=898120, doomedLot=8989300, warningEvent=11102615;
     const int heraldEnemy=1035500697, heraldStats=88009001, heraldKit=28991;
@@ -52,7 +53,8 @@ partial class Program
         var item=(MSBE.Part.Asset)Map(chapel).Parts.Assets.Single(a=>a.Name=="AEG099_990_9001").DeepCopy();
         item.InstanceID=9700;
         item.Name="AEG099_990_9700";
-        item.EntityID=0;
+        Check(!map.Parts.Assets.Any(a=>a.EntityID==bladePickup),"Duplicate blade pickup");
+        item.EntityID=bladePickup;
         var seal=map.Parts.Assets.Single(x=>x.EntityID==11101570);
         // Centre of walkable face 57 in n11_10_00_00_017400, on the stairs side.
         item.Position=seal.Position+Vector3.Transform(new Vector3(2.2f,.04f,-1.5f),Matrix4x4.CreateRotationY(-MathF.PI/6));
@@ -60,9 +62,14 @@ partial class Program
         map.Parts.Assets.Add(item);
         treasure.TreasurePartName=item.Name;
         treasure.ItemLotID=doomedLot;
+        treasure.StartDisabled=1;
         New(script,warningEvent,restartOnRest:true);
         LocalEvent();
+        I(2005,4,bladePickup,B(0));
+        EndIf(Top(1));
         EndIf(warned);
+        I(1003,1,B(1),B(1),B(0),bladeTaken);
+        I(2005,4,bladePickup,B(1));
         IfFlag(bladeTaken);
         Wait(1.5f);
         I(2007,1,bladeWarning,(short)0,(short)6,0,5f);
@@ -76,6 +83,7 @@ partial class Program
         LocalEvent();
         if(online) IfFlag(partyReady);
         EndIf(heraldSlain);
+        if(t==0) EndIf(emptyCourt);
         Goto(0,darkPath);
         I(4,5,(sbyte)0,10000,doomedHit,B(1),(sbyte)0,1f);
         EndIf(active+t,0);
@@ -131,9 +139,8 @@ partial class Program
     static void CourtEnding()
     {
         Goto(18,trialWon);
-        Goto(16,trial);
         Goto(18,emptyCourt);
-        Label(16);
+        Goto(18,Top(1));
         I(2004,29,courtHerald,B(0));
         Enable(courtHerald,1);
         I(2004,15,courtHerald,B(1));

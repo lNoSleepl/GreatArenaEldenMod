@@ -159,7 +159,9 @@ partial class Program
                         }
                         foreach(int fatal in new[]{wiped,retired,death})
                             Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
-                        var expected=w==15?new[]{extra,PartialLot(t,w),TrophyLot(t,d.AshTier>0)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
+                        var expected=w==15?new[]{PartialLot(t,w),TrophyLot(t,d.AshTier>0)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
+                        if(w==15)
+                            Check(Collect(settlement,new HashSet<int>(flags){seedEligible}).SequenceEqual(expected.Prepend(extra)),"First clear seed");
                         Check(Collect(settlement,flags).SequenceEqual(expected) && Collect(settlement,flags).Count==0 && !flags.Contains(retreat),"Exit payout");
                         if(w>0 && w<15)
                         {
