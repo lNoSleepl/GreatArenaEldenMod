@@ -41,7 +41,7 @@ partial class Program
         var start = (MSBE.Part.Player)a.Parts.Players.FirstOrDefault(x => x.EntityID != 0)?.DeepCopy() ?? (MSBE.Part.Player)a.Parts.Players.First().DeepCopy();
         start.InstanceID = 9780;
         start.Name = start.ModelName + "_9780";
-        start.EntityID = (uint)(d.Base + 997);
+        start.EntityID = (uint)(d.Base + ArenaOffset.PlayerEntry);
         start.Position = d.Start;
         start.Rotation = Turn(d.Center - d.Start);
         Array.Clear(start.EntityGroupIDs);
@@ -51,8 +51,7 @@ partial class Program
         var allActors = new List<int>();
         List<int[]> groups = new();
         var oldEnemies = a.Parts.Enemies.Where(x => x.EntityID != 0 && (x.EntityID % 1000 >= 800 && x.EntityID % 1000 < 900 || Vector3.Distance(x.Position, d.Center) < 40)).Select(x => (int)x.EntityID).ToList();
-        if (t == 5 && d.AshTier == 0)
-            oldEnemies.AddRange([1052380800, 1052380899]);
+        oldEnemies.AddRange(d.Suppress);
         for (int w = 1; w <= 15; w++)
         {
             var group = d.Waves[w - 1];
@@ -90,14 +89,14 @@ partial class Program
             }
             for (int i = 0; i < group.Length; i++)
             {
-                ids.Add(d.Base + 4600 + seq);
+                ids.Add(d.Base + ArenaOffset.Actors + seq);
                 AddActor(i, group[i], ids.Last(), seq++);
             }
             string AlternativeNames(int v)
             {
                 if (w % 5 == 0) return "";
                 int slot = Slot(d,w);
-                string substitute = Swap(d,w)[v];
+                string substitute = d.Variants[w-1].Choices[v-1];
                 AddActor(slot, substitute, Alternative(d,w,v), 50 + 2 * (w-1) + v);
                 return string.Join(" + ", group.Select((c,j) => pool[j == slot ? substitute : c].Ru));
             }
@@ -106,11 +105,11 @@ partial class Program
             if (d.AshTier==0 && w == 15)
                 MakeLot(t, w, PriorLot(t));
             waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, OddsText(w), RareName(t, w), string.Join(" ", ids), d.AshTier>0?"Путь пепла":chapters[t][0], d.AshTier>0?d.Ru:Chapter(t, w, true), string.Join("+", group),
-                CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4), w % 5 == 0 ? "1%" : "", w % 5 == 0 ? titles[0][Bonus(t,w)] : "", AlternativeNames(1), AlternativeNames(2)));
+                CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4), w % 5 == 0 ? $"{bonusOdds/10.0}%" : "", w % 5 == 0 ? titles[0][Bonus(t,w)] : "", AlternativeNames(1), AlternativeNames(2)));
         }
         if(t==0) PlaceCourtHerald(a,anchor,d);
         var zero = s.Events.Single(x => x.ID == 0);
-        int combat = d.Base + 2420, watch = d.Base + 2421;
+        int combat = d.Base + ArenaOffset.Battle, watch = d.Base + ArenaOffset.Watch;
         var pre = s.Events.FirstOrDefault(x => x.ID == 50);
         if (pre != null)
             Prefix(pre, () => EndIf(active + t));
@@ -132,7 +131,7 @@ partial class Program
             }
             Reset(spawnSignal, spawnSignal + 14);
             for (int w = 1; w <= 15; w++)
-                Init(d.Base + 2430 + w);
+                Init(d.Base + ArenaOffset.Position + w);
             Init(combat);
             Init(watch);
             Stop();
@@ -233,7 +232,7 @@ partial class Program
         Home();
         Stop();
         var all = a.Parts.GetEntries().Select(x => x.EntityID).Concat(a.Regions.GetEntries().Select(x => x.EntityID)).ToList();
-        foreach (var id in allActors.Append(d.Base + 997))
+        foreach (var id in allActors.Append(d.Base + ArenaOffset.PlayerEntry))
         if (all.Count(x => x == id) != 1)
             throw new Exception("Entity collision " + id);
         WriteMap(d.Map, a);

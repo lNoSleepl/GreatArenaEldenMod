@@ -1,0 +1,332 @@
+{
+  "id": "caelid_colosseum",
+  "ru": "Колизей Звёздных пустошей",
+  "en": "Caelid Colosseum",
+  "location": "caelid_colosseum",
+  "guards": [
+    "radahn_foot_soldier",
+    "radahn_soldier",
+    "guilty",
+    "man_serpent"
+  ],
+  "elite": "fire_monk",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fire_slug",
+          "count": 1
+        },
+        {
+          "id": "radahn_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "radahn_soldier",
+          "man_serpent"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "radahn_soldier",
+          "count": 1
+        },
+        {
+          "id": "man_serpent",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "guilty",
+          "radahn_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "radahn_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "fire_monk",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "radahn_foot_soldier",
+          "radahn_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "man_serpent",
+          "count": 1
+        },
+        {
+          "id": "fire_slug",
+          "count": 1
+        },
+        {
+          "id": "radahn_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "guilty",
+          "man_serpent"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "redmane_knight",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fire_monk",
+          "count": 1
+        },
+        {
+          "id": "man_serpent",
+          "count": 1
+        },
+        {
+          "id": "radahn_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "radahn_soldier",
+          "guilty"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "radahn_soldier",
+          "count": 1
+        },
+        {
+          "id": "blackflame_monk",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "radahn_soldier",
+          "man_serpent"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fire_monk",
+          "count": 1
+        },
+        {
+          "id": "blackflame_monk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "radahn_foot_soldier",
+          "radahn_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "man_serpent",
+          "count": 2
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "radahn_foot_soldier",
+          "radahn_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "fire_prelate",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "blackflame_monk",
+          "count": 1
+        },
+        {
+          "id": "fire_monk",
+          "count": 1
+        },
+        {
+          "id": "fire_slug",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "man_serpent",
+          "radahn_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godskin_apostle",
+          "count": 1
+        },
+        {
+          "id": "man_serpent",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "radahn_foot_soldier",
+          "radahn_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "blackflame_monk",
+          "count": 1
+        },
+        {
+          "id": "radahn_soldier",
+          "count": 1
+        },
+        {
+          "id": "radahn_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "guilty",
+          "man_serpent"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godskin_apostle",
+          "count": 1
+        },
+        {
+          "id": "fire_monk",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "man_serpent",
+          "radahn_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "magma_wyrm",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

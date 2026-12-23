@@ -35,11 +35,11 @@ partial class Program
             }
         }
         var n = Built(hub);
-        var lobby = n.Events.Single(e => e.ID == 11102491);
+        var lobby = n.Events.Single(e => e.ID == launchArena);
         Inspect(lobby);
-        Inspect(n.Events.Single(e => e.ID == 11102493));
-        Inspect(n.Events.Single(e => e.ID == 11102492));
-        Inspect(n.Events.Single(e => e.ID == 11102490));
+        Inspect(n.Events.Single(e => e.ID == settleRun));
+        Inspect(n.Events.Single(e => e.ID == balconyPortal));
+        Inspect(n.Events.Single(e => e.ID == enterHub));
         Inspect(Built(chapel).Events.Single(e => e.ID == 10012609));
         var param = SFUtil.DecryptERRegulation(target + "regulation.bin");
         var classes = Table("CharaInitParam", param).Rows.ToDictionary(x => x.ID);
@@ -62,7 +62,7 @@ partial class Program
             var s = Built(d.Map);
             var zero = s.Events.Single(e => e.ID == 0);
             Inspect(zero, zero.Instructions.FindIndex(i => i.Bank == 1014 && i.ID == 19) + 1);
-            var e = s.Events.Single(x => x.ID == d.Base + 2420);
+            var e = s.Events.Single(x => x.ID == d.Base + ArenaOffset.Battle);
             Inspect(e);
             if(t==0){
                 var heraldNpc=a.Parts.Enemies.Single(x=>x.EntityID==courtHerald);
@@ -72,15 +72,15 @@ partial class Program
                 Check(show>e.Instructions.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==cleared+14) && talk>show
                     && e.Instructions.FindIndex(i=>i.Bank==2003 && i.ID==14)>talk,"Court waits for player");
             }
-            Inspect(s.Events.Single(x => x.ID == d.Base + 2421));
-            var warp = lobby.Instructions.Single(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + 997);
+            Inspect(s.Events.Single(x => x.ID == d.Base + ArenaOffset.Watch));
+            var warp = lobby.Instructions.Single(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + ArenaOffset.PlayerEntry);
             Check(a.Parts.Players.Count(p => p.EntityID == Int(warp.ArgData, 4)) == 1, "Warp target");
             Check(warp.ArgData.Take(4).SequenceEqual(d.Map[1..].Split('_').Select(byte.Parse)), "Map bytes");
             Check(!e.Instructions.Any(i => (i.Bank == 2003 && i.ID == 4) || (i.Bank == 2004 && i.ID == 47)), "Unwanted in-wave reward or heal");
             var seq = new List<int>();
             for (int w = 1; w <= 15; w++)
             {
-                var move = s.Events.Single(x => x.ID == d.Base + 2430 + w);
+                var move = s.Events.Single(x => x.ID == d.Base + ArenaOffset.Position + w);
                 Inspect(move);
                 Check(zero.Instructions.Count(i => i.Bank == 2000 && i.ID == 0 && Int(i.ArgData, 4) == move.ID) == 1, "Position event");
                 Check(e.Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == spawnSignal + w - 1), "Trigger");
@@ -88,9 +88,9 @@ partial class Program
                 Check(group.Length == d.Waves[w - 1].Length + (w % 5 == 0 ? 0 : 2), "Group size");
                 if (w % 5 != 0)
                 {
-                    var swap = Swap(d,w);
+                    var swap = d.Variants[w-1].Choices;
                     int slot = Slot(d,w);
-                    var codes = new[] { d.Waves[w-1][slot], swap[1], swap[2] };
+                    var codes = new[] { d.Waves[w-1][slot], swap[0], swap[1] };
                     Check(codes.Distinct().Count() == 3 && codes.All(c => d.Waves.Where((_,i) => i%5 != 4).Any(row => row.Contains(c))), "Theme and variety");
                     var alternatives = Enumerable.Range(0,3).Select(v => a.Parts.Enemies.Single(x => x.EntityID == Selected(d,w,v)[slot])).ToArray();
                     Check(alternatives.Select(x => Convert.ToInt32(npc[x.NPCParamID]["hp"].Value)).Distinct().Count() == 1, "Variant health");
@@ -194,7 +194,7 @@ partial class Program
                 }
                 Check(got.SequenceEqual(Enumerable.Range(from + 1, 15 - from).Select(w => lot + t * 1000 + w * 10)), "Replay");
                 Check(flags.Contains(finalClear) && (t == 0 || flags.Contains(Access(t+1,d.AshTier>0))), "Return receipt and path");
-                Check(targetId == 11100980, "Return to hub");
+                Check(targetId == homePlayer, "Return to hub");
                 if(t>0) Check(!flags.Contains(Access(t+1,d.AshTier==0)), "Cross-path unlock");
                 scenarios++;
             }

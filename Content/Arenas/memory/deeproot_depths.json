@@ -1,0 +1,324 @@
+{
+  "id": "deeproot_depths",
+  "ru": "Низовье Глубокого Корня",
+  "en": "Deeproot Depths",
+  "location": "deeproot_depths",
+  "guards": [
+    "mausoleum_foot_soldier",
+    "mausoleum_soldier",
+    "azula_stray",
+    "skeleton_sword_and_shield"
+  ],
+  "elite": "mausoleum_knight",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "mausoleum_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "large_stray_stormveil_castle",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "large_skeleton_spear",
+          "skeleton_sword_and_shield"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "large_skeleton_spear",
+          "count": 1
+        },
+        {
+          "id": "skeleton_sword_and_shield",
+          "count": 1
+        },
+        {
+          "id": "large_skeleton_crossbow",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "mausoleum_foot_soldier",
+          "mausoleum_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "large_azula_stray",
+          "count": 1
+        },
+        {
+          "id": "azula_stray",
+          "count": 1
+        },
+        {
+          "id": "mausoleum_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "large_stray_stormveil_castle",
+          "mausoleum_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "mausoleum_knight",
+          "count": 1
+        },
+        {
+          "id": "mausoleum_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "mausoleum_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "skeleton_sword_and_shield",
+          "large_skeleton_spear"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "cemetery_shade",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "small_fingercreeper",
+          "count": 2
+        },
+        {
+          "id": "fingercreeper",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "azula_stray",
+          "large_skeleton_spear"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "basilisk_shaded_castle",
+          "count": 1
+        },
+        {
+          "id": "skeleton_bow",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "large_skeleton_crossbow",
+          "skeleton_sword_and_shield"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_death_crab",
+          "count": 1
+        },
+        {
+          "id": "large_skeleton_spear",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "skeleton_sword_and_shield",
+          "mausoleum_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fingercreeper",
+          "count": 1
+        },
+        {
+          "id": "mausoleum_soldier",
+          "count": 1
+        },
+        {
+          "id": "small_fingercreeper",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "skeleton_sword_and_shield",
+          "azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "erdtree_burial_watchdog",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "mausoleum_knight_2",
+          "count": 1
+        },
+        {
+          "id": "mausoleum_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "mausoleum_soldier",
+          "skeleton_sword_and_shield"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "skeleton_sword_and_shield",
+          "count": 1
+        },
+        {
+          "id": "mausoleum_knight",
+          "count": 1
+        },
+        {
+          "id": "large_skeleton_crossbow",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "skeleton_bow",
+          "large_skeleton_spear"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "baleful_shadow",
+          "count": 1
+        },
+        {
+          "id": "azula_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "large_stray_stormveil_castle",
+          "large_azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "mausoleum_knight",
+          "count": 1
+        },
+        {
+          "id": "mausoleum_knight_2",
+          "count": 1
+        },
+        {
+          "id": "skeleton_bow",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "large_skeleton_crossbow",
+          "mausoleum_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "death_bird_limgrave",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

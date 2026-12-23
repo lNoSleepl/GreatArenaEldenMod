@@ -1,0 +1,324 @@
+{
+  "id": "mohgwyn_palace",
+  "ru": "Терраса Мога",
+  "en": "Mohgwyn Palace",
+  "location": "mohgwyn_palace",
+  "guards": [
+    "bloodbane_stray",
+    "albinauric",
+    "vulgar_militia",
+    "guilty"
+  ],
+  "elite": "sanguine_noble",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "bloodbane_stray",
+          "count": 2
+        },
+        {
+          "id": "vulgar_militia",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "guilty",
+          "albinauric"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "albinauric",
+          "count": 1
+        },
+        {
+          "id": "revenant_follower",
+          "count": 1
+        },
+        {
+          "id": "albinauric",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "guilty",
+          "bloodbane_stray"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "bloodbane_stray_large",
+          "count": 1
+        },
+        {
+          "id": "bloodbane_stray",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "albinauric",
+          "vulgar_militia"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "large_albinauric",
+          "count": 1
+        },
+        {
+          "id": "albinauric",
+          "count": 1
+        },
+        {
+          "id": "revenant_follower",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "vulgar_militia",
+          "bloodbane_stray"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "omenkiller",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "putrid_flesh",
+          "count": 1
+        },
+        {
+          "id": "vulgar_militia",
+          "count": 1
+        },
+        {
+          "id": "bloodbane_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "guilty",
+          "albinauric"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "depraved_perfumer",
+          "count": 1
+        },
+        {
+          "id": "bloodbane_stray_large",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "large_albinauric",
+          "vulgar_militia"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "blackflame_monk",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "revenant_follower",
+          "albinauric"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "sanguine_noble",
+          "count": 1
+        },
+        {
+          "id": "albinauric",
+          "count": 1
+        },
+        {
+          "id": "bloodbane_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "vulgar_militia",
+          "bloodbane_stray_large"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "black_knife_assassin",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "omen",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "albinauric",
+          "bloodbane_stray"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "royal_revenant",
+          "count": 1
+        },
+        {
+          "id": "revenant_follower",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "guilty",
+          "vulgar_militia"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "sanguine_noble",
+          "count": 1
+        },
+        {
+          "id": "bloodhound_knight",
+          "count": 1
+        },
+        {
+          "id": "bloodbane_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "albinauric",
+          "bloodbane_stray_large"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godskin_apostle",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "vulgar_militia",
+          "revenant_follower"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "bell_bearing_hunter",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

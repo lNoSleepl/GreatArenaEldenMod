@@ -1,0 +1,304 @@
+{
+  "id": "limgrave_colosseum",
+  "ru": "Колизей Замогилья",
+  "en": "Limgrave Colosseum",
+  "location": "limgrave_colosseum",
+  "guards": [
+    "demi_human",
+    "stray",
+    "highwayman",
+    "demi_human_large"
+  ],
+  "elite": "misbegotten",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human",
+          "count": 1
+        },
+        {
+          "id": "stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "highwayman",
+          "demi_human_large"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human_large",
+          "count": 1
+        },
+        {
+          "id": "demi_human",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human_large",
+          "stray"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "highwayman",
+          "count": 1
+        },
+        {
+          "id": "stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human",
+          "highwayman"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human",
+          "count": 1
+        },
+        {
+          "id": "highwayman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "stray",
+          "demi_human_large"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "giant_rat",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "stray",
+          "count": 1
+        },
+        {
+          "id": "demi_human_large",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human",
+          "stray"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "highwayman",
+          "count": 1
+        },
+        {
+          "id": "misbegotten",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human_large",
+          "demi_human"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human",
+          "count": 2
+        },
+        {
+          "id": "stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "demi_human_large",
+          "demi_human"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "misbegotten",
+          "count": 1
+        },
+        {
+          "id": "demi_human_large",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human",
+          "stray"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "demi_human_chief",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human_large",
+          "count": 1
+        },
+        {
+          "id": "misbegotten",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human_large",
+          "demi_human"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "highwayman",
+          "count": 1
+        },
+        {
+          "id": "demi_human",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "stray",
+          "highwayman"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "misbegotten",
+          "count": 1
+        },
+        {
+          "id": "stray",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "highwayman",
+          "demi_human_large"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human_large",
+          "count": 1
+        },
+        {
+          "id": "misbegotten",
+          "count": 1
+        },
+        {
+          "id": "highwayman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "demi_human_large",
+          "demi_human"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "demi_human_queen",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

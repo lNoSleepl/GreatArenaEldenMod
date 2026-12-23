@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
-$files=@('Setup.ps1','Install-Profiles.ps1','BattleGuard.cs','HardcoreLauncher.cs','TitleWatch.cs','TitleBridge.c') + @(Get-ChildItem -File src,package | Where-Object {$_.Extension -in '.cs','.csproj','.me3','.cmd','.c'} | ForEach-Object {$_.Directory.Name+'\'+$_.Name})
+$files=@('Setup.ps1','Install-Profiles.ps1','BattleGuard.cs','HardcoreLauncher.cs','TitleWatch.cs','TitleBridge.c') + @(Get-ChildItem -File src,package,Content,GameData,Localization,Registry -Force -Recurse | Where-Object {$_.FullName.Substring($pwd.Path.Length+1) -notmatch '^src\\(bin|obj)\\'} | ForEach-Object {$_.FullName.Substring($pwd.Path.Length+1)} | Sort-Object)
 $rows=foreach($n in $files){
 $bytes=[Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText((Join-Path $pwd $n)).Replace("`r",""))
 [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($bytes)).Replace('-','')+' '+$n

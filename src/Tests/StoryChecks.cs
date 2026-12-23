@@ -12,7 +12,7 @@ partial class Program
         Check(position.Y < -700 && actor.ModelName=="c2120" && actor.CollisionPartName=="h008000" &&
             System.Numerics.Vector3.Distance(position,actor.Position) is >10 and <30,"Lower sea duel");
         Check(intro.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==seaSpawn),"Prologue travel");
-        var cleanup=hubScript.Events.Single(x=>x.ID==11102610).Instructions;
+        var cleanup=hubScript.Events.Single(x=>x.ID==finishPrologue).Instructions;
         Check(cleanup[1].Bank==1003 && cleanup[1].ID==2 && cleanup[1].ArgData[1]==0 && Int(cleanup[1].ArgData,4)==duel,"Existing hero protection");
         var events=fight.Events.Where(x=>x.ID>=duelEvent && x.ID<=19002640).ToArray();
         Check(events.Length==5,"Duel event count");
@@ -24,14 +24,14 @@ partial class Program
         }
         var main=events.Single(e=>e.ID==duelEvent).Instructions;
         Check(main.Where(i=>i.Bank==2007 && i.ID==4).Select(i=>Int(i.ArgData)).SequenceEqual(Enumerable.Range(msg+60,6)),"Story and credits");
-        Check(events.Single(e=>e.ID==duelEvent+1).Instructions.Any(i=>i.Bank==2003 && i.ID==23 && Int(i.ArgData)==11102020),"Respawn");
+        Check(events.Single(e=>e.ID==duelEvent+1).Instructions.Any(i=>i.Bank==2003 && i.ID==23 && Int(i.ArgData)==tableSpawn),"Respawn");
         Check(events.Single(e=>e.ID==duelEvent+2).Instructions.Any(i=>i.Bank==2004 && i.ID==12 && Int(i.ArgData)==blade && i.ArgData[4]==0),"Phase two");
         if(root!=target)
         {
             foreach(string f in new[]{evPath(chapel),evPath(sea),mapPath(sea)})
                 Check(File.ReadAllBytes(target+f).SequenceEqual(File.ReadAllBytes(root+f)),"Mode-specific duel "+f);
             if(root==HardRoot(false)||root==HardRoot(true))
-                Check(hubScript.Events.Single(x=>x.ID==11102494).Instructions.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==duel && i.ArgData[1]==0),"Hardcore prologue exception");
+                Check(hubScript.Events.Single(x=>x.ID==hardWatch).Instructions.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==duel && i.ArgData[1]==0),"Hardcore prologue exception");
         }
         var source=Table("CharaInitParam",SFUtil.DecryptERRegulation(game+"/regulation.bin"));
         var classes=Table("CharaInitParam",archive);

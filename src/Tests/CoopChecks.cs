@@ -18,7 +18,7 @@ partial class Program
         Check(area.Position==d.Start && area.Shape is MSB.Shape.Sphere sphere && sphere.Radius>=40f,"Arrival area");
         var ctor=s.Events.Single(x=>x.ID==0).Instructions;
         List<EMEVD.Instruction> Code(int offset)=>s.Events.Single(x=>x.ID==d.Base+offset).Instructions;
-        foreach(int n in new[]{2427,2428,2429,2489})
+        foreach(int n in new[]{ArenaOffset.Arrival,ArenaOffset.Timeout,ArenaOffset.Cancel,ArenaOffset.Trace})
         {
             Check(ctor.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+n)==1,"Arrival initializer");
             foreach(var i in Code(n))
@@ -26,41 +26,41 @@ partial class Program
         }
         if(t==0)
         {
-            var send=Code(2486);
-            int relay=ctor.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2486);
-            int main=ctor.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2420);
+            var send=Code(ArenaOffset.Relay);
+            int relay=ctor.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base + ArenaOffset.Relay);
+            int main=ctor.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base + ArenaOffset.Battle);
             Check(relay>=0 && relay<main && send.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==leaveCourt)
                 && send.Any(i=>i.Bank==2003 && i.ID==69 && Int(i.ArgData,4)==courtReturn)
-                && Code(2420).Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==courtReturn),"Party court conversation");
+                && Code(ArenaOffset.Battle).Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==courtReturn),"Party court conversation");
         }
-        var observer=s.Events.Single(e=>e.ID==d.Base+2490);
+        var observer=s.Events.Single(e=>e.ID==d.Base + ArenaOffset.Monitor);
         foreach(var i in observer.Instructions)
             Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var lengths) && lengths.Contains(i.ArgData.Length),"Observer layout "+i.Bank+"/"+i.ID);
         Check(observer.Parameters.Count==9 && observer.Instructions.Count(i=>i.Bank==4 && i.ID is 7 or 9)==2,"Trace observer");
-        var poll=Code(2427);
-        var timer=Code(2428);
-        var cancel=Code(2429);
+        var poll=Code(ArenaOffset.Arrival);
+        var timer=Code(ArenaOffset.Timeout);
+        var cancel=Code(ArenaOffset.Cancel);
         bool Waits(EMEVD.Instruction i,int flag)=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==flag && i.ArgData[1]==1;
         bool Publishes(EMEVD.Instruction i,int flag,int value)=>i.Bank==2003 && i.ID==69 && Int(i.ArgData,4)==flag && i.ArgData[8]==value;
-        var fight=Code(2420);
+        var fight=Code(ArenaOffset.Battle);
         int gate=fight.FindIndex(i=>Waits(i,partyReady));
         Check(gate>=0 && gate<fight.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==spawnSignal),"Early start");
-        Check(Code(2421).Any(i=>Waits(i,partyReady)),"Loss before party ready");
-        if(hardcore) foreach(int n in new[]{2422,2423}) Check(Code(n).Any(i=>Waits(i,partyReady)),"Exit before party ready");
-        Check(timer.Any(i=>i.Bank==1 && i.ID==0 && BitConverter.ToSingle(i.ArgData,4)==90f)
+        Check(Code(ArenaOffset.Watch).Any(i=>Waits(i,partyReady)),"Loss before party ready");
+        if(hardcore) foreach(int n in new[]{ArenaOffset.Retreat,ArenaOffset.Exit}) Check(Code(n).Any(i=>Waits(i,partyReady)),"Exit before party ready");
+        Check(timer.Any(i=>i.Bank==1 && i.ID==0 && BitConverter.ToSingle(i.ArgData,4)==Content.Online.ArrivalSeconds)
             && timer.Any(i=>Waits(i,partyReady)) && timer.Any(i=>Publishes(i,attempt,0))
             && timer.Any(i=>Publishes(i,arrivalCancelled,1)) && cancel.Any(i=>Waits(i,arrivalCancelled))
-            && cancel.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==11100980),"Timeout must return without loss");
+            && cancel.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==homePlayer),"Timeout must return without loss");
         Check(!timer.Concat(cancel).Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)!=attempt &&
             Int(i.ArgData,4)!=arrivalCancelled),"Timeout cannot publish defeat or rewards");
         foreach(int guard in new[]{partyReady,retreat,cleared})
         {
             var during=new HashSet<int>{attempt,guard,active+t};
-            Collect(s.Events.Single(e=>e.ID==d.Base+2428),during);
+            Collect(s.Events.Single(e=>e.ID==d.Base + ArenaOffset.Timeout),during);
             Check(!during.Contains(arrivalCancelled) && during.Contains(attempt),"Timeout during play or retreat");
         }
         var waiting=new HashSet<int>{attempt,active+t};
-        Collect(s.Events.Single(e=>e.ID==d.Base+2428),waiting);
+        Collect(s.Events.Single(e=>e.ID==d.Base + ArenaOffset.Timeout),waiting);
         Check(waiting.Contains(arrivalCancelled) && !waiting.Contains(attempt),"Arrival timeout");
         // Execute one polling iteration before and after the stability delay.
         for(int expected=0;expected<=3;expected++)
@@ -110,7 +110,7 @@ partial class Program
         foreach (var i in ins)
             Test(coopLengths.Value.TryGetValue((i.Bank,i.ID), out var sizes) && sizes.Contains(i.ArgData.Length), $"layout {i.Bank}[{i.ID}]");
         var ctor = s.Events.Single(e => e.ID == 0).Instructions;
-        var fight = s.Events.Single(e => e.ID == d.Base + 2420).Instructions;
+        var fight = s.Events.Single(e => e.ID == d.Base + ArenaOffset.Battle).Instructions;
         Test(fight.Count(i => i.Bank == 3 && i.ID == 0 && Int(i.ArgData,4) == spawnSignal + w - 1 && i.ArgData[1] == 0) == 1, "wave handshake");
         Test(!fight.Any(i => i.Bank == 4 && i.ID == 0), "stale solo kill gate");
         var possible = ins.Where(i => i.Bank == 2004 && i.ID == 5).Select(i => Int(i.ArgData)).ToHashSet();
@@ -118,7 +118,7 @@ partial class Program
         {
             Test(map.Parts.GetEntries().Count(p => p.EntityID == actor) == 1 && !map.Regions.GetEntries().Any(p => p.EntityID == actor), $"missing or conflicting actor {actor}");
             var mob = map.Parts.Enemies.Single(x => x.EntityID == actor);
-            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base+4600 && (x.EntityID < d.Base+extraActor || x.EntityID == Alternative(d,w,1) || x.EntityID == Alternative(d,w,2)) &&
+            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base + ArenaOffset.Actors && (x.EntityID < d.Base+extraActor || x.EntityID == Alternative(d,w,1) || x.EntityID == Alternative(d,w,2)) &&
                 x.NPCParamID == mob.NPCParamID && x.ModelName == mob.ModelName && x.ThinkParamID == mob.ThinkParamID), "actor stats");
             Test((s.Events.SingleOrDefault(e=>e.ID==50)?.Instructions??ctor)
                 .Any(i=>i.Bank==2004 && i.ID==29 && Int(i.ArgData)==actor && i.ArgData[4]==1),"inactive actor loaded");
@@ -214,7 +214,7 @@ partial class Program
                             if (a[2] == 1) Test(killed.SetEquals(enabled), "kill gate");
                             break;
                         case (2000, 0):
-                            if(Int(a,4)==d.Base+2490) monitored.Add(Int(a,12),Int(a,8));
+                            if(Int(a,4)==d.Base + ArenaOffset.Monitor) monitored.Add(Int(a,12),Int(a,8));
                             break;
                         case (2004, 28): Test(!guest && authority.Add(Int(a)), "guest authority"); break;
                         case (2004, 63): if(BitConverter.ToSingle(a,4)==600f) ranged.Add(Int(a)); break;
@@ -241,7 +241,7 @@ partial class Program
                             if (a[0] == 254)
                             {
                                 phase++;
-                                Test(BitConverter.ToSingle(a,12) == (phase == 1 ? .70f : .35f), "HP threshold");
+                                Test(BitConverter.ToSingle(a,12) == (phase == 1 ? Content.Online.FirstPhase : Content.Online.SecondPhase), "HP threshold");
                                 lethal |= outcome == phase;
                             }
                             else Test(a[0] == 2 && BitConverter.ToSingle(a,12) == 0, "lethal check");

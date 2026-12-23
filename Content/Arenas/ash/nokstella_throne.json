@@ -1,0 +1,336 @@
+{
+  "id": "nokstella_throne",
+  "ru": "Трон Нокстеллы",
+  "en": "Nokstella Throne",
+  "location": "nokstella_throne",
+  "guards": [
+    "clayman",
+    "giant_ant",
+    "small_land_octopus",
+    "crab"
+  ],
+  "elite": "giant_ant_skull_plate",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "clayman",
+          "count": 1
+        },
+        {
+          "id": "crab",
+          "count": 1
+        },
+        {
+          "id": "small_land_octopus",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "giant_ant",
+          "crab"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant",
+          "count": 1
+        },
+        {
+          "id": "clayman",
+          "count": 1
+        },
+        {
+          "id": "spirit_jellyfish",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "small_land_octopus",
+          "crab"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant_skull_plate",
+          "count": 1
+        },
+        {
+          "id": "giant_ant",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "clayman",
+          "small_land_octopus"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "clayman",
+          "count": 1
+        },
+        {
+          "id": "small_land_octopus",
+          "count": 1
+        },
+        {
+          "id": "clayman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "small_land_octopus",
+          "crab"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "giant_crab",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant_skull_plate",
+          "count": 1
+        },
+        {
+          "id": "spirit_jellyfish",
+          "count": 1
+        },
+        {
+          "id": "giant_ant",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "clayman",
+          "small_land_octopus"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "land_octopus",
+          "count": 1
+        },
+        {
+          "id": "clayman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "small_land_octopus",
+          "crab"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant_skull_plate",
+          "count": 1
+        },
+        {
+          "id": "clayman",
+          "count": 1
+        },
+        {
+          "id": "crab",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "small_land_octopus",
+          "clayman"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "land_octopus",
+          "count": 1
+        },
+        {
+          "id": "giant_ant",
+          "count": 1
+        },
+        {
+          "id": "spirit_jellyfish",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "giant_ant",
+          "small_land_octopus"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "giant_crayfish",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant_skull_plate",
+          "count": 2
+        },
+        {
+          "id": "clayman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "crab",
+          "giant_ant"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "land_octopus",
+          "count": 1
+        },
+        {
+          "id": "clayman",
+          "count": 1
+        },
+        {
+          "id": "spirit_jellyfish",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "clayman",
+          "giant_ant"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant_skull_plate",
+          "count": 1
+        },
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "clayman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "small_land_octopus",
+          "crab"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        },
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "giant_ant_skull_plate",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "small_land_octopus",
+          "crab"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "gargoyle",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

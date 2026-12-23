@@ -1,0 +1,332 @@
+{
+  "id": "astels_chamber",
+  "ru": "Зал Астеля",
+  "en": "Astel's Chamber",
+  "location": "astels_chamber",
+  "guards": [
+    "glintstone_digger",
+    "fallen_hawks_soldier_siofra_river_nokron",
+    "nox_monk",
+    "living_jar"
+  ],
+  "elite": "nox_nightmaiden",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "glintstone_digger",
+          "count": 1
+        },
+        {
+          "id": "large_glintstone_digger",
+          "count": 1
+        },
+        {
+          "id": "living_jar",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "living_jar_warrior_stormveil_castle",
+          "count": 1
+        },
+        {
+          "id": "glintstone_digger",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "large_glintstone_digger",
+          "living_jar"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_2",
+          "count": 1
+        },
+        {
+          "id": "large_glintstone_digger",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "glintstone_digger",
+          "living_jar"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "crystalian",
+          "count": 1
+        },
+        {
+          "id": "living_jar",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron_2",
+          "large_glintstone_digger"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "stonedigger_troll_boss",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        },
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron_2",
+          "fallen_hawks_soldier_siofra_river_nokron_3"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "crystalian_2",
+          "count": 1
+        },
+        {
+          "id": "graven_school",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "crystalian",
+          "nox_swordstress"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_nightmaiden",
+          "count": 1
+        },
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_2",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron",
+          "fallen_hawks_soldier_siofra_river_nokron_3"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "dragonkin_soldier_lake_of_rot",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "crystalian",
+          "count": 1
+        },
+        {
+          "id": "nox_nightmaiden",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "nox_monk",
+          "nox_swordstress"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        },
+        {
+          "id": "crystalian_2",
+          "count": 1
+        },
+        {
+          "id": "glintstone_digger",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "large_glintstone_digger",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        },
+        {
+          "id": "graven_school",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "nox_nightmaiden",
+          "fallen_hawks_soldier_siofra_river_nokron_3"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_nightmaiden",
+          "count": 1
+        },
+        {
+          "id": "crystalian",
+          "count": 1
+        },
+        {
+          "id": "crystalian_2",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "nox_monk",
+          "nox_swordstress"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "astel_stars_of_darkness_snowfield_mine",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

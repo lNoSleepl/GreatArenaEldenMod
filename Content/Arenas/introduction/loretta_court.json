@@ -1,0 +1,288 @@
+{
+  "id": "loretta_court",
+  "ru": "Двор Лоретты",
+  "en": "Royal Moongazing Grounds",
+  "location": "loretta_court",
+  "guards": [
+    "godrick_foot_soldier",
+    "commoner",
+    "exile_soldier",
+    "godrick_soldier"
+  ],
+  "elite": "large_exile",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "wandering_noble",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "commoner",
+          "godrick_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godrick_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "commoner",
+          "raya_lucaria_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "rat",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "stray",
+          "wandering_noble"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godrick_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "raya_lucaria_soldier",
+          "exile_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "soldier_of_godrick",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "commoner",
+          "count": 1
+        },
+        {
+          "id": "noble_sorcerer",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "wandering_noble",
+          "highwayman"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "highwayman",
+          "count": 1
+        },
+        {
+          "id": "stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "raya_lucaria_foot_soldier",
+          "godrick_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "exile_soldier",
+          "count": 1
+        },
+        {
+          "id": "godrick_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "raya_lucaria_foot_soldier",
+          "highwayman"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "raya_lucaria_soldier",
+          "count": 1
+        },
+        {
+          "id": "imp",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "godrick_soldier",
+          "exile_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "kaiden_sellsword",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "large_exile",
+          "count": 1
+        },
+        {
+          "id": "exile_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "godrick_soldier",
+          "raya_lucaria_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "glintstone_sorcerer",
+          "count": 1
+        },
+        {
+          "id": "raya_lucaria_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "highwayman",
+          "godrick_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "marionette_soldier",
+          "count": 1
+        },
+        {
+          "id": "godrick_soldier",
+          "count": 1
+        },
+        {
+          "id": "godrick_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "raya_lucaria_soldier",
+          "exile_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godrick_knight",
+          "count": 1
+        },
+        {
+          "id": "noble_sorcerer",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "glintstone_sorcerer",
+          "raya_lucaria_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "mad_pumpkin_head",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

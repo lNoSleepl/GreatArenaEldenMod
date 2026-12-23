@@ -1,0 +1,332 @@
+{
+  "id": "regal_ancestor_hall",
+  "ru": "Чертог царственного предка",
+  "en": "Regal Ancestor Hall",
+  "location": "regal_ancestor_hall",
+  "guards": [
+    "wolf",
+    "ancestral_follower",
+    "demi_human_large",
+    "misbegotten"
+  ],
+  "elite": "albinauric_archer",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "wolf",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "wolf",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "demi_human_large",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human_large",
+          "count": 1
+        },
+        {
+          "id": "misbegotten",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human_large",
+          "wolf"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower_shaman",
+          "count": 1
+        },
+        {
+          "id": "wolf",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "ancestral_follower",
+          "demi_human_large"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "bat",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "demi_human_large",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "ancestral_follower",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "albinauric_wolf",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower_shaman",
+          "count": 1
+        },
+        {
+          "id": "demi_human_large",
+          "count": 1
+        },
+        {
+          "id": "wolf",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "ancestral_follower",
+          "demi_human_large"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower",
+          "count": 2
+        },
+        {
+          "id": "misbegotten",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "ancestral_follower",
+          "demi_human_large"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "albinauric_archer",
+          "count": 1
+        },
+        {
+          "id": "wolf",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "misbegotten",
+          "ancestral_follower"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower_shaman",
+          "count": 1
+        },
+        {
+          "id": "bat",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "ancestral_follower",
+          "demi_human_large"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "giant_crow",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "albinauric_archer",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "demi_human_large",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "misbegotten",
+          "wolf"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower_shaman",
+          "count": 1
+        },
+        {
+          "id": "misbegotten",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "wolf",
+          "demi_human_large"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "albinauric_archer",
+          "count": 2
+        },
+        {
+          "id": "wolf",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "demi_human_large",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower_shaman",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "albinauric_archer",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "demi_human_large",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "runebear",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

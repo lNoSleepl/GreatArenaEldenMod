@@ -1,0 +1,316 @@
+{
+  "id": "full_moon_lake",
+  "ru": "Озеро полной луны",
+  "en": "Full Moon Lake",
+  "location": "full_moon_lake",
+  "guards": [
+    "raya_lucaria_foot_soldier",
+    "raya_lucaria_soldier",
+    "marionette_soldier",
+    "moon_crab"
+  ],
+  "elite": "cuckoo_knight",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "raya_lucaria_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "moon_crab",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "raya_lucaria_soldier",
+          "marionette_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "raya_lucaria_soldier",
+          "count": 1
+        },
+        {
+          "id": "noble_sorcerer",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "marionette_soldier",
+          "moon_crab"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "marionette_soldier",
+          "count": 1
+        },
+        {
+          "id": "raya_lucaria_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "raya_lucaria_soldier",
+          "marionette_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "glintstone_sorcerer",
+          "count": 1
+        },
+        {
+          "id": "moon_crab",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "raya_lucaria_soldier",
+          "marionette_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "crystal_crab",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "raya_lucaria_soldier",
+          "count": 1
+        },
+        {
+          "id": "marionette_soldier",
+          "count": 1
+        },
+        {
+          "id": "raya_lucaria_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "raya_lucaria_soldier",
+          "marionette_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "glintstone_sorcerer",
+          "count": 1
+        },
+        {
+          "id": "raya_lucaria_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "marionette_soldier",
+          "moon_crab"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "avionette_soldier",
+          "count": 1
+        },
+        {
+          "id": "raya_lucaria_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "moon_crab",
+          "raya_lucaria_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "marionette_soldier",
+          "count": 1
+        },
+        {
+          "id": "glintstone_sorcerer",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "raya_lucaria_soldier",
+          "marionette_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "battlemage",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "cuckoo_knight",
+          "count": 1
+        },
+        {
+          "id": "raya_lucaria_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "moon_crab",
+          "raya_lucaria_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "glintstone_sorcerer",
+          "count": 1
+        },
+        {
+          "id": "marionette_soldier",
+          "count": 1
+        },
+        {
+          "id": "raya_lucaria_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "raya_lucaria_foot_soldier",
+          "marionette_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "cuckoo_knight",
+          "count": 1
+        },
+        {
+          "id": "noble_sorcerer",
+          "count": 1
+        },
+        {
+          "id": "moon_crab",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "raya_lucaria_soldier",
+          "marionette_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "cuckoo_knight",
+          "count": 1
+        },
+        {
+          "id": "glintstone_sorcerer",
+          "count": 1
+        },
+        {
+          "id": "raya_lucaria_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "moon_crab",
+          "raya_lucaria_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "carian_troll_knight",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "hpPercent": 20,
+  "name": {
+    "ru": "Шлем Тыквоголового безумца",
+    "en": "Mad Pumpkin Helm"
+  },
+  "bonus": {
+    "ru": "Увеличивает максимум ОЗ на {hp}%.",
+    "en": "Raises maximum HP by {hp}%."
+  },
+  "description": {
+    "ru": "Тяжёлый железный шлем Тыквоголового безумца, поверженного во Дворе Лоретты.\n\nГлухой звон железа заглушает шум битвы.\n\nПока шлем надет, максимум ОЗ увеличен на {hp}%.",
+    "en": "Heavy iron helm of the Mad Pumpkin Head defeated in Loretta's Courtyard.\n\nThe dull ringing of iron drowns out the din of battle.\n\nRaises maximum HP by {hp}% while worn."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "introduction": [
+    {
+      "ru": "Полубог павший в битве с Великой.",
+      "en": "Demigod, fallen in battle against the Great One."
+    },
+    {
+      "ru": "Ты потерял все, но это еще не конец,\nпройди путь агнца.",
+      "en": "You have lost everything, yet this is not the end.\nWalk the path of the lamb."
+    },
+    {
+      "ru": "Убей всех апостолов и верни себе\nсвое могущество.",
+      "en": "Slay all the apostles and reclaim your might."
+    },
+    {
+      "ru": "Срази Великую как это завещали Легенды",
+      "en": "Strike down the Great One, as the Legends decreed."
+    }
+  ],
+  "victory": [
+    {
+      "ru": "Поздравляю, ты вступил на путь Избраного,",
+      "en": "Congratulations. You have taken the path of the Chosen."
+    },
+    {
+      "ru": "ты сделал этот первый шаг,",
+      "en": "You have taken your first step."
+    },
+    {
+      "ru": "надеюсь это не вызвало у тебя трудности\nведь впереди еще длинный путь",
+      "en": "I hope it gave you little trouble.\nYou still have a long road ahead."
+    }
+  ]
+}

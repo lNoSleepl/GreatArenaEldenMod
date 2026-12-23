@@ -1,15 +1,13 @@
 using SoulsFormats;
 partial class Program
 {
-    const int extra = lot + 8000;
-    const int milestoneBase = 11100540, memoryLot = extra + 20, tearLot = extra + 30;
     static void MakeLot(int t, int w, int key)
     {
         Lot(key++, runes[t], Amount(w));
         if (w >= 5)
-            Lot(key++, 10100 + t, w / 5);
+            Lot(key++, loot.Tiers[t].Stone, w / 5);
         if (w == 15)
-            Lot(key++, 10160 + t);
+            Lot(key++, loot.Tiers[t].Somber);
         // Each cleared boss contributes its own independent row, even on earlier arenas.
         for (int boss = 5; boss <= w; boss += 5)
         {

@@ -1,0 +1,135 @@
+using SoulsFormats;
+using System.Security.Cryptography;
+using System.Diagnostics;
+
+internal sealed class CompatibilityReport
+{
+    readonly List<string> lines = new();
+    int errors;
+    public bool Healthy => errors==0;
+    public void Inspect(string label,Action action)
+    {
+        try { action(); lines.Add("[OK] "+label); }
+        catch(Exception e) { errors++; lines.Add($"[ERROR] {label}: {e.GetBaseException().Message}"); }
+    }
+    public void Finish()
+    {
+        lines.Add($"Compatibility: {errors} error(s).");
+        File.WriteAllLines("GreatBattle-Compatibility.log",lines);
+        foreach(var line in lines.Where(s=>!s.StartsWith("[OK] "))) Console.WriteLine(line);
+        if(errors!=0) throw new InvalidDataException("See work/GreatBattle-Compatibility.log");
+    }
+    public static string Hash(string file)
+    {
+        using var stream=File.OpenRead(file);
+        return Convert.ToHexString(SHA256.HashData(stream));
+    }
+}
+
+partial class Program
+{
+    static void Preflight()
+    {
+        var report=new CompatibilityReport();
+        var expected=Content.Build;
+        var exe=Path.Combine(game,"eldenring.exe");
+        var regulation=Path.Combine(game,"regulation.bin");
+        report.Inspect($"Native modules: TitleBridge and CoopLog, executable {expected.ExecutableVersion}",()=>{
+            var v=FileVersionInfo.GetVersionInfo(exe);
+            string version=$"{v.FileMajorPart}.{v.FileMinorPart}.{v.FileBuildPart}.{v.FilePrivatePart}";
+            if(version!=expected.ExecutableVersion || CompatibilityReport.Hash(exe)!=expected.ExecutableSHA256)
+                throw new InvalidDataException($"Unsupported executable ({version}). Native compatibility must be reviewed.");
+        });
+        report.Inspect($"regulation.bin {expected.Version}",()=>{
+            if(CompatibilityReport.Hash(regulation)!=expected.RegulationSHA256)
+                throw new InvalidDataException("Unrecognized regulation.bin");
+            reg=SFUtil.DecryptERRegulation(regulation);
+            Check(reg.Version==expected.Version,"Unsupported regulation "+reg.Version);
+        });
+        report.Inspect("Save IDs, progression and event flags",FlagRegistry.Validate);
+        report.Inspect("Catalog, roster, modes and balance",CheckRoster);
+        if(reg==null || !report.Healthy) { report.Finish(); return; }
+        var indexed=new Dictionary<string,HashSet<int>>();
+        void Row(string table,int id)
+        {
+            if(!indexed.TryGetValue(table,out var rows))
+                indexed[table]=rows=Table(table,reg).Rows.Select(r=>r.ID).ToHashSet();
+            Check(rows.Contains(id),$"Missing {table} row {id}");
+        }
+        foreach(var group in pool.GroupBy(kv=>kv.Value.Map))
+        {
+            MSBE source=null;
+            report.Inspect("Source "+group.Key,()=>source=Map(group.Key));
+            if(source==null) continue;
+            foreach(var (id,unit) in group)
+                report.Inspect($"Enemy {id} on {unit.Map}",()=>{
+                    Row("NpcParam",unit.Param);
+                    Row("NpcThinkParam",unit.Think);
+                    Check(source.Parts.Enemies.Any(e=>e.NPCParamID==unit.Param && e.ThinkParamID==unit.Think &&
+                        e.ModelName==$"c{unit.Param/10000:D4}"),"NPC/AI binding changed");
+                });
+        }
+        foreach(var (t,a) in Battles())
+            report.Inspect($"Arena {a.Id} ({a.Map}, anchor {a.Anchor})",()=>{
+                var map=Map(a.Map);
+                Row("SpEffectParam",a.Scale);
+                Check(map.Parts.Enemies.Count(e=>e.EntityID==a.Anchor)==1 && map.Parts.Players.Count>0,"Missing anchor or spawn");
+                var script=Script(a.Map);
+                var occupied=script.Events.Select(e=>e.ID).ToHashSet();
+                foreach(int offset in Enumerable.Range(ArenaOffset.Battle,10)
+                    .Concat(Enumerable.Range(ArenaOffset.Position+1,a.Waves.Length))
+                    .Concat(Enumerable.Range(2471,15))
+                    .Concat(new[]{ArenaOffset.Relay,ArenaOffset.Trace,ArenaOffset.Monitor}))
+                    Check(!occupied.Contains(a.Base+offset),"Event conflict "+(a.Base+offset));
+                var ids=map.Parts.GetEntries().Select(p=>(int)p.EntityID)
+                    .Concat(map.Regions.GetEntries().Select(p=>(int)p.EntityID)).ToHashSet();
+                var created=Enumerable.Range(a.Base+ArenaOffset.Actors,a.Waves.Sum(w=>w.Length))
+                    .Concat(Enumerable.Range(a.Base+ArenaOffset.Zones,8))
+                    .Concat(Enumerable.Range(a.Base+a.PartyZones,places))
+                    .Append(a.Base+ArenaOffset.PlayerEntry).Append(ArrivalZone(a));
+                var variants = Enumerable.Range(1,a.Waves.Length).Where(w=>a.Variants[w-1]!=null)
+                    .SelectMany(w=>Enumerable.Range(Alternative(a,w,1),8));
+                foreach(var id in created.Concat(variants)) Check(!ids.Contains(id),"Map ID conflict "+id);
+            });
+        foreach(var (key,item) in catalog.Items)
+            report.Inspect("Item "+key,()=>Row(equipTables[item.Type],item.Id));
+        foreach(var tier in loot.Tiers)
+            report.Inspect("Rewards "+tier.Tier,()=>{
+                foreach(int id in new[]{tier.Rune,tier.Stone,tier.Somber}) Row("EquipParamGoods",id);
+            });
+        report.Inspect("Hardcore trophies and retreat",()=>{
+            Row("EquipParamGoods",memoryOfGrace);
+            Row("EquipParamProtector",pumpkinBase);
+            Check(relics.Select(r=>r.Tier).SequenceEqual(Enumerable.Range(1,lastStage)),"Missing relic tier");
+            foreach(var relic in relics) Row(relic.TableName,relic.Source);
+        });
+        report.Inspect("Roundtable and prologue",()=>{
+            var roundtable=Map(hub);
+            foreach(var actor in Enumerable.Range(0,vendorCount+3).Select(Actor))
+                Check(actor.Position.Length==3 && roundtable.Parts.Enemies.Count(e=>e.EntityID==actor.Source)==1,"Hub actor "+actor.Source);
+            var water=Map(sea);
+            Check(water.Parts.Enemies.Any(e=>e.EntityID==world.DuelAnchor) && water.Parts.Players.Any(e=>e.EntityID==world.DuelPlayer) &&
+                water.Regions.GetEntries().Any(e=>e.EntityID==world.DuelRegion),"Prologue spawn");
+            var source=Map(haligtree);
+            Check(source.Parts.Enemies.Any(e=>e.EntityID==world.DuelSource),"Prologue template");
+            var ids=Script(haligtree).Events.Select(e=>e.ID).ToHashSet();
+            Check(world.DuelHelpers.Length==2 && world.DuelHelpers.Append(world.DuelPhase).All(i=>ids.Contains(i)),"Prologue events");
+            foreach(var m in new[]{hub,sea,haligtree,chapel})
+            {
+                var script=Script(m);
+                foreach(int id in FlagRegistry.Additional) Check(!script.Events.Any(e=>e.ID==id),$"Extension overlaps event {id}");
+            }
+            foreach(int id in new[]{6102,6103}) Row("ActionButtonParam",id);
+        });
+        foreach(var f in new[]{graceTalk,talkPath,fieldArchive})
+            report.Inspect("Dialogue "+f,()=>BND4.Read(Get(f)));
+        foreach(var lang in new[]{"rusru","engus"})
+        foreach(var suffix in new[]{"","_dlc01","_dlc02"})
+        foreach(var kind in new[]{"item","menu"})
+        {
+            string f=$"msg/{lang}/{kind}{suffix}.msgbnd.dcx";
+            report.Inspect(f,()=>BND4.Read(Get(f)));
+        }
+        report.Finish();
+    }
+}

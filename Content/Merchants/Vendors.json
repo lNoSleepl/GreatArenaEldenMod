@@ -1,0 +1,32 @@
+[
+  {
+    "id": "armorer",
+    "name": "Оружейник",
+    "unlockWave": 1
+  },
+  {
+    "id": "keeper",
+    "name": "Хранитель праха",
+    "unlockWave": 10
+  },
+  {
+    "id": "collector",
+    "name": "Коллекционер",
+    "unlockWave": 5
+  },
+  {
+    "id": "tutor",
+    "name": "Наставник",
+    "unlockWave": 1
+  },
+  {
+    "id": "jeweler",
+    "name": "Ювелир",
+    "unlockWave": 10
+  },
+  {
+    "id": "merchant",
+    "name": "Торговец",
+    "unlockWave": 1
+  }
+]

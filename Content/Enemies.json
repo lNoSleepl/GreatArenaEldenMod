@@ -1,0 +1,787 @@
+{
+  "baleful_shadow": {
+    "ru": "Зловещая тень",
+    "en": "Baleful Shadow",
+    "template": "er.baleful_shadow"
+  },
+  "beast_clergyman": {
+    "ru": "Зверь-священник",
+    "en": "Beast Clergyman",
+    "template": "er.beast_clergyman"
+  },
+  "omen": {
+    "ru": "Знамение",
+    "en": "Omen",
+    "template": "er.omen"
+  },
+  "giant_crab": {
+    "ru": "Гигантский краб",
+    "en": "Giant Crab",
+    "template": "er.giant_crab"
+  },
+  "crab": {
+    "ru": "Краб",
+    "en": "Crab",
+    "template": "er.crab"
+  },
+  "crystal_crab": {
+    "ru": "Кристальный краб",
+    "en": "Crystal Crab",
+    "template": "er.crystal_crab"
+  },
+  "moon_crab": {
+    "ru": "Лунный краб",
+    "en": "Moon Crab",
+    "template": "er.moon_crab"
+  },
+  "giant_death_crab": {
+    "ru": "Гигантский краб смерти",
+    "en": "Giant Death Crab",
+    "template": "er.giant_death_crab"
+  },
+  "albinauric_archer": {
+    "ru": "Лучница-альбинор",
+    "en": "Albinauric Archer",
+    "template": "er.albinauric_archer"
+  },
+  "albinauric_wolf": {
+    "ru": "Волк альбиноров",
+    "en": "Albinauric Wolf",
+    "template": "er.albinauric_wolf"
+  },
+  "nox_monk": {
+    "ru": "Монах Нокса",
+    "en": "Nox Monk",
+    "template": "er.nox_monk"
+  },
+  "crystalian": {
+    "ru": "Кристалиец",
+    "en": "Crystalian",
+    "template": "er.crystalian"
+  },
+  "ancestral_follower": {
+    "ru": "Последователь предков",
+    "en": "Ancestral Follower",
+    "template": "er.ancestral_follower"
+  },
+  "ancestral_follower_shaman": {
+    "ru": "Шаман предков",
+    "en": "Ancestral Follower Shaman",
+    "template": "er.ancestral_follower_shaman"
+  },
+  "misbegotten": {
+    "ru": "Бастард",
+    "en": "Misbegotten",
+    "template": "er.misbegotten"
+  },
+  "albinauric": {
+    "ru": "Кровавый альбинор",
+    "en": "Albinauric",
+    "template": "er.albinauric"
+  },
+  "large_albinauric": {
+    "ru": "Крупный кровавый альбинор",
+    "en": "Large Albinauric",
+    "template": "er.large_albinauric"
+  },
+  "large_skeleton_spear": {
+    "ru": "Скелет с копьём",
+    "en": "Large Skeleton (Spear)",
+    "template": "er.large_skeleton_spear"
+  },
+  "skeleton_sword_and_shield": {
+    "ru": "Скелет со щитом",
+    "en": "Skeleton (Sword and Shield)",
+    "template": "er.skeleton_sword_and_shield"
+  },
+  "godskin_apostle": {
+    "ru": "Апостол божественной кожи",
+    "en": "Godskin Apostle",
+    "template": "er.godskin_apostle"
+  },
+  "godskin_noble": {
+    "ru": "Аристократ божественной кожи",
+    "en": "Godskin Noble",
+    "template": "er.godskin_noble"
+  },
+  "alabaster_lord": {
+    "ru": "Алебастровый повелитель",
+    "en": "Alabaster Lord",
+    "template": "er.alabaster_lord"
+  },
+  "oracle_envoy": {
+    "ru": "Посланец оракула",
+    "en": "Oracle Envoy",
+    "template": "er.oracle_envoy"
+  },
+  "oracle_envoy_large": {
+    "ru": "Большой посланец оракула",
+    "en": "Oracle Envoy (Large)",
+    "template": "er.oracle_envoy_large"
+  },
+  "oracle_envoy_giant": {
+    "ru": "Гигантский посланец оракула",
+    "en": "Oracle Envoy (Giant)",
+    "template": "er.oracle_envoy_giant"
+  },
+  "commoner": {
+    "ru": "Простолюдин",
+    "en": "Commoner",
+    "template": "er.commoner"
+  },
+  "putrid_corpse": {
+    "ru": "Гниющий труп",
+    "en": "Putrid Corpse",
+    "template": "er.putrid_corpse"
+  },
+  "putrid_corpse_large": {
+    "ru": "Крупный гниющий труп",
+    "en": "Putrid Corpse (Large)",
+    "template": "er.putrid_corpse_large"
+  },
+  "cemetery_shade": {
+    "ru": "Тень кладбища",
+    "en": "Cemetery Shade",
+    "template": "er.cemetery_shade"
+  },
+  "depraved_perfumer": {
+    "ru": "Порочный парфюмер",
+    "en": "Depraved Perfumer",
+    "template": "er.depraved_perfumer"
+  },
+  "perfumer": {
+    "ru": "Парфюмер",
+    "en": "Perfumer",
+    "template": "er.perfumer"
+  },
+  "glintstone_sorcerer": {
+    "ru": "Чародей блестящих камней",
+    "en": "Glintstone Sorcerer",
+    "template": "er.glintstone_sorcerer"
+  },
+  "page": {
+    "ru": "Паж",
+    "en": "Page",
+    "template": "er.page"
+  },
+  "battlemage": {
+    "ru": "Боевой маг",
+    "en": "Battlemage",
+    "template": "er.battlemage"
+  },
+  "graven_school": {
+    "ru": "Школа каменных голов",
+    "en": "Graven School",
+    "template": "er.graven_school"
+  },
+  "clayman": {
+    "ru": "Глиняный человек",
+    "en": "Clayman",
+    "template": "er.clayman"
+  },
+  "kindred_of_rot": {
+    "ru": "Сородич гнили",
+    "en": "Kindred of Rot",
+    "template": "er.kindred_of_rot"
+  },
+  "marionette_soldier": {
+    "ru": "Солдат-марионетка",
+    "en": "Marionette Soldier",
+    "template": "er.marionette_soldier"
+  },
+  "avionette_soldier": {
+    "ru": "Летающий солдат-марионетка",
+    "en": "Avionette Soldier",
+    "template": "er.avionette_soldier"
+  },
+  "fire_monk": {
+    "ru": "Огненный монах",
+    "en": "Fire Monk",
+    "template": "er.fire_monk"
+  },
+  "blackflame_monk": {
+    "ru": "Монах чёрного пламени",
+    "en": "Blackflame Monk",
+    "template": "er.blackflame_monk"
+  },
+  "fire_prelate": {
+    "ru": "Огненный прелат",
+    "en": "Fire Prelate",
+    "template": "er.fire_prelate"
+  },
+  "man_serpent": {
+    "ru": "Человек-змей",
+    "en": "Man-Serpent",
+    "template": "er.man_serpent"
+  },
+  "azula_beastman": {
+    "ru": "Зверочеловек Фарум-Азулы",
+    "en": "Azula Beastman",
+    "template": "er.azula_beastman"
+  },
+  "revenant_follower": {
+    "ru": "Последователь призрака",
+    "en": "Revenant Follower",
+    "template": "er.revenant_follower"
+  },
+  "royal_revenant": {
+    "ru": "Королевский призрак",
+    "en": "Royal Revenant",
+    "template": "er.royal_revenant"
+  },
+  "fire_slug": {
+    "ru": "Огненный слизень",
+    "en": "Fire Slug",
+    "template": "er.fire_slug"
+  },
+  "giant_rat": {
+    "ru": "Гигантская крыса",
+    "en": "Giant Rat",
+    "template": "er.giant_rat"
+  },
+  "demi_human": {
+    "ru": "Получеловек",
+    "en": "Demi-Human",
+    "template": "er.demi_human"
+  },
+  "demi_human_large": {
+    "ru": "Крупный получеловек",
+    "en": "Demi-Human (Large)",
+    "template": "er.demi_human_large"
+  },
+  "demi_human_chief": {
+    "ru": "Вождь полулюдей",
+    "en": "Demi-Human Chief",
+    "template": "er.demi_human_chief"
+  },
+  "demi_human_queen": {
+    "ru": "Королева полулюдей",
+    "en": "Demi-Human Queen",
+    "template": "er.demi_human_queen"
+  },
+  "basilisk_shaded_castle": {
+    "ru": "Василиск",
+    "en": "Basilisk (Shaded Castle)",
+    "template": "er.basilisk_shaded_castle"
+  },
+  "large_stray_stormveil_castle": {
+    "ru": "Крупная бродячая собака",
+    "en": "Large Stray (Stormveil Castle)",
+    "template": "er.large_stray_stormveil_castle"
+  },
+  "stray": {
+    "ru": "Бродячая собака",
+    "en": "Stray",
+    "template": "er.stray"
+  },
+  "large_azula_stray": {
+    "ru": "Крупная собака Фарум-Азулы",
+    "en": "Large Azula Stray",
+    "template": "er.large_azula_stray"
+  },
+  "azula_stray": {
+    "ru": "Собака Фарум-Азулы",
+    "en": "Azula Stray",
+    "template": "er.azula_stray"
+  },
+  "bloodbane_stray_large": {
+    "ru": "Крупная кровавая собака",
+    "en": "Bloodbane Stray (Large)",
+    "template": "er.bloodbane_stray_large"
+  },
+  "bloodbane_stray": {
+    "ru": "Кровавая собака",
+    "en": "Bloodbane Stray",
+    "template": "er.bloodbane_stray"
+  },
+  "rotten_stray_large": {
+    "ru": "Крупная гнилая собака",
+    "en": "Rotten Stray (Large)",
+    "template": "er.rotten_stray_large"
+  },
+  "rotten_stray": {
+    "ru": "Гнилая собака",
+    "en": "Rotten Stray",
+    "template": "er.rotten_stray"
+  },
+  "putrid_flesh": {
+    "ru": "Гнилая плоть",
+    "en": "Putrid Flesh",
+    "template": "er.putrid_flesh"
+  },
+  "spirit_jellyfish": {
+    "ru": "Дух-медуза",
+    "en": "Spirit Jellyfish",
+    "template": "er.spirit_jellyfish"
+  },
+  "bat": {
+    "ru": "Летучая мышь",
+    "en": "Bat",
+    "template": "er.bat"
+  },
+  "warhawk": {
+    "ru": "Боевой ястреб",
+    "en": "Warhawk",
+    "template": "er.warhawk"
+  },
+  "land_octopus": {
+    "ru": "Сухопутный осьминог",
+    "en": "Land Octopus",
+    "template": "er.land_octopus"
+  },
+  "small_land_octopus": {
+    "ru": "Малый осьминог",
+    "en": "Small Land Octopus",
+    "template": "er.small_land_octopus"
+  },
+  "fingercreeper": {
+    "ru": "Пальцеполз",
+    "en": "Fingercreeper",
+    "template": "er.fingercreeper"
+  },
+  "small_fingercreeper": {
+    "ru": "Малый пальцеполз",
+    "en": "Small Fingercreeper",
+    "template": "er.small_fingercreeper"
+  },
+  "erdtree_burial_watchdog": {
+    "ru": "Цербер кладбища Древа Эрд",
+    "en": "Erdtree Burial Watchdog",
+    "template": "er.erdtree_burial_watchdog"
+  },
+  "elder_lion": {
+    "ru": "Лев-страж",
+    "en": "Elder Lion",
+    "template": "er.elder_lion"
+  },
+  "giant_ant": {
+    "ru": "Гигантский муравей",
+    "en": "Giant Ant",
+    "template": "er.giant_ant"
+  },
+  "giant_ant_skull_plate": {
+    "ru": "Муравей с черепным щитом",
+    "en": "Giant Ant (Skull Plate)",
+    "template": "er.giant_ant_skull_plate"
+  },
+  "bloodhound_knight": {
+    "ru": "Рыцарь-ищейка",
+    "en": "Bloodhound Knight",
+    "template": "er.bloodhound_knight"
+  },
+  "raya_lucaria_soldier": {
+    "ru": "Солдат Райи Лукарии",
+    "en": "Raya Lucaria Soldier",
+    "template": "er.raya_lucaria_soldier"
+  },
+  "leyndell_soldier": {
+    "ru": "Солдат Лейнделла",
+    "en": "Leyndell Soldier",
+    "template": "er.leyndell_soldier"
+  },
+  "radahn_soldier": {
+    "ru": "Солдат Радана",
+    "en": "Radahn Soldier",
+    "template": "er.radahn_soldier"
+  },
+  "mausoleum_soldier": {
+    "ru": "Солдат мавзолея",
+    "en": "Mausoleum Soldier",
+    "template": "er.mausoleum_soldier"
+  },
+  "haligtree_soldier": {
+    "ru": "Солдат Святого Древа",
+    "en": "Haligtree Soldier",
+    "template": "er.haligtree_soldier"
+  },
+  "vulgar_militia": {
+    "ru": "Низший ополченец",
+    "en": "Vulgar Militia",
+    "template": "er.vulgar_militia"
+  },
+  "godrick_knight": {
+    "ru": "Рыцарь Годрика",
+    "en": "Godrick Knight",
+    "template": "er.godrick_knight"
+  },
+  "cuckoo_knight": {
+    "ru": "Рыцарь Кукушки",
+    "en": "Cuckoo Knight",
+    "template": "er.cuckoo_knight"
+  },
+  "leyndell_knight": {
+    "ru": "Рыцарь Лейнделла",
+    "en": "Leyndell Knight",
+    "template": "er.leyndell_knight"
+  },
+  "redmane_knight": {
+    "ru": "Рыцарь Рыжей Гривы",
+    "en": "Redmane Knight",
+    "template": "er.redmane_knight"
+  },
+  "mausoleum_knight": {
+    "ru": "Рыцарь мавзолея",
+    "en": "Mausoleum Knight",
+    "template": "er.mausoleum_knight"
+  },
+  "haligtree_knight": {
+    "ru": "Рыцарь Святого Древа",
+    "en": "Haligtree Knight",
+    "template": "er.haligtree_knight"
+  },
+  "raya_lucaria_foot_soldier": {
+    "ru": "Пехотинец Райи Лукарии",
+    "en": "Raya Lucaria Foot Soldier",
+    "template": "er.raya_lucaria_foot_soldier"
+  },
+  "leyndell_foot_soldier": {
+    "ru": "Пехотинец Лейнделла",
+    "en": "Leyndell Foot Soldier",
+    "template": "er.leyndell_foot_soldier"
+  },
+  "radahn_foot_soldier": {
+    "ru": "Пехотинец Радана",
+    "en": "Radahn Foot Soldier",
+    "template": "er.radahn_foot_soldier"
+  },
+  "mausoleum_foot_soldier": {
+    "ru": "Пехотинец мавзолея",
+    "en": "Mausoleum Foot Soldier",
+    "template": "er.mausoleum_foot_soldier"
+  },
+  "haligtree_foot_soldier": {
+    "ru": "Пехотинец Святого Древа",
+    "en": "Haligtree Foot Soldier",
+    "template": "er.haligtree_foot_soldier"
+  },
+  "highwayman": {
+    "ru": "Разбойник с большой дороги",
+    "en": "Highwayman",
+    "template": "er.highwayman"
+  },
+  "starcaller": {
+    "ru": "Призыватель звёзд",
+    "en": "Starcaller",
+    "template": "er.starcaller"
+  },
+  "guilty": {
+    "ru": "Виновный",
+    "en": "Guilty",
+    "template": "er.guilty"
+  },
+  "stonedigger": {
+    "ru": "Камнекоп",
+    "en": "Stonedigger",
+    "template": "er.stonedigger"
+  },
+  "glintstone_digger": {
+    "ru": "Рудокоп блестящих камней",
+    "en": "Glintstone Digger",
+    "template": "er.glintstone_digger"
+  },
+  "large_glintstone_digger": {
+    "ru": "Старший рудокоп",
+    "en": "Large Glintstone Digger",
+    "template": "er.large_glintstone_digger"
+  },
+  "disciple_of_rot": {
+    "ru": "Ученик гнили",
+    "en": "Disciple of Rot",
+    "template": "er.disciple_of_rot"
+  },
+  "giant_crayfish": {
+    "ru": "Гигантский рак",
+    "en": "Giant Crayfish",
+    "template": "er.giant_crayfish"
+  },
+  "abductor_virgin": {
+    "ru": "Дева-похитительница",
+    "en": "Abductor Virgin",
+    "template": "er.abductor_virgin"
+  },
+  "rotten_miranda_sprout": {
+    "ru": "Гнилой росток Миранды",
+    "en": "Rotten Miranda Sprout",
+    "template": "er.rotten_miranda_sprout"
+  },
+  "living_jar_warrior_stormveil_castle": {
+    "ru": "Живой кувшин-воин",
+    "en": "Living Jar Warrior (Stormveil Castle)",
+    "template": "er.living_jar_warrior_stormveil_castle"
+  },
+  "living_jar": {
+    "ru": "Живой кувшин",
+    "en": "Living Jar",
+    "template": "er.living_jar"
+  },
+  "giant_dog": {
+    "ru": "Гигантский пёс",
+    "en": "Giant Dog",
+    "template": "er.giant_dog"
+  },
+  "giant_crow": {
+    "ru": "Гигантская ворона",
+    "en": "Giant Crow",
+    "template": "er.giant_crow"
+  },
+  "bloodbane_giant_crow": {
+    "ru": "Кровавая гигантская ворона",
+    "en": "Bloodbane Giant Crow",
+    "template": "er.bloodbane_giant_crow"
+  },
+  "wormface": {
+    "ru": "Червемордый",
+    "en": "Wormface",
+    "template": "er.wormface"
+  },
+  "great_wormface": {
+    "ru": "Большой червемордый",
+    "en": "Great Wormface",
+    "template": "er.great_wormface"
+  },
+  "troll": {
+    "ru": "Тролль",
+    "en": "Troll",
+    "template": "er.troll"
+  },
+  "carian_troll_knight": {
+    "ru": "Карийский тролль-рыцарь",
+    "en": "Carian Troll Knight",
+    "template": "er.carian_troll_knight"
+  },
+  "snowfield_troll": {
+    "ru": "Снежный тролль",
+    "en": "Snowfield Troll",
+    "template": "er.snowfield_troll"
+  },
+  "stonedigger_troll_boss": {
+    "ru": "Тролль-камнекоп",
+    "en": "Stonedigger Troll (Boss)",
+    "template": "er.stonedigger_troll_boss"
+  },
+  "astel_stars_of_darkness_snowfield_mine": {
+    "ru": "Астель, Звёзды Тьмы",
+    "en": "Astel, Stars of Darkness (Snowfield Mine)",
+    "template": "er.astel_stars_of_darkness_snowfield_mine"
+  },
+  "runebear": {
+    "ru": "Рунный медведь",
+    "en": "Runebear",
+    "template": "er.runebear"
+  },
+  "dragonkin_soldier_lake_of_rot": {
+    "ru": "Драконий солдат",
+    "en": "Dragonkin Soldier (Lake of Rot)",
+    "template": "er.dragonkin_soldier_lake_of_rot"
+  },
+  "full_grown_fallingstar_beast": {
+    "ru": "Взрослый зверь Падающей звезды",
+    "en": "Full-Grown Fallingstar Beast",
+    "template": "er.full_grown_fallingstar_beast"
+  },
+  "grafted_scion": {
+    "ru": "Приращённый отпрыск",
+    "en": "Grafted Scion",
+    "template": "er.grafted_scion"
+  },
+  "gargoyle": {
+    "ru": "Горгулья",
+    "en": "Gargoyle",
+    "template": "er.gargoyle"
+  },
+  "putrid_avatar": {
+    "ru": "Гнилое воплощение",
+    "en": "Putrid Avatar",
+    "template": "er.putrid_avatar"
+  },
+  "magma_wyrm": {
+    "ru": "Магмовый змей",
+    "en": "Magma Wyrm",
+    "template": "er.magma_wyrm"
+  },
+  "death_bird_limgrave": {
+    "ru": "Птица смерти",
+    "en": "Death Bird (Limgrave)",
+    "template": "er.death_bird_limgrave"
+  },
+  "fallen_hawks_soldier_siofra_river_nokron": {
+    "ru": "Солдат Павшего ястреба",
+    "en": "Fallen Hawks Soldier (Siofra River/Nokron)",
+    "template": "er.fallen_hawks_soldier_siofra_river_nokron"
+  },
+  "ancient_hero": {
+    "ru": "Древний герой Замора",
+    "en": "Ancient Hero",
+    "template": "er.ancient_hero"
+  },
+  "wandering_noble": {
+    "ru": "Странствующий вельможа",
+    "en": "Wandering Noble",
+    "template": "er.wandering_noble"
+  },
+  "godrick_foot_soldier": {
+    "ru": "Пехотинец Годрика",
+    "en": "Godrick Foot Soldier",
+    "template": "er.godrick_foot_soldier"
+  },
+  "rat": {
+    "ru": "Крыса",
+    "en": "Rat",
+    "template": "er.rat"
+  },
+  "godrick_soldier": {
+    "ru": "Солдат Годрика",
+    "en": "Godrick Soldier",
+    "template": "er.godrick_soldier"
+  },
+  "soldier_of_godrick": {
+    "ru": "Солдат Годрика, командир",
+    "en": "Soldier of Godrick",
+    "template": "er.soldier_of_godrick"
+  },
+  "noble_sorcerer": {
+    "ru": "Вельможа-чародей",
+    "en": "Noble Sorcerer",
+    "template": "er.noble_sorcerer"
+  },
+  "exile_soldier": {
+    "ru": "Изгнанник",
+    "en": "Exile Soldier",
+    "template": "er.exile_soldier"
+  },
+  "imp": {
+    "ru": "Бес",
+    "en": "Imp",
+    "template": "er.imp"
+  },
+  "kaiden_sellsword": {
+    "ru": "Кайденский наёмник",
+    "en": "Kaiden Sellsword",
+    "template": "er.kaiden_sellsword"
+  },
+  "large_exile": {
+    "ru": "Рослый изгнанник",
+    "en": "Large Exile",
+    "template": "er.large_exile"
+  },
+  "mad_pumpkin_head": {
+    "ru": "Безумный Тыквоголовый",
+    "en": "Mad Pumpkin Head",
+    "template": "er.mad_pumpkin_head"
+  },
+  "wolf": {
+    "ru": "Волк",
+    "en": "Wolf",
+    "template": "er.wolf"
+  },
+  "white_wolf": {
+    "ru": "Белый волк",
+    "en": "White Wolf",
+    "template": "er.white_wolf"
+  },
+  "red_wolf": {
+    "ru": "Алый волк Радагона",
+    "en": "Red Wolf",
+    "template": "er.red_wolf"
+  },
+  "leonine_misbegotten": {
+    "ru": "Леонин-бастард",
+    "en": "Leonine Misbegotten",
+    "template": "er.leonine_misbegotten"
+  },
+  "guardian": {
+    "ru": "Страж Древа Эрд",
+    "en": "Guardian",
+    "template": "er.guardian"
+  },
+  "crucible_knight": {
+    "ru": "Рыцарь Горнила",
+    "en": "Crucible Knight",
+    "template": "er.crucible_knight"
+  },
+  "erdtree_avatar": {
+    "ru": "Воплощение Древа Эрд",
+    "en": "Erdtree Avatar",
+    "template": "er.erdtree_avatar"
+  },
+  "omenkiller": {
+    "ru": "Убийца знамений",
+    "en": "Omenkiller",
+    "template": "er.omenkiller"
+  },
+  "sanguine_noble": {
+    "ru": "Кровавый аристократ",
+    "en": "Sanguine Noble",
+    "template": "er.sanguine_noble"
+  },
+  "black_knife_assassin": {
+    "ru": "Убийца из Чёрных ножей",
+    "en": "Black Knife Assassin",
+    "template": "er.black_knife_assassin"
+  },
+  "bell_bearing_hunter": {
+    "ru": "Охотник за колокольными сферами",
+    "en": "Bell Bearing Hunter",
+    "template": "er.bell_bearing_hunter"
+  },
+  "cleanrot_knight": {
+    "ru": "Рыцарь чистой гнили",
+    "en": "Cleanrot Knight",
+    "template": "er.cleanrot_knight"
+  },
+  "ulcerated_tree_spirit": {
+    "ru": "Изъязвлённый древесный дух",
+    "en": "Ulcerated Tree Spirit",
+    "template": "er.ulcerated_tree_spirit"
+  },
+  "banished_knight": {
+    "ru": "Рыцарь-изгнанник",
+    "en": "Banished Knight",
+    "template": "er.banished_knight"
+  },
+  "grave_warden_duelist": {
+    "ru": "Дуэлянт, хранитель могил",
+    "en": "Grave Warden Duelist",
+    "template": "er.grave_warden_duelist"
+  },
+  "large_skeleton_crossbow": {
+    "ru": "Скелет с арбалетом",
+    "en": "Large Skeleton (Crossbow)",
+    "template": "er.large_skeleton_crossbow"
+  },
+  "skeleton_bow": {
+    "ru": "Скелет с луком",
+    "en": "Skeleton (Bow)",
+    "template": "er.skeleton_bow"
+  },
+  "mausoleum_knight_2": {
+    "ru": "Страж мавзолея",
+    "en": "Mausoleum Knight",
+    "template": "er.mausoleum_knight_2"
+  },
+  "fallen_hawks_soldier_siofra_river_nokron_2": {
+    "ru": "Дозорный Павшего ястреба",
+    "en": "Fallen Hawks Soldier (Siofra River/Nokron)",
+    "template": "er.fallen_hawks_soldier_siofra_river_nokron_2"
+  },
+  "fallen_hawks_soldier_siofra_river_nokron_3": {
+    "ru": "Страж Павшего ястреба",
+    "en": "Fallen Hawks Soldier (Siofra River/Nokron)",
+    "template": "er.fallen_hawks_soldier_siofra_river_nokron_3"
+  },
+  "crystalian_2": {
+    "ru": "Кристалиец с копьём",
+    "en": "Crystalian",
+    "template": "er.crystalian_2"
+  },
+  "nox_swordstress": {
+    "ru": "Мечница Нокса",
+    "en": "Nox Swordstress",
+    "template": "er.nox_swordstress"
+  },
+  "nox_nightmaiden": {
+    "ru": "Ночная дева Нокса",
+    "en": "Nox Nightmaiden",
+    "template": "er.nox_nightmaiden"
+  }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "tier": 1,
+    "source": 860300,
+    "item": 8845300,
+    "effect": 898010,
+    "ru": "След алого волка",
+    "en": "Red Wolf's Trail",
+    "bonus": "Максимум выносливости +15%, восстановление +9 ед./с, ловкость +5.",
+    "stats": "Max stamina +15%, stamina recovery +9/s, Dexterity +5.",
+    "lore": "Алый волк уже был за спиной охотника, когда тот заметил первый след.",
+    "story": "By the time the hunter found the first print, the red wolf was behind him."
+  },
+  {
+    "tier": 2,
+    "source": 270100,
+    "item": 8846100,
+    "effect": 898011,
+    "ru": "Кора Золотого Древа",
+    "en": "Bark of the Golden Tree",
+    "bonus": "Восстанавливает 5 ОЗ/с. Физический урон по владельцу −10%, баланс +20.",
+    "stats": "Restores 5 HP/s. Physical damage taken −10%, poise +20.",
+    "lore": "Из каждой зарубки на коре Воплощения Древа Эрд сочится золотая роса.",
+    "story": "Golden dew wells in each axe mark on the bark of the Erdtree Avatar."
+  },
+  {
+    "tier": 3,
+    "source": 210200,
+    "item": 8847200,
+    "effect": 898012,
+    "ru": "Длани палача Марэ",
+    "en": "Marais Executioner's Grasp",
+    "bonus": "Физический урон +10%, критический урон +25%. Гибель врага восполняет 3% ОЗ.",
+    "stats": "Physical damage +10%, critical damage +25%. Each enemy death restores 3% of max HP.",
+    "lore": "Колючки впились в ладони палача. С каждым ударом хватка лишь крепла.",
+    "story": "Thorns pierced the executioner's palms. Each blow tightened his grip."
+  },
+  {
+    "tier": 4,
+    "source": 1190,
+    "item": 88001,
+    "effect": 898015,
+    "ru": "Сердце изъязвлённого духа",
+    "en": "Ulcerated Spirit's Heart",
+    "bonus": "Иммунитет +150, жизненная сила +100. В конце волны восстанавливает 10% ОЗ. При ОЗ до 40% снижает урон на 15%.",
+    "stats": "Immunity +150, vitality +100. Restores 10% of max HP after each wave. Take 15% less damage at 40% HP or lower.",
+    "lore": "Корни давно истлели, но в тишине между битвами ещё слышен стук сердца.",
+    "story": "The roots have rotted away. Between battles, a heartbeat can still be heard."
+  },
+  {
+    "tier": 5,
+    "source": 3001,
+    "item": 88002,
+    "effect": 898017,
+    "ru": "Ядро Падающей звезды",
+    "en": "Fallingstar Core",
+    "bonus": "Максимальная нагрузка +30%, урон по стойке +25%, баланс +20.",
+    "stats": "Max equip load +30%, stance damage +25%, poise +20.",
+    "lore": "Зверь пал. Песок Воющих дюн по-прежнему тянется к его каменному сердцу.",
+    "story": "The beast fell. The sands of the Wailing Dunes still rise toward its stony heart."
+  },
+  {
+    "tier": 6,
+    "source": 4080,
+    "item": 88003,
+    "effect": 898018,
+    "ru": "Перо последнего вздоха",
+    "en": "Feather of the Last Breath",
+    "bonus": "Раз за арену удерживает ОЗ на единице, восполняет 35% ОЗ и дарует 3 секунды неуязвимости.",
+    "stats": "Once per arena, holds you at 1 HP, restores 35% of max HP and grants 3 seconds of invincibility.",
+    "lore": "Птица смерти обронила перо. На миг погребальный огонь вспыхнул вновь.",
+    "story": "A feather fell from the Deathbird. For a moment the funeral flame flared anew."
+  },
+  {
+    "tier": 7,
+    "source": 510000,
+    "item": 8848000,
+    "effect": 898019,
+    "ru": "Корона Звёздной Бездны",
+    "en": "Crown of the Starry Abyss",
+    "bonus": "Все характеристики +10, урон +20%, максимум ОЗ +15%. Восстанавливает 2 ОК/с.",
+    "stats": "All attributes +10, damage +20%, max HP +15%. Restores 2 FP/s.",
+    "lore": "В пустоте, где исчез Астель, осталась лишь тонкая дуга звёзд.",
+    "story": "Where Astel vanished, a slender arc of stars remained."
+  }
+]

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Game, [switch]$VerifyOnly)
+param([string]$Game, [switch]$VerifyOnly, [switch]$Diagnose)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 function Get-BattleDigest([string]$path, [string]$algorithm = 'SHA256') {
@@ -108,9 +108,17 @@ if (-not $Game) { $Game = (Read-Host 'Enter the Elden Ring Game directory').Trim
 $Game = (Resolve-Path -LiteralPath $Game).Path
 if (-not (Test-Path -LiteralPath (Join-Path $Game 'eldenring.exe'))) {throw 'Choose the folder containing eldenring.exe.'}
 if ($root.StartsWith($Game,[StringComparison]::OrdinalIgnoreCase)) {throw 'Extract this project outside Game.'}
-$expected = 'B8CDAB84C0772F66811FDC5176A381877CA6657B37D420CC2C1562A90D63870E'
-if ((Get-BattleDigest (Join-Path $Game 'regulation.bin')) -ne $expected) {
-    throw 'This build supports the unmodified regulation 11730034 only. No changes made to Game.'
+$compatibility = Get-Content -LiteralPath (Join-Path $root 'GameData\11730034\Compatibility.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$issues = @()
+if ((Get-BattleDigest (Join-Path $Game 'regulation.bin')) -ne $compatibility.regulationSHA256) {
+    $issues += "Unsupported regulation.bin. Expected unmodified $($compatibility.version)."
+}
+if ((Get-BattleDigest (Join-Path $Game 'eldenring.exe')) -ne $compatibility.executableSHA256) {
+    $issues += "Unsupported eldenring.exe. Native modules require the verified $($compatibility.executableVersion) build."
+}
+if ($issues.Count) {
+    $issues | Set-Content -LiteralPath (Join-Path $work 'GreatBattle-Compatibility.log') -Encoding UTF8
+    throw (($issues -join ' ') + ' No changes made to Game.')
 }
 $env:GREAT_BATTLE_GAME = $Game
 $env:GREAT_BATTLE_OUTPUT = $outDir
@@ -131,7 +139,11 @@ try {
     if ($LASTEXITCODE -ne 0) {throw 'Compilation failed.'}
     Copy-Item -LiteralPath (Join-Path $Game 'oo2core_6_win64.dll') -Destination $build -Force
     Copy-Item -LiteralPath (Join-Path $smith 'Libs\libzstd.dll') -Destination $build -Force
-    if ($VerifyOnly) {
+    if ($Diagnose) {
+        & $dotnet (Join-Path $build 'battle.dll') diagnose
+        if ($LASTEXITCODE -ne 0) {throw 'Compatibility check failed. See work\GreatBattle-Compatibility.log'}
+        Write-Host 'Compatibility checks passed. See work\GreatBattle-Compatibility.log'
+    } elseif ($VerifyOnly) {
         & $dotnet (Join-Path $build 'battle.dll') verify
         if ($LASTEXITCODE -ne 0) {throw 'Verification failed.'}
     } else {

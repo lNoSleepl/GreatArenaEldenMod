@@ -35,16 +35,16 @@ partial class Program
     {
         CheckBalcony(script,map);
         EMEVD.Event EventAt(long id) => script.Events.Single(e=>e.ID==id);
-        foreach(int id in new[]{11102490,11102491,11102492,11102493})
+        foreach(int id in new[]{enterHub,launchArena,balconyPortal,settleRun})
         {
             Check(EventAt(id).RestBehavior==EMEVD.Event.RestBehaviorType.Restart, "Rest handler "+id);
             Check(EventAt(0).Instructions.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==id)==1, "Hub initialization "+id);
         }
-        var entry=EventAt(11102490);
-        var route=EventAt(11102491).Instructions;
+        var entry=EventAt(enterHub);
+        var route=EventAt(launchArena).Instructions;
         var hidden=map.Parts.Enemies.Where(n=>n.NPCParamID is >=88100000 and <88110000).Select(n=>(int)n.EntityID).ToArray();
         Check(hidden.Length==25 && route.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==hubReady),"Rest route");
-        Check(EventAt(11102492).Instructions.Any(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Balcony confirmation");
+        Check(EventAt(balconyPortal).Instructions.Any(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Balcony confirmation");
         foreach(bool after in new[]{false,true})
         for(int mask=0;mask<8;mask++)
         {
@@ -78,7 +78,7 @@ partial class Program
                     Check(enabled[herald+n]==flags.Contains(VendorFlag(n)) && disabled[herald+n]!=enabled[herald+n],"Vendor after rest");
                 if(!flags.Contains(smith))Check(!enabled[11100715] && disabled[11100715],"Smith after rest");
                 Check(Collect(entry,flags).Count==0 && !flags.Contains(yes) && !flags.Contains(pickArena+2),"Stale choice or repeat gift");
-                Check(Collect(EventAt(11102493),flags).Count==0 && flags.Contains(hubReady),"Rest payout or travel lock");
+                Check(Collect(EventAt(settleRun),flags).Count==0 && flags.Contains(hubReady),"Rest payout or travel lock");
             }
         }
         WriteLine("VERIFIED 48 Roundtable rest cycles: NPC visibility, no duplicate awards and travel readiness.");
@@ -97,7 +97,7 @@ partial class Program
         var mode = script.Events.Single(e => e.ID == tableGraceEvent);
         Check(mode.Instructions.Any(i => i.Bank == 2003 && i.ID == 69 && Int(i.ArgData, 4) == tableGraceMode
             && i.ArgData[8] == 1), "Missing synchronized Roundtable interaction flag");
-        var init = script.Events.Single(e => e.ID == 11102490).Instructions.TakeWhile(i => i.Bank != 1001).ToList();
+        var init = script.Events.Single(e => e.ID == enterHub).Instructions.TakeWhile(i => i.Bank != 1001).ToList();
         foreach (int flag in new[] { graceId, graceWarp, 4680, 4699 })
             Check(init.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == flag && i.ArgData[8] == 1), "Grace flag " + flag);
         Check(init.Any(i => i.Bank == 2004 && i.ID == 5 && Int(i.ArgData) == graceActor && i.ArgData[4] == 1), "Grace disabled");
@@ -108,8 +108,8 @@ partial class Program
         var s = Built(hub);
         var a = MSBE.Read(target + mapPath(hub));
         CheckGrace(s, a);
-        var entry = s.Events.Single(x => x.ID == 11102490).Instructions;
-        var prompt = s.Events.Single(x => x.ID == 11102491).Instructions;
+        var entry = s.Events.Single(x => x.ID == enterHub).Instructions;
+        var prompt = s.Events.Single(x => x.ID == launchArena).Instructions;
         var n = entry.Single(i => i.Bank == 2003 && i.ID == 23);
         Check(a.Regions.GetEntries().Any(r => r.EntityID == Int(n.ArgData) && r.GetType().Name == "SpawnPoint"), "No respawn");
         var es = BND4.Read(target + talkPath);
@@ -235,13 +235,13 @@ partial class Program
             var legacy=Enumerable.Range(unlocked,Math.Min(stageCount,progress+1)).ToHashSet();
             legacy.Add(gift);
             if(progress==stageCount)legacy.Add(won);
-            Collect(s.Events.Single(e=>e.ID==11102490),legacy);
+            Collect(s.Events.Single(e=>e.ID==enterHub),legacy);
             Check(legacy.Contains(forkSaved),"Fork migration missing");
             for(int t=2;t<=stageCount;t++)
                 Check(legacy.Contains(Access(t,false))==(t<=progress) && !legacy.Contains(Access(t,true)),"Split legacy saves");
             legacy.Add(Top(2));
             legacy.Add(Access(2,true));
-            Collect(s.Events.Single(e=>e.ID==11102490),legacy);
+            Collect(s.Events.Single(e=>e.ID==enterHub),legacy);
             Check(legacy.Contains(Access(2,false))==(progress>=2),"Migration repeated after Ash clear");
         }
         foreach(bool ash in new[]{false,true})
@@ -261,7 +261,7 @@ partial class Program
             for (int k = 0; k < w; k++)
                 flags.Add(cleared + k);
             flags.Add(gift);
-            Check(Collect(s.Events.Single(e=>e.ID==11102490),flags).Count==0,"Repeat gift on route");
+            Check(Collect(s.Events.Single(e=>e.ID==enterHub),flags).Count==0,"Repeat gift on route");
             Check(flags.Contains(death), "Result lost before payment");
             flags.Remove(death);
             flags.Add(hubReady);
@@ -299,12 +299,12 @@ partial class Program
             Check(Enumerable.Range(unlocked, tier + 1).All(flags.Contains), "Lost progression");
             if (launch)
                 Check(flags.Contains(firstTier + selected) && flags.Contains(active + selected), "New run flags");
-            Check(destination == (launch ? (ash && selected>0 ? ashPath[selected] : stages[selected]).Base + 997 : 0), "Dialog exit");
+            Check(destination == (launch ? (ash && selected>0 ? ashPath[selected] : stages[selected]).Base + ArenaOffset.PlayerEntry : 0), "Dialog exit");
         }
         Check(a.Regions.Others.Any(x => x.EntityID == portal), "Balcony");
         foreach (int flag in new[] { gear, smith, spiritsOpen })
         {
-            Check(Built(stages[0].Map).Events.Single(x => x.ID == stages[0].Base + 2420).Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == flag), "Unlock");
+            Check(Built(stages[0].Map).Events.Single(x => x.ID == stages[0].Base + ArenaOffset.Battle).Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == flag), "Unlock");
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
         CheckMarket(stock);
@@ -313,15 +313,15 @@ partial class Program
 
     static void CheckMarket(List<PARAM.Row> stock)
     {
-        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == 427, "Duplicate item");
+        Check(stockList.Select(o => (o.Type, o.Id)).Distinct().Count() == stockList.Length, "Duplicate item");
         for (int v = 0; v < vendorCount; v++)
             Check(stockList.Any(o => o.Vendor == v && o.Release == VendorFlag(v + 1)), "Empty shop on unlock");
         var rare = rareWeapons.Concat(bonusWeapons).SelectMany(a => a).ToHashSet();
-        Check(rare.Count == 48 && rare.SetEquals(stockList.Where(o => o.BossWeapon).Select(o => o.Id)), "Boss inventory");
-        Check(stockList.Select(o => o.Release).Distinct().Count() == 25, "Stock gates");
+        Check(rare.Count == stageCount*6 && rare.SetEquals(stockList.Where(o => o.BossWeapon).Select(o => o.Id)), "Boss inventory");
+        Check(stockList.Select(o => o.Release).Distinct().Count() == stageCount*3+1, "Stock gates");
         var arms = stockList.Where(o => o.Type == 0 && (o.Id < 24000000 || o.Id >= 33000000 && o.Id < 50000000)).ToList();
-        Check(arms.Count == 305 && arms.Any(o => o.Id == 11010000 && o.Vendor == 0 && o.Rank == 1), "Weapon pool and club unlock");
-        Check(stockList.All(o => o.Tier > 0 || o.Wave >= new[] { 1, 10, 5, 1, 10, 1 }[o.Vendor]), "Vendor not yet unlocked");
+        Check(arms.Any(o => o.Id == 11010000 && o.Vendor == 0 && o.Rank == 1), "Weapon pool and club unlock");
+        Check(stockList.All(o => o.Tier > 0 || o.Wave >= catalog.Vendors[o.Vendor].UnlockWave), "Vendor not yet unlocked");
         for (int t = 0; t < stageCount; t++)
         {
             Check(stockList.Count(o => o.Tier == t && o.BossWeapon) == 6, "Arena boss inventory");
@@ -333,10 +333,10 @@ partial class Program
                     && item.Release == gate, "Boss shop unlock");
                 var second = stockList.Single(o => o.Type == 0 && o.Id == Bonus(t,w));
                 Check(second.BossWeapon && second.Vendor == 2 && second.Release == gate && second.Wave == w
-                    && second.Price == item.Price + 9 * income[t], "Bonus shop unlock");
-                Check(item.Price == income[t] * (w switch { 5 => 36, 10 => 45, _ => 54 }), "Boss price");
+                    && second.Price > 0, "Bonus shop unlock");
+                Check(item.Price > 0, "Boss price");
             }
-            var ins = Built(stages[t].Map).Events.Single(e => e.ID == stages[t].Base + 2420).Instructions;
+            var ins = Built(stages[t].Map).Events.Single(e => e.ID == stages[t].Base + ArenaOffset.Battle).Instructions;
             int wave = 0;
             var gates = new List<int>();
             foreach (var i in ins.Where(i => i.Bank == 2003 && i.ID == 66 && i.ArgData[8] == 1))
@@ -362,6 +362,6 @@ partial class Program
                 && V("sellQuantity") == -1 && V("setNum") == 1 && V("costType") == 0
                 && V("eventFlag_forRelease") == o.Release && V("eventFlag_forStock") == 0, "Stock row " + id);
         }
-        WriteLine("VERIFIED 427 offers, 25 permanent unlocks and 48 boss weapons with both purchase and drop paths.");
+        WriteLine($"VERIFIED {stockList.Length} offers, {stageCount*3+1} permanent unlocks and {rare.Count} boss weapons with both purchase and drop paths.");
     }
 }

@@ -1,0 +1,787 @@
+{
+  "er.baleful_shadow": {
+    "map": "m12_01_00_00",
+    "param": 20108562,
+    "think": 20108500
+  },
+  "er.beast_clergyman": {
+    "map": "m13_00_00_00",
+    "param": 21100072,
+    "think": 21100000
+  },
+  "er.omen": {
+    "map": "m30_06_00_00",
+    "param": 21401120,
+    "think": 21401000
+  },
+  "er.giant_crab": {
+    "map": "m12_02_00_00",
+    "param": 22700064,
+    "think": 22700200
+  },
+  "er.crab": {
+    "map": "m12_02_00_00",
+    "param": 22710064,
+    "think": 22710000
+  },
+  "er.crystal_crab": {
+    "map": "m14_00_00_00",
+    "param": 22740024,
+    "think": 22740200
+  },
+  "er.moon_crab": {
+    "map": "m14_00_00_00",
+    "param": 22750024,
+    "think": 22750020
+  },
+  "er.giant_death_crab": {
+    "map": "m60_39_43_00",
+    "param": 22760020,
+    "think": 22760000
+  },
+  "er.albinauric_archer": {
+    "map": "m60_48_57_00",
+    "param": 31700052,
+    "think": 31700000
+  },
+  "er.albinauric_wolf": {
+    "map": "m60_35_50_00",
+    "param": 31800021,
+    "think": 31800020
+  },
+  "er.nox_monk": {
+    "map": "m12_01_00_00",
+    "param": 33001062,
+    "think": 33100000
+  },
+  "er.crystalian": {
+    "map": "m60_33_41_00",
+    "param": 33500022,
+    "think": 33500000
+  },
+  "er.ancestral_follower": {
+    "map": "m60_37_47_00",
+    "param": 33600020,
+    "think": 33600000
+  },
+  "er.ancestral_follower_shaman": {
+    "map": "m12_02_00_00",
+    "param": 33700065,
+    "think": 33700000
+  },
+  "er.misbegotten": {
+    "map": "m30_12_00_00",
+    "param": 34500030,
+    "think": 34500000
+  },
+  "er.albinauric": {
+    "map": "m12_05_00_00",
+    "param": 34703068,
+    "think": 34703000
+  },
+  "er.large_albinauric": {
+    "map": "m12_05_00_00",
+    "param": 34715268,
+    "think": 34705052
+  },
+  "er.large_skeleton_spear": {
+    "map": "m60_38_52_00",
+    "param": 35000032,
+    "think": 35000000
+  },
+  "er.skeleton_sword_and_shield": {
+    "map": "m30_11_00_00",
+    "param": 35100110,
+    "think": 35100100
+  },
+  "er.godskin_apostle": {
+    "map": "m60_42_55_00",
+    "param": 35600030,
+    "think": 35600900
+  },
+  "er.godskin_noble": {
+    "map": "m34_11_00_00",
+    "param": 35700028,
+    "think": 35700000
+  },
+  "er.alabaster_lord": {
+    "map": "m60_43_35_00",
+    "param": 36000010,
+    "think": 36000000
+  },
+  "er.oracle_envoy": {
+    "map": "m11_00_00_00",
+    "param": 36100034,
+    "think": 36100000
+  },
+  "er.oracle_envoy_large": {
+    "map": "m15_00_00_00",
+    "param": 36200054,
+    "think": 36200000
+  },
+  "er.oracle_envoy_giant": {
+    "map": "m15_00_00_00",
+    "param": 36300054,
+    "think": 36300000
+  },
+  "er.commoner": {
+    "map": "m10_00_00_00",
+    "param": 36600014,
+    "think": 36600000
+  },
+  "er.putrid_corpse": {
+    "map": "m60_41_33_00",
+    "param": 36610012,
+    "think": 36610000
+  },
+  "er.putrid_corpse_large": {
+    "map": "m60_46_40_00",
+    "param": 36626040,
+    "think": 36620000
+  },
+  "er.cemetery_shade": {
+    "map": "m30_09_00_00",
+    "param": 36640032,
+    "think": 36640000
+  },
+  "er.depraved_perfumer": {
+    "map": "m60_39_54_00",
+    "param": 37000031,
+    "think": 37000000
+  },
+  "er.perfumer": {
+    "map": "m11_00_00_00",
+    "param": 37010034,
+    "think": 37010000
+  },
+  "er.glintstone_sorcerer": {
+    "map": "m14_00_00_00",
+    "param": 37020024,
+    "think": 37020000
+  },
+  "er.page": {
+    "map": "m11_00_00_00",
+    "param": 37030034,
+    "think": 37030000
+  },
+  "er.battlemage": {
+    "map": "m31_06_00_00",
+    "param": 37040020,
+    "think": 37040000
+  },
+  "er.graven_school": {
+    "map": "m60_49_56_00",
+    "param": 37300052,
+    "think": 37300000
+  },
+  "er.clayman": {
+    "map": "m12_01_00_00",
+    "param": 37500060,
+    "think": 37500100
+  },
+  "er.kindred_of_rot": {
+    "map": "m15_00_00_00",
+    "param": 38100056,
+    "think": 38100000
+  },
+  "er.marionette_soldier": {
+    "map": "m14_00_00_00",
+    "param": 38500024,
+    "think": 38500000
+  },
+  "er.avionette_soldier": {
+    "map": "m32_05_00_00",
+    "param": 38600030,
+    "think": 38600000
+  },
+  "er.fire_monk": {
+    "map": "m60_52_55_00",
+    "param": 39000050,
+    "think": 39000000
+  },
+  "er.blackflame_monk": {
+    "map": "m16_00_00_00",
+    "param": 39010038,
+    "think": 39010000
+  },
+  "er.fire_prelate": {
+    "map": "m30_17_00_00",
+    "param": 39100150,
+    "think": 39100100
+  },
+  "er.man_serpent": {
+    "map": "m16_00_00_00",
+    "param": 39502038,
+    "think": 39502000
+  },
+  "er.azula_beastman": {
+    "map": "m13_00_00_00",
+    "param": 39700072,
+    "think": 39700000
+  },
+  "er.revenant_follower": {
+    "map": "m60_34_46_00",
+    "param": 40000020,
+    "think": 40000000
+  },
+  "er.royal_revenant": {
+    "map": "m15_00_00_00",
+    "param": 40208056,
+    "think": 40200000
+  },
+  "er.fire_slug": {
+    "map": "m16_00_00_00",
+    "param": 40401038,
+    "think": 40400000
+  },
+  "er.giant_rat": {
+    "map": "m10_00_00_00",
+    "param": 40900014,
+    "think": 40900000
+  },
+  "er.demi_human": {
+    "map": "m60_43_34_00",
+    "param": 41000012,
+    "think": 41000000
+  },
+  "er.demi_human_large": {
+    "map": "m31_09_00_00",
+    "param": 41010032,
+    "think": 41010000
+  },
+  "er.demi_human_chief": {
+    "map": "m60_37_52_00",
+    "param": 41200032,
+    "think": 41200100
+  },
+  "er.demi_human_queen": {
+    "map": "m31_09_00_00",
+    "param": 41301932,
+    "think": 41301000
+  },
+  "er.basilisk_shaded_castle": {
+    "map": "m60_39_54_00",
+    "param": 41500031,
+    "think": 41500000
+  },
+  "er.large_stray_stormveil_castle": {
+    "map": "m10_00_00_00",
+    "param": 41600014,
+    "think": 41600000
+  },
+  "er.stray": {
+    "map": "m60_44_33_00",
+    "param": 41610012,
+    "think": 41610000
+  },
+  "er.large_azula_stray": {
+    "map": "m13_00_00_00",
+    "param": 41620072,
+    "think": 41620000
+  },
+  "er.azula_stray": {
+    "map": "m13_00_00_00",
+    "param": 41630072,
+    "think": 41630000
+  },
+  "er.bloodbane_stray_large": {
+    "map": "m60_40_53_00",
+    "param": 41640830,
+    "think": 41640000
+  },
+  "er.bloodbane_stray": {
+    "map": "m12_05_00_00",
+    "param": 41650068,
+    "think": 41650000
+  },
+  "er.rotten_stray_large": {
+    "map": "m60_47_38_00",
+    "param": 41660040,
+    "think": 41660000
+  },
+  "er.rotten_stray": {
+    "map": "m60_47_38_00",
+    "param": 41670040,
+    "think": 41670000
+  },
+  "er.putrid_flesh": {
+    "map": "m60_40_53_00",
+    "param": 41700130,
+    "think": 41700000
+  },
+  "er.spirit_jellyfish": {
+    "map": "m12_02_00_00",
+    "param": 41800065,
+    "think": 41800000
+  },
+  "er.bat": {
+    "map": "m10_00_00_00",
+    "param": 42000014,
+    "think": 42000100
+  },
+  "er.warhawk": {
+    "map": "m13_00_00_00",
+    "param": 42102072,
+    "think": 42100000
+  },
+  "er.land_octopus": {
+    "map": "m12_02_00_00",
+    "param": 42200064,
+    "think": 42200000
+  },
+  "er.small_land_octopus": {
+    "map": "m12_02_00_00",
+    "param": 42300064,
+    "think": 42300000
+  },
+  "er.fingercreeper": {
+    "map": "m60_50_53_00",
+    "param": 42405050,
+    "think": 42400000
+  },
+  "er.small_fingercreeper": {
+    "map": "m60_35_50_00",
+    "param": 42500021,
+    "think": 42500000
+  },
+  "er.erdtree_burial_watchdog": {
+    "map": "m30_17_00_00",
+    "param": 42604150,
+    "think": 42600200
+  },
+  "er.elder_lion": {
+    "map": "m60_51_36_00",
+    "param": 42700041,
+    "think": 42700040
+  },
+  "er.giant_ant": {
+    "map": "m12_01_00_00",
+    "param": 42800060,
+    "think": 42800000
+  },
+  "er.giant_ant_skull_plate": {
+    "map": "m12_01_00_00",
+    "param": 42810062,
+    "think": 42800000
+  },
+  "er.bloodhound_knight": {
+    "map": "m16_00_00_00",
+    "param": 42900138,
+    "think": 42900000
+  },
+  "er.raya_lucaria_soldier": {
+    "map": "m60_35_50_00",
+    "param": 43120321,
+    "think": 43120020
+  },
+  "er.leyndell_soldier": {
+    "map": "m11_00_00_00",
+    "param": 43130034,
+    "think": 43130000
+  },
+  "er.radahn_soldier": {
+    "map": "m34_13_00_00",
+    "param": 43143242,
+    "think": 43143000
+  },
+  "er.mausoleum_soldier": {
+    "map": "m60_36_47_00",
+    "param": 43150320,
+    "think": 43150000
+  },
+  "er.haligtree_soldier": {
+    "map": "m15_00_00_00",
+    "param": 43160356,
+    "think": 43160000
+  },
+  "er.vulgar_militia": {
+    "map": "m31_21_00_00",
+    "param": 43210040,
+    "think": 43210000
+  },
+  "er.godrick_knight": {
+    "map": "m60_42_39_00",
+    "param": 43510010,
+    "think": 43510000
+  },
+  "er.cuckoo_knight": {
+    "map": "m60_37_49_00",
+    "param": 43520020,
+    "think": 43520000
+  },
+  "er.leyndell_knight": {
+    "map": "m11_00_00_00",
+    "param": 43530034,
+    "think": 43530000
+  },
+  "er.redmane_knight": {
+    "map": "m30_16_00_00",
+    "param": 43540342,
+    "think": 43540210
+  },
+  "er.mausoleum_knight": {
+    "map": "m12_03_00_00",
+    "param": 43551166,
+    "think": 43551000
+  },
+  "er.haligtree_knight": {
+    "map": "m15_00_00_00",
+    "param": 43561556,
+    "think": 43561000
+  },
+  "er.raya_lucaria_foot_soldier": {
+    "map": "m60_37_49_00",
+    "param": 43722020,
+    "think": 43720000
+  },
+  "er.leyndell_foot_soldier": {
+    "map": "m11_00_00_00",
+    "param": 43730534,
+    "think": 43730000
+  },
+  "er.radahn_foot_soldier": {
+    "map": "m60_51_36_00",
+    "param": 43741841,
+    "think": 43740400
+  },
+  "er.mausoleum_foot_soldier": {
+    "map": "m60_47_57_00",
+    "param": 43751052,
+    "think": 43750100
+  },
+  "er.haligtree_foot_soldier": {
+    "map": "m15_00_00_00",
+    "param": 43761756,
+    "think": 43760200
+  },
+  "er.highwayman": {
+    "map": "m31_00_00_00",
+    "param": 43770012,
+    "think": 43770012
+  },
+  "er.starcaller": {
+    "map": "m60_45_33_00",
+    "param": 43800012,
+    "think": 43800000
+  },
+  "er.guilty": {
+    "map": "m60_52_55_00",
+    "param": 43810250,
+    "think": 43810000
+  },
+  "er.stonedigger": {
+    "map": "m32_11_00_00",
+    "param": 43820052,
+    "think": 43820000
+  },
+  "er.glintstone_digger": {
+    "map": "m32_02_00_00",
+    "param": 43830020,
+    "think": 43830000
+  },
+  "er.large_glintstone_digger": {
+    "map": "m32_02_00_00",
+    "param": 43840020,
+    "think": 43840000
+  },
+  "er.disciple_of_rot": {
+    "map": "m31_07_00_00",
+    "param": 43850032,
+    "think": 43850000
+  },
+  "er.giant_crayfish": {
+    "map": "m35_00_00_00",
+    "param": 44200035,
+    "think": 44200000
+  },
+  "er.abductor_virgin": {
+    "map": "m16_00_00_00",
+    "param": 44700038,
+    "think": 44700000
+  },
+  "er.rotten_miranda_sprout": {
+    "map": "m15_00_00_00",
+    "param": 44830054,
+    "think": 44830000
+  },
+  "er.living_jar_warrior_stormveil_castle": {
+    "map": "m10_00_00_00",
+    "param": 44907014,
+    "think": 44900000
+  },
+  "er.living_jar": {
+    "map": "m60_35_50_00",
+    "param": 44910021,
+    "think": 44910000
+  },
+  "er.giant_dog": {
+    "map": "m60_47_39_00",
+    "param": 45502000,
+    "think": 45500200
+  },
+  "er.giant_crow": {
+    "map": "m60_47_38_00",
+    "param": 45600000,
+    "think": 45600000
+  },
+  "er.bloodbane_giant_crow": {
+    "map": "m12_05_00_00",
+    "param": 45610068,
+    "think": 45610010
+  },
+  "er.wormface": {
+    "map": "m13_00_00_00",
+    "param": 45701072,
+    "think": 45700200
+  },
+  "er.great_wormface": {
+    "map": "m13_00_00_00",
+    "param": 45801072,
+    "think": 45800000
+  },
+  "er.troll": {
+    "map": "m60_42_38_00",
+    "param": 46000010,
+    "think": 46000000
+  },
+  "er.carian_troll_knight": {
+    "map": "m60_34_46_00",
+    "param": 46010120,
+    "think": 46010000
+  },
+  "er.snowfield_troll": {
+    "map": "m60_50_53_00",
+    "param": 46020050,
+    "think": 46020000
+  },
+  "er.stonedigger_troll_boss": {
+    "map": "m32_01_00_00",
+    "param": 46030910,
+    "think": 46030100
+  },
+  "er.astel_stars_of_darkness_snowfield_mine": {
+    "map": "m32_11_00_00",
+    "param": 46200952,
+    "think": 46200200
+  },
+  "er.runebear": {
+    "map": "m12_03_00_00",
+    "param": 46300766,
+    "think": 46300000
+  },
+  "er.dragonkin_soldier_lake_of_rot": {
+    "map": "m12_01_00_00",
+    "param": 46500262,
+    "think": 46500200
+  },
+  "er.full_grown_fallingstar_beast": {
+    "map": "m60_36_54_00",
+    "param": 46800032,
+    "think": 46800930
+  },
+  "er.grafted_scion": {
+    "map": "m10_00_00_00",
+    "param": 46900014,
+    "think": 46900000
+  },
+  "er.gargoyle": {
+    "map": "m11_00_00_00",
+    "param": 47702034,
+    "think": 47702000
+  },
+  "er.putrid_avatar": {
+    "map": "m15_00_00_00",
+    "param": 48110056,
+    "think": 48110000
+  },
+  "er.magma_wyrm": {
+    "map": "m16_00_00_00",
+    "param": 49100038,
+    "think": 49100000
+  },
+  "er.death_bird_limgrave": {
+    "map": "m60_42_38_00",
+    "param": 49800010,
+    "think": 49800100
+  },
+  "er.fallen_hawks_soldier_siofra_river_nokron": {
+    "map": "m12_07_00_00",
+    "param": 70003165,
+    "think": 70003100
+  },
+  "er.ancient_hero": {
+    "map": "m60_49_53_00",
+    "param": 71000150,
+    "think": 71000051
+  },
+  "er.wandering_noble": {
+    "map": "m18_00_00_00",
+    "param": 43000006,
+    "think": 43000006
+  },
+  "er.godrick_foot_soldier": {
+    "map": "m60_42_38_00",
+    "param": 43710010,
+    "think": 43710000
+  },
+  "er.rat": {
+    "map": "m10_00_00_00",
+    "param": 40800014,
+    "think": 40800000
+  },
+  "er.godrick_soldier": {
+    "map": "m18_00_00_00",
+    "param": 43111306,
+    "think": 43110200
+  },
+  "er.soldier_of_godrick": {
+    "map": "m18_00_00_00",
+    "param": 43113906,
+    "think": 43113900
+  },
+  "er.noble_sorcerer": {
+    "map": "m60_11_09_02",
+    "param": 43002010,
+    "think": 43002500
+  },
+  "er.exile_soldier": {
+    "map": "m10_00_00_00",
+    "param": 30003214,
+    "think": 30003000
+  },
+  "er.imp": {
+    "map": "m18_00_00_00",
+    "param": 30800007,
+    "think": 30800000
+  },
+  "er.kaiden_sellsword": {
+    "map": "m60_43_38_00",
+    "param": 40500010,
+    "think": 40500000
+  },
+  "er.large_exile": {
+    "map": "m10_00_00_00",
+    "param": 30200014,
+    "think": 30200800
+  },
+  "er.mad_pumpkin_head": {
+    "map": "m60_43_39_00",
+    "param": 43401110,
+    "think": 43401200
+  },
+  "er.wolf": {
+    "map": "m31_17_00_00",
+    "param": 40700010,
+    "think": 40703000
+  },
+  "er.white_wolf": {
+    "map": "m31_17_00_00",
+    "param": 40710010,
+    "think": 40703000
+  },
+  "er.red_wolf": {
+    "map": "m12_02_00_00",
+    "param": 31810065,
+    "think": 31810000
+  },
+  "er.leonine_misbegotten": {
+    "map": "m11_00_00_00",
+    "param": 34600034,
+    "think": 34600020
+  },
+  "er.guardian": {
+    "map": "m11_00_00_00",
+    "param": 36500034,
+    "think": 36500000
+  },
+  "er.crucible_knight": {
+    "map": "m10_00_00_00",
+    "param": 25000014,
+    "think": 25000050
+  },
+  "er.erdtree_avatar": {
+    "map": "m11_00_00_00",
+    "param": 48100034,
+    "think": 48100000
+  },
+  "er.omenkiller": {
+    "map": "m11_00_00_00",
+    "param": 48208034,
+    "think": 48200000
+  },
+  "er.sanguine_noble": {
+    "map": "m12_05_00_00",
+    "param": 35500068,
+    "think": 35500000
+  },
+  "er.black_knife_assassin": {
+    "map": "m11_00_00_00",
+    "param": 21000034,
+    "think": 21000000
+  },
+  "er.bell_bearing_hunter": {
+    "map": "m60_42_38_00",
+    "param": 31000010,
+    "think": 31001000
+  },
+  "er.cleanrot_knight": {
+    "map": "m15_00_00_00",
+    "param": 38000056,
+    "think": 38000000
+  },
+  "er.ulcerated_tree_spirit": {
+    "map": "m10_00_00_00",
+    "param": 46400014,
+    "think": 46400000
+  },
+  "er.banished_knight": {
+    "map": "m10_00_00_00",
+    "param": 30102014,
+    "think": 30102000
+  },
+  "er.grave_warden_duelist": {
+    "map": "m11_00_00_00",
+    "param": 34000034,
+    "think": 34000000
+  },
+  "er.large_skeleton_crossbow": {
+    "map": "m60_38_52_00",
+    "param": 35001032,
+    "think": 35001000
+  },
+  "er.skeleton_bow": {
+    "map": "m30_05_00_00",
+    "param": 35102020,
+    "think": 35102010
+  },
+  "er.mausoleum_knight_2": {
+    "map": "m12_03_00_00",
+    "param": 43552066,
+    "think": 43552100
+  },
+  "er.fallen_hawks_soldier_siofra_river_nokron_2": {
+    "map": "m12_07_00_00",
+    "param": 70001065,
+    "think": 70001000
+  },
+  "er.fallen_hawks_soldier_siofra_river_nokron_3": {
+    "map": "m12_07_00_00",
+    "param": 70002065,
+    "think": 70002000
+  },
+  "er.crystalian_2": {
+    "map": "m60_35_42_00",
+    "param": 33501020,
+    "think": 33501000
+  },
+  "er.nox_swordstress": {
+    "map": "m12_01_00_00",
+    "param": 33000062,
+    "think": 33000000
+  },
+  "er.nox_nightmaiden": {
+    "map": "m12_02_00_00",
+    "param": 33002065,
+    "think": 33101000
+  }
+}

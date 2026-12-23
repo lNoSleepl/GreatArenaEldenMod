@@ -1,0 +1,118 @@
+{
+  "herald": {
+    "ru": "Глашатай · Великая битва",
+    "en": "Herald · The Great Battle"
+  },
+  "armorer": {
+    "ru": "Оружейник · Оружие и броня",
+    "en": "Armorer · Arms and armor"
+  },
+  "keeper": {
+    "ru": "Хранитель праха · Пепел и духи",
+    "en": "Ash Keeper · Arts and spirits"
+  },
+  "collector": {
+    "ru": "Коллекционер · Оружие боссов",
+    "en": "Collector · Boss weapons"
+  },
+  "tutor": {
+    "ru": "Наставник · Заклинания",
+    "en": "Tutor · Spells and catalysts"
+  },
+  "jeweler": {
+    "ru": "Ювелир · Талисманы",
+    "en": "Jeweler · Talismans"
+  },
+  "memory": {
+    "ru": "Хранитель памяти · Путь памяти",
+    "en": "Keeper of Memory · Path of Memory"
+  },
+  "ash": {
+    "ru": "Вестник пепла · Путь пепла",
+    "en": "Ash Envoy · Path of Ash"
+  },
+  "merchant": {
+    "ru": "Торговец · Расходники и камни",
+    "en": "Merchant · Supplies and stones"
+  },
+  "buy": {
+    "ru": "Купить предметы",
+    "en": "Purchase items"
+  },
+  "highest": {
+    "ru": "Забег с последней открытой арены",
+    "en": "Run from highest unlocked arena"
+  },
+  "returnToHerald": {
+    "ru": "Глашатай ждёт у места прибытия. Поговори с ним.",
+    "en": "Speak to the Herald where you arrived."
+  },
+  "partyWait": {
+    "ru": "Ожидание группы на арене · до {seconds} секунд",
+    "en": "Waiting for the party to arrive · up to {seconds} seconds"
+  },
+  "partyMissing": {
+    "ru": "Группа не собралась. Возвращение за Круглый стол без поражения",
+    "en": "Party incomplete. Returning to Roundtable Hold without a defeat"
+  },
+  "challenge": {
+    "ru": "Ты возомнил себя богом, Так покажи на что способен",
+    "en": "You fancy yourself a god. Show me what you can do."
+  },
+  "triumph": {
+    "ru": "Ты реально достиг сил превосходящие силы богов",
+    "en": "You truly have attained power beyond that of the gods."
+  },
+  "title": {
+    "ru": "GREAT BATTLE\nЗа пределами божественного",
+    "en": "GREAT BATTLE\nBeyond Divinity"
+  },
+  "author": {
+    "ru": "Автор модификации\nlNoSleepl",
+    "en": "Mod by\nlNoSleepl"
+  },
+  "credits": {
+    "ru": "Мир и персонажи ELDEN RING\nFromSoftware",
+    "en": "World and characters of ELDEN RING\nFromSoftware"
+  },
+  "end": {
+    "ru": "Конец\nСпасибо за игру",
+    "en": "The End\nThank you for playing"
+  },
+  "clear": {
+    "ru": "Арена пройдена. Возвращение в Круглый стол",
+    "en": "Arena cleared. Returning to Roundtable Hold"
+  },
+  "depart": {
+    "ru": "Переход через 3 секунды. Отойдите для отмены.",
+    "en": "Travel in 3 seconds. Step away to cancel."
+  },
+  "unlockBasic": {
+    "ru": "Открыты Оружейник, Наставник и Торговец",
+    "en": "Armorer, Tutor and Merchant unlocked"
+  },
+  "unlockSmith": {
+    "ru": "Открыты Коллекционер и кузнец Хью",
+    "en": "Collector and Hewg unlocked"
+  },
+  "unlockAshes": {
+    "ru": "Открыты Хранитель праха и Ювелир",
+    "en": "Ash Keeper and Jeweler unlocked"
+  },
+  "welcome": {
+    "ru": "Благодать в центре стола  |  Выбор арены у Глашатая",
+    "en": "Grace at the table  |  Speak to the Herald to fight"
+  },
+  "pathComplete": {
+    "ru": "Последняя арена пути пройдена. Возвращение за Круглый стол.",
+    "en": "Path complete. Returning to Roundtable Hold."
+  },
+  "nextArena": {
+    "ru": "Арена пройдена. Следующая арена открыта!",
+    "en": "Arena cleared. Next arena unlocked!"
+  },
+  "noWaves": {
+    "ru": "Ни одной волны не пройдено.",
+    "en": "No waves cleared."
+  }
+}

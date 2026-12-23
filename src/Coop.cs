@@ -5,7 +5,6 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 partial class Program
 {
     static string party => target + "../coop/";
-    const int shared = 11102200;
     static void Net(int id, int on = 1) => I(2003, 69, B(0), id, B(on));
     static void ToGuest(int label) => I(1003, 105, B(label), (sbyte)1);
     static void HostOnly() => I(1003, 6, B(0), (sbyte)1);
@@ -31,15 +30,12 @@ partial class Program
     }
     // Remember the expected number before the loading screen. Keep these
     // separate from Hardcore's original-party snapshot used for wipe detection.
-    const int expectedGuests=11100592, arrivalCancelled=11100595;
     // Readiness is latched until the next departure, including reloads.
-    const int partyReady=11100596, revealWave=11102510;
-    static int ArrivalZone(Arena d)=>d.Base+4840;
+    static int ArrivalZone(Arena d)=>d.Base + ArenaOffset.ArrivalZone;
 
     // Read-only diagnostics consume these markers. Gameplay never waits on them.
     // 11100610..641: host's four octal digits, refreshed before each arena.
     // 11102540..575, 11102630..649, 11102690..764: local observations, see CoopLog.c.
-    const int traceKey=11100610, trace=11102630, traceSlot=11102540, traceWave=11102690;
     static void TraceKey()
     {
         I(2003,63,traceKey,traceKey+31,B(0));
@@ -55,7 +51,7 @@ partial class Program
     {
         // An independent observer per selected spawn slot. Never delay AI or
         // the kill gate if a peer doesn't see the NPC enter combat.
-        New(script,d.Base+2490,false);
+        New(script,d.Base + ArenaOffset.Monitor,false);
         LocalEvent();
         void Arg(int target,int source)=>ev.Parameters.Add(new EMEVD.Parameter(ev.Instructions.Count,target,source,4));
         Arg(4,4);
@@ -94,14 +90,14 @@ partial class Program
     }
     static void ArrivalEvents(EMEVD s,Arena d,Event ctor)
     {
-        int at=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2420);
+        int at=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base + ArenaOffset.Battle);
         Check(at>=0,"Missing co-op combat initializer");
         for(int j=0;j<3;j++)
-            ctor.Instructions.Insert(at+j,new Inst(2000,0,new object[]{0,d.Base+2427+j,0}));
+            ctor.Instructions.Insert(at+j,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Arrival+j,0}));
 
         // Poll both client count and native all-player presence. Empty slots
         // during loading must not be mistaken for a solo run.
-        New(s,d.Base+2427,false);
+        New(s,d.Base + ArenaOffset.Arrival,false);
         HostOnly();
         Flag(trace+9,0);
         Wait(0.25f);
@@ -129,12 +125,12 @@ partial class Program
         Net(partyReady);
         Stop();
 
-        New(s,d.Base+2428,false);
+        New(s,d.Base + ArenaOffset.Timeout,false);
         HostOnly();
         // Retire the timer when the gate opens, even if the next arena
         // resets partyReady while this map is unloading.
         IfFlag(partyReady,1,-1);
-        I(1,0,(sbyte)-1,90f);
+        I(1,0,(sbyte)-1,Content.Online.ArrivalSeconds);
         I(0,0,(sbyte)0,B(1),(sbyte)-1);
         EndIf(partyReady);
         EndIf(arrivalCancelled);
@@ -146,8 +142,8 @@ partial class Program
         Save();
         Stop();
 
-        ctor.Instructions.Insert(at,new Inst(2000,0,new object[]{0,d.Base+2489,0}));
-        New(s,d.Base+2489,false);
+        ctor.Instructions.Insert(at,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Trace,0}));
+        New(s,d.Base + ArenaOffset.Trace,false);
         LocalEvent();
         Reset(trace,trace+19);
         Reset(traceSlot,traceSlot+35);
@@ -157,7 +153,7 @@ partial class Program
         Flag(trace+1);
         Flag(trace+10+Tier(d));
         Stop();
-        New(s,d.Base+2429,false);
+        New(s,d.Base + ArenaOffset.Cancel,false);
         LocalEvent();
         IfFlag(arrivalCancelled);
         EndIf(partyReady);
@@ -171,14 +167,14 @@ partial class Program
     static void CoopLobby()
     {
         var s = Built(hub);
-        New(s,11102487);
+        New(s,traceHub);
         LocalEvent();
         Reset(trace,trace+19);
         Reset(traceSlot,traceSlot+35);
         Reset(traceWave,traceWave+74);
         Flag(trace+2);
         Stop();
-        var settle = s.Events.Single(x => x.ID == 11102493);
+        var settle = s.Events.Single(x => x.ID == settleRun);
         // Only the host requests the bundle. The native award command includes clients.
         foreach (var i in settle.Instructions)
         {
@@ -190,8 +186,8 @@ partial class Program
                 Share(i);
         }
         Prefix(settle, () => { HostOnly(); Wait(2.0f); });
-        Prefix(s.Events.Single(x => x.ID == 11102492), HostOnly);
-        var lobby = s.Events.Single(x => x.ID == 11102491);
+        Prefix(s.Events.Single(x => x.ID == balconyPortal), HostOnly);
+        var lobby = s.Events.Single(x => x.ID == launchArena);
         foreach (var i in lobby.Instructions)
         {
             if (i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == yes)
@@ -200,7 +196,7 @@ partial class Program
         }
         // Insert after the host accepts the destination, before publishing active.
         var travel=lobby.Instructions.ToList();
-        Rebuild(s,11102491);
+        Rebuild(s,launchArena);
         ToGuest(9);
         foreach(var i in travel)
         {
@@ -217,7 +213,7 @@ partial class Program
         for (int t = 0; t < stageCount; t++)
         {
             Label(10 + t);
-            I(2003, 23, 11102020);
+            I(2003, 23, tableSpawn);
             Wait(0.25f);
             WarpPath(t);
         }
@@ -256,9 +252,9 @@ partial class Program
         if(t==0)
         {
             // A surviving member can speak when the host is spectating.
-            int insert=zero.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2420);
-            zero.Instructions.Insert(insert,new Inst(2000,0,new object[]{0,d.Base+2486,0}));
-            New(s,d.Base+2486,false);
+            int insert=zero.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base + ArenaOffset.Battle);
+            zero.Instructions.Insert(insert,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Relay,0}));
+            New(s,d.Base + ArenaOffset.Relay,false);
             LocalEvent();
             IfFlag(leaveCourt);
             Net(courtReturn);
@@ -266,14 +262,14 @@ partial class Program
         }
         TraceActor(s,d);
         ArrivalEvents(s,d,zero);
-        var watcher = s.Events.Single(x => x.ID == d.Base + 2421);
+        var watcher = s.Events.Single(x => x.ID == d.Base + ArenaOffset.Watch);
         // A downed host can spectate. Seamless handles the party wipe and respawn.
         foreach (var i in watcher.Instructions)
             Share(i);
         Prefix(watcher, ()=>{HostOnly();IfFlag(partyReady);});
-        var fight = s.Events.Single(x => x.ID == d.Base + 2420);
+        var fight = s.Events.Single(x => x.ID == d.Base + ArenaOffset.Battle);
         var code = fight.Instructions.ToList();
-        Rebuild(s, d.Base + 2420);
+        Rebuild(s, d.Base + ArenaOffset.Battle);
         Msg(msg+66);
         IfFlag(partyReady);
         Flag(trace+3);
@@ -353,24 +349,24 @@ partial class Program
         CheckGrace(s, MSBE.Read(party + mapPath(hub)));
         Check(File.ReadAllBytes(target + graceTalk).SequenceEqual(File.ReadAllBytes(party + graceTalk)), "Party grace dialogue");
         Check(File.ReadAllBytes(target + talkPath).SequenceEqual(File.ReadAllBytes(party + talkPath)), "Party level-up dialogue");
-        var awards = s.Events.Single(e => e.ID == 11102493).Instructions;
+        var awards = s.Events.Single(e => e.ID == settleRun).Instructions;
         Check(awards[0].Bank == 1003 && awards[0].ID == 6 && awards[0].ArgData[1] == 1, "Host payout guard");
-        Check(!awards.Any(i => i.Bank == 2003 && i.ID == 4) && awards.Count(i => i.Bank == 2003 && i.ID == 36) == Built(hub).Events.Single(e => e.ID == 11102493).Instructions.Count(i => i.Bank == 2003 && i.ID == 4), "Party rewards");
-        var lobby = s.Events.Single(e => e.ID == 11102491).Instructions;
+        Check(!awards.Any(i => i.Bank == 2003 && i.ID == 4) && awards.Count(i => i.Bank == 2003 && i.ID == 36) == Built(hub).Events.Single(e => e.ID == settleRun).Instructions.Count(i => i.Bank == 2003 && i.ID == 4), "Party rewards");
+        var lobby = s.Events.Single(e => e.ID == launchArena).Instructions;
         foreach (var (t,d) in Battles())
         {
             s = EMEVD.Read(party + evPath(d.Map));
-            Check(lobby.Count(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + 997) == 2, "Host and guest routes");
-            Check(!s.Events.Single(e => e.ID == d.Base + 2420).Instructions.Any(i => i.Bank == 1003 && i.ID == 2 && Int(i.ArgData, 4) == death), "Spectator stall");
+            Check(lobby.Count(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + ArenaOffset.PlayerEntry) == 2, "Host and guest routes");
+            Check(!s.Events.Single(e => e.ID == d.Base + ArenaOffset.Battle).Instructions.Any(i => i.Bank == 1003 && i.ID == 2 && Int(i.ArgData, 4) == death), "Spectator stall");
             var map = MSBE.Read(party + mapPath(d.Map));
             CheckArrival(s,map,t,d,false);
             for (int w = 1; w <= 15; w++)
             {
-                var moves = s.Events.Single(e => e.ID == d.Base + 2430 + w);
+                var moves = s.Events.Single(e => e.ID == d.Base + ArenaOffset.Position + w);
                 CheckPartyWave(s, map, moves, d, w);
             }
         }
         WriteLine($"Simulated {partyChecks} co-op encounters with host and guest.");
-        WriteLine("Co-op validated: 15 guest routes, 225 party waves, one host payout path.");
+        WriteLine($"Co-op validated: {Battles().Count()} guest routes, {Battles().Sum(x=>x.d.Waves.Length)} party waves, one host payout path.");
     }
 }

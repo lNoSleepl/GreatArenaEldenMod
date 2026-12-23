@@ -1,0 +1,22 @@
+{
+  "version": "11730034",
+  "regulationSHA256": "B8CDAB84C0772F66811FDC5176A381877CA6657B37D420CC2C1562A90D63870E",
+  "executableVersion": "2.7.2.0",
+  "executableSHA256": "F9118FEA2CFD8FA3901E8060BFADB1552CB2471771DED8A5B662C4E298FFB328",
+  "areas": [
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m16",
+    "m18",
+    "m30",
+    "m31",
+    "m32",
+    "m34",
+    "m35",
+    "m60"
+  ]
+}

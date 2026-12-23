@@ -1,0 +1,316 @@
+{
+  "id": "elden_throne",
+  "ru": "Трон Элдена",
+  "en": "Elden Throne",
+  "location": "elden_throne",
+  "guards": [
+    "leyndell_foot_soldier",
+    "guardian",
+    "oracle_envoy",
+    "leyndell_soldier"
+  ],
+  "elite": "leyndell_knight",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "leyndell_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "leyndell_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "guardian",
+          "page"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "oracle_envoy",
+          "count": 1
+        },
+        {
+          "id": "guardian",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "leyndell_foot_soldier",
+          "leyndell_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "leyndell_soldier",
+          "count": 1
+        },
+        {
+          "id": "perfumer",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "page",
+          "guardian"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "page",
+          "count": 1
+        },
+        {
+          "id": "leyndell_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "leyndell_soldier",
+          "guardian"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "leyndell_knight",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "marionette_soldier",
+          "count": 1
+        },
+        {
+          "id": "avionette_soldier",
+          "count": 1
+        },
+        {
+          "id": "glintstone_sorcerer",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "leyndell_foot_soldier",
+          "page"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "oracle_envoy_large",
+          "count": 1
+        },
+        {
+          "id": "oracle_envoy",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "perfumer",
+          "glintstone_sorcerer"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "battlemage",
+          "count": 1
+        },
+        {
+          "id": "leyndell_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "leyndell_soldier",
+          "page"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "cuckoo_knight",
+          "count": 1
+        },
+        {
+          "id": "glintstone_sorcerer",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "perfumer",
+          "battlemage"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "crucible_knight",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "leyndell_knight",
+          "count": 1
+        },
+        {
+          "id": "leyndell_soldier",
+          "count": 1
+        },
+        {
+          "id": "leyndell_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "guardian",
+          "page"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "bloodhound_knight",
+          "count": 1
+        },
+        {
+          "id": "page",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "leyndell_soldier",
+          "guardian"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "oracle_envoy_giant",
+          "count": 1
+        },
+        {
+          "id": "oracle_envoy",
+          "count": 1
+        },
+        {
+          "id": "guardian",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "leyndell_soldier",
+          "page"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "leyndell_knight",
+          "count": 1
+        },
+        {
+          "id": "perfumer",
+          "count": 1
+        },
+        {
+          "id": "leyndell_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "page",
+          "guardian"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "erdtree_avatar",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

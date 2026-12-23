@@ -1,0 +1,163 @@
+{
+  "amounts": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    7,
+    7,
+    8,
+    8,
+    9
+  ],
+  "oddsPerThousand": [
+    20,
+    30,
+    50
+  ],
+  "bonusPerThousand": 10,
+  "tiers": [
+    {
+      "tier": 1,
+      "rune": 2900,
+      "value": 200,
+      "stone": 10100,
+      "somber": 10160,
+      "rare": [
+        "warhawks_talon",
+        "hefty_scimitar",
+        "chainlink_flail"
+      ],
+      "bonus": [
+        "nobles_slender_sword",
+        "rogiers_rapier",
+        "grossmesser"
+      ]
+    },
+    {
+      "tier": 2,
+      "rune": 2901,
+      "value": 400,
+      "stone": 10101,
+      "somber": 10161,
+      "rare": [
+        "bloodhound_claws",
+        "omen_cleaver",
+        "bloodhounds_fang"
+      ],
+      "bonus": [
+        "cinquedea",
+        "nightrider_flail",
+        "grafted_blade_greatsword"
+      ]
+    },
+    {
+      "tier": 3,
+      "rune": 2902,
+      "value": 800,
+      "stone": 10102,
+      "somber": 10162,
+      "rare": [
+        "golden_halberd",
+        "ordoviss_greatsword",
+        "staff_of_the_avatar"
+      ],
+      "bonus": [
+        "cipher_pata",
+        "winged_scythe",
+        "golden_order_greatsword"
+      ]
+    },
+    {
+      "tier": 4,
+      "rune": 2904,
+      "value": 1600,
+      "stone": 10103,
+      "somber": 10163,
+      "rare": [
+        "great_omenkiller_cleaver",
+        "black_knife",
+        "marais_executioners_sword"
+      ],
+      "bonus": [
+        "varres_bouquet",
+        "hoslows_petal_whip",
+        "eleonoras_poleblade"
+      ]
+    },
+    {
+      "tier": 5,
+      "rune": 2906,
+      "value": 2500,
+      "stone": 10104,
+      "somber": 10164,
+      "rare": [
+        "cleanrot_spear",
+        "rotten_staff",
+        "hand_of_malenia"
+      ],
+      "bonus": [
+        "serpentbone_blade",
+        "dragonscale_blade",
+        "stormhawk_axe"
+      ]
+    },
+    {
+      "tier": 6,
+      "rune": 2909,
+      "value": 5000,
+      "stone": 10105,
+      "somber": 10165,
+      "rare": [
+        "banished_knights_greatsword",
+        "duelist_greataxe",
+        "fallingstar_beast_jaw"
+      ],
+      "bonus": [
+        "ghizas_wheel",
+        "commanders_standard",
+        "lion_greatbow"
+      ]
+    },
+    {
+      "tier": 7,
+      "rune": 2911,
+      "value": 7500,
+      "stone": 10106,
+      "somber": 10166,
+      "rare": [
+        "deaths_poker",
+        "eclipse_shotel",
+        "malikeths_black_blade"
+      ],
+      "bonus": [
+        "silurias_tree",
+        "helphens_steeple",
+        "death_ritual_spear"
+      ]
+    },
+    {
+      "tier": 8,
+      "rune": 2912,
+      "value": 10000,
+      "stone": 10107,
+      "somber": 10167,
+      "rare": [
+        "bastards_stars",
+        "bolt_of_gransax",
+        "sacred_relic_sword"
+      ],
+      "bonus": [
+        "sword_of_night_and_flame",
+        "ruins_greatsword",
+        "wing_of_astel"
+      ]
+    }
+  ]
+}

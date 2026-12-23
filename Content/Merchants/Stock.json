@@ -1,0 +1,2991 @@
+[
+  {
+    "item": "arrow",
+    "vendor": "merchant",
+    "rank": 1,
+    "price": 20,
+    "bossWeapon": false
+  },
+  {
+    "item": "dagger",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 150,
+    "bossWeapon": false
+  },
+  {
+    "item": "short_sword",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 190,
+    "bossWeapon": false
+  },
+  {
+    "item": "short_spear",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 200,
+    "bossWeapon": false
+  },
+  {
+    "item": "glintstone_staff",
+    "vendor": "tutor",
+    "rank": 1,
+    "price": 200,
+    "bossWeapon": false
+  },
+  {
+    "item": "finger_seal",
+    "vendor": "tutor",
+    "rank": 1,
+    "price": 200,
+    "bossWeapon": false
+  },
+  {
+    "item": "glintstone_pebble",
+    "vendor": "tutor",
+    "rank": 1,
+    "price": 200,
+    "bossWeapon": false
+  },
+  {
+    "item": "catch_flame",
+    "vendor": "tutor",
+    "rank": 1,
+    "price": 200,
+    "bossWeapon": false
+  },
+  {
+    "item": "buckler",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 220,
+    "bossWeapon": false
+  },
+  {
+    "item": "shortbow",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 280,
+    "bossWeapon": false
+  },
+  {
+    "item": "longsword",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 290,
+    "bossWeapon": false
+  },
+  {
+    "item": "battle_axe",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 300,
+    "bossWeapon": false
+  },
+  {
+    "item": "smithing_stone_1",
+    "vendor": "merchant",
+    "rank": 2,
+    "price": 240,
+    "bossWeapon": false
+  },
+  {
+    "item": "warrior_gauntlets",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 200,
+    "bossWeapon": false
+  },
+  {
+    "item": "blue_cloth_cowl",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 250,
+    "bossWeapon": false
+  },
+  {
+    "item": "mace",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 330,
+    "bossWeapon": false
+  },
+  {
+    "item": "somber_smithing_stone_1",
+    "vendor": "merchant",
+    "rank": 2,
+    "price": 540,
+    "bossWeapon": false
+  },
+  {
+    "item": "heater_shield",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 370,
+    "bossWeapon": false
+  },
+  {
+    "item": "warrior_greaves",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 310,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_square_off",
+    "vendor": "keeper",
+    "rank": 3,
+    "price": 340,
+    "bossWeapon": false
+  },
+  {
+    "item": "flame_sling",
+    "vendor": "tutor",
+    "rank": 3,
+    "price": 360,
+    "bossWeapon": false
+  },
+  {
+    "item": "cerulean_amber_medallion",
+    "vendor": "jeweler",
+    "rank": 3,
+    "price": 370,
+    "bossWeapon": false
+  },
+  {
+    "item": "glintstone_arc",
+    "vendor": "tutor",
+    "rank": 3,
+    "price": 400,
+    "bossWeapon": false
+  },
+  {
+    "item": "crimson_amber_medallion",
+    "vendor": "jeweler",
+    "rank": 3,
+    "price": 460,
+    "bossWeapon": false
+  },
+  {
+    "item": "spirit_jellyfish_ashes",
+    "vendor": "keeper",
+    "rank": 3,
+    "price": 470,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_wild_strikes",
+    "vendor": "keeper",
+    "rank": 3,
+    "price": 520,
+    "bossWeapon": false
+  },
+  {
+    "item": "blue_cloth_vest",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 530,
+    "bossWeapon": false
+  },
+  {
+    "item": "lordsworns_greatsword",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 600,
+    "bossWeapon": false
+  },
+  {
+    "item": "halberd",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 640,
+    "bossWeapon": false
+  },
+  {
+    "item": "lone_wolf_ashes",
+    "vendor": "keeper",
+    "rank": 3,
+    "price": 790,
+    "bossWeapon": false
+  },
+  {
+    "item": "fire_arrow",
+    "vendor": "merchant",
+    "rank": 4,
+    "price": 32,
+    "bossWeapon": false
+  },
+  {
+    "item": "smithing_stone_2",
+    "vendor": "merchant",
+    "rank": 4,
+    "price": 480,
+    "bossWeapon": false
+  },
+  {
+    "item": "knight_gauntlets",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 400,
+    "bossWeapon": false
+  },
+  {
+    "item": "knight_helm",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 500,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_impaling_thrust",
+    "vendor": "keeper",
+    "rank": 4,
+    "price": 640,
+    "bossWeapon": false
+  },
+  {
+    "item": "estoc",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 720,
+    "bossWeapon": false
+  },
+  {
+    "item": "somber_smithing_stone_2",
+    "vendor": "merchant",
+    "rank": 4,
+    "price": 1080,
+    "bossWeapon": false
+  },
+  {
+    "item": "spear",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 760,
+    "bossWeapon": false
+  },
+  {
+    "item": "great_glintstone_shard",
+    "vendor": "tutor",
+    "rank": 4,
+    "price": 760,
+    "bossWeapon": false
+  },
+  {
+    "item": "bastard_sword",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 820,
+    "bossWeapon": false
+  },
+  {
+    "item": "longbow",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 840,
+    "bossWeapon": false
+  },
+  {
+    "item": "heal",
+    "vendor": "tutor",
+    "rank": 4,
+    "price": 880,
+    "bossWeapon": false
+  },
+  {
+    "item": "greathorn_hammer",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 940,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_sacred_blade",
+    "vendor": "keeper",
+    "rank": 4,
+    "price": 960,
+    "bossWeapon": false
+  },
+  {
+    "item": "knight_greaves",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 620,
+    "bossWeapon": false
+  },
+  {
+    "item": "arsenal_charm",
+    "vendor": "jeweler",
+    "rank": 5,
+    "price": 1050,
+    "bossWeapon": false
+  },
+  {
+    "item": "viridian_amber_medallion",
+    "vendor": "jeweler",
+    "rank": 5,
+    "price": 1050,
+    "bossWeapon": false
+  },
+  {
+    "item": "knight_armor",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1100,
+    "bossWeapon": false
+  },
+  {
+    "item": "hookclaws",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1200,
+    "bossWeapon": false
+  },
+  {
+    "item": "twinblade",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1250,
+    "bossWeapon": false
+  },
+  {
+    "item": "skeletal_militiaman_ashes",
+    "vendor": "keeper",
+    "rank": 5,
+    "price": 1250,
+    "bossWeapon": false
+  },
+  {
+    "item": "brass_shield",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1400,
+    "bossWeapon": false
+  },
+  {
+    "item": "greataxe",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1500,
+    "bossWeapon": false
+  },
+  {
+    "item": "ancestral_follower_ashes",
+    "vendor": "keeper",
+    "rank": 5,
+    "price": 1700,
+    "bossWeapon": false
+  },
+  {
+    "item": "carian_slicer",
+    "vendor": "tutor",
+    "rank": 6,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "morning_star",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1650,
+    "bossWeapon": false
+  },
+  {
+    "item": "lightning_spear",
+    "vendor": "tutor",
+    "rank": 7,
+    "price": 1750,
+    "bossWeapon": false
+  },
+  {
+    "item": "claymore",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1950,
+    "bossWeapon": false
+  },
+  {
+    "item": "meteorite_staff",
+    "vendor": "tutor",
+    "rank": 7,
+    "price": 2100,
+    "bossWeapon": false
+  },
+  {
+    "item": "uchigatana",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 2150,
+    "bossWeapon": false
+  },
+  {
+    "item": "bolt",
+    "vendor": "merchant",
+    "rank": 7,
+    "price": 32,
+    "bossWeapon": false
+  },
+  {
+    "item": "smithing_stone_3",
+    "vendor": "merchant",
+    "rank": 7,
+    "price": 960,
+    "bossWeapon": false
+  },
+  {
+    "item": "vagabond_knight_gauntlets",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 800,
+    "bossWeapon": false
+  },
+  {
+    "item": "vagabond_knight_helm",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1000,
+    "bossWeapon": false
+  },
+  {
+    "item": "somber_smithing_stone_3",
+    "vendor": "merchant",
+    "rank": 7,
+    "price": 2175,
+    "bossWeapon": false
+  },
+  {
+    "item": "light_crossbow",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1500,
+    "bossWeapon": false
+  },
+  {
+    "item": "broadsword",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1500,
+    "bossWeapon": false
+  },
+  {
+    "item": "flame_cleanse_me",
+    "vendor": "tutor",
+    "rank": 7,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_storm_blade",
+    "vendor": "keeper",
+    "rank": 7,
+    "price": 1650,
+    "bossWeapon": false
+  },
+  {
+    "item": "partisan",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1800,
+    "bossWeapon": false
+  },
+  {
+    "item": "glintblade_phalanx",
+    "vendor": "tutor",
+    "rank": 7,
+    "price": 1800,
+    "bossWeapon": false
+  },
+  {
+    "item": "knights_greatsword",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1900,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_glintblade_phalanx",
+    "vendor": "keeper",
+    "rank": 7,
+    "price": 2000,
+    "bossWeapon": false
+  },
+  {
+    "item": "dragon_towershield",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 2550,
+    "bossWeapon": false
+  },
+  {
+    "item": "vagabond_knight_greaves",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 1250,
+    "bossWeapon": false
+  },
+  {
+    "item": "vagabond_knight_armor",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2150,
+    "bossWeapon": false
+  },
+  {
+    "item": "misericorde",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2500,
+    "bossWeapon": false
+  },
+  {
+    "item": "dragoncrest_shield_talisman",
+    "vendor": "jeweler",
+    "rank": 8,
+    "price": 2550,
+    "bossWeapon": false
+  },
+  {
+    "item": "horn_bow",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2600,
+    "bossWeapon": false
+  },
+  {
+    "item": "carian_knights_shield",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2900,
+    "bossWeapon": false
+  },
+  {
+    "item": "latenna_the_albinauric",
+    "vendor": "keeper",
+    "rank": 8,
+    "price": 3250,
+    "bossWeapon": false
+  },
+  {
+    "item": "zweihander",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 3250,
+    "bossWeapon": false
+  },
+  {
+    "item": "green_turtle_talisman",
+    "vendor": "jeweler",
+    "rank": 8,
+    "price": 3500,
+    "bossWeapon": false
+  },
+  {
+    "item": "greatshield_soldier_ashes",
+    "vendor": "keeper",
+    "rank": 8,
+    "price": 4250,
+    "bossWeapon": false
+  },
+  {
+    "item": "scythe",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3400,
+    "bossWeapon": false
+  },
+  {
+    "item": "gravel_stone_seal",
+    "vendor": "tutor",
+    "rank": 9,
+    "price": 3600,
+    "bossWeapon": false
+  },
+  {
+    "item": "lorettas_greatbow",
+    "vendor": "tutor",
+    "rank": 9,
+    "price": 3700,
+    "bossWeapon": false
+  },
+  {
+    "item": "flame_grant_me_strength",
+    "vendor": "tutor",
+    "rank": 9,
+    "price": 3850,
+    "bossWeapon": false
+  },
+  {
+    "item": "carian_knights_sword",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3900,
+    "bossWeapon": false
+  },
+  {
+    "item": "flamberge",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 4100,
+    "bossWeapon": false
+  },
+  {
+    "item": "serpent_arrow",
+    "vendor": "merchant",
+    "rank": 10,
+    "price": 32,
+    "bossWeapon": false
+  },
+  {
+    "item": "smithing_stone_4",
+    "vendor": "merchant",
+    "rank": 10,
+    "price": 1950,
+    "bossWeapon": false
+  },
+  {
+    "item": "cleanrot_gauntlets",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "cleanrot_helm",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 2000,
+    "bossWeapon": false
+  },
+  {
+    "item": "somber_smithing_stone_4",
+    "vendor": "merchant",
+    "rank": 10,
+    "price": 4350,
+    "bossWeapon": false
+  },
+  {
+    "item": "great_knife",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 3950,
+    "bossWeapon": false
+  },
+  {
+    "item": "bloodflame_talons",
+    "vendor": "tutor",
+    "rank": 10,
+    "price": 4250,
+    "bossWeapon": false
+  },
+  {
+    "item": "vulgar_militia_saw",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 4400,
+    "bossWeapon": false
+  },
+  {
+    "item": "thorned_whip",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 5100,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_bloody_slash",
+    "vendor": "keeper",
+    "rank": 10,
+    "price": 5200,
+    "bossWeapon": false
+  },
+  {
+    "item": "rusted_anchor",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 5300,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_flaming_strike",
+    "vendor": "keeper",
+    "rank": 10,
+    "price": 5600,
+    "bossWeapon": false
+  },
+  {
+    "item": "black_flame",
+    "vendor": "tutor",
+    "rank": 10,
+    "price": 5900,
+    "bossWeapon": false
+  },
+  {
+    "item": "cleanrot_greaves",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 2500,
+    "bossWeapon": false
+  },
+  {
+    "item": "cleanrot_armor",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 4250,
+    "bossWeapon": false
+  },
+  {
+    "item": "spiked_caestus",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6100,
+    "bossWeapon": false
+  },
+  {
+    "item": "reduvia",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6800,
+    "bossWeapon": false
+  },
+  {
+    "item": "dragon_communion_seal",
+    "vendor": "tutor",
+    "rank": 11,
+    "price": 6800,
+    "bossWeapon": false
+  },
+  {
+    "item": "claw_talisman",
+    "vendor": "jeweler",
+    "rank": 11,
+    "price": 7000,
+    "bossWeapon": false
+  },
+  {
+    "item": "cross_naginata",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 7400,
+    "bossWeapon": false
+  },
+  {
+    "item": "winged_sword_insignia",
+    "vendor": "jeweler",
+    "rank": 11,
+    "price": 7400,
+    "bossWeapon": false
+  },
+  {
+    "item": "bloodhound_knight_floh",
+    "vendor": "keeper",
+    "rank": 11,
+    "price": 7900,
+    "bossWeapon": false
+  },
+  {
+    "item": "omenkiller_rollo",
+    "vendor": "keeper",
+    "rank": 11,
+    "price": 8500,
+    "bossWeapon": false
+  },
+  {
+    "item": "greatsword",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 8700,
+    "bossWeapon": false
+  },
+  {
+    "item": "bloodflame_blade",
+    "vendor": "tutor",
+    "rank": 12,
+    "price": 7600,
+    "bossWeapon": false
+  },
+  {
+    "item": "serpent_bow",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 8000,
+    "bossWeapon": false
+  },
+  {
+    "item": "godskin_stitcher",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 8800,
+    "bossWeapon": false
+  },
+  {
+    "item": "nagakiba",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 10000,
+    "bossWeapon": false
+  },
+  {
+    "item": "night_comet",
+    "vendor": "tutor",
+    "rank": 12,
+    "price": 10100,
+    "bossWeapon": false
+  },
+  {
+    "item": "great_stars",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 10900,
+    "bossWeapon": false
+  },
+  {
+    "item": "burred_bolt",
+    "vendor": "merchant",
+    "rank": 13,
+    "price": 50,
+    "bossWeapon": false
+  },
+  {
+    "item": "smithing_stone_5",
+    "vendor": "merchant",
+    "rank": 13,
+    "price": 3000,
+    "bossWeapon": false
+  },
+  {
+    "item": "crucible_gauntlets",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 2500,
+    "bossWeapon": false
+  },
+  {
+    "item": "crucible_axe_helm",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 3150,
+    "bossWeapon": false
+  },
+  {
+    "item": "somber_smithing_stone_5",
+    "vendor": "merchant",
+    "rank": 13,
+    "price": 6750,
+    "bossWeapon": false
+  },
+  {
+    "item": "venomous_fang",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 7500,
+    "bossWeapon": false
+  },
+  {
+    "item": "freezing_mist",
+    "vendor": "tutor",
+    "rank": 13,
+    "price": 8400,
+    "bossWeapon": false
+  },
+  {
+    "item": "cleanrot_knights_sword",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 9400,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_chilling_mist",
+    "vendor": "keeper",
+    "rank": 13,
+    "price": 9400,
+    "bossWeapon": false
+  },
+  {
+    "item": "black_flames_protection",
+    "vendor": "tutor",
+    "rank": 13,
+    "price": 10400,
+    "bossWeapon": false
+  },
+  {
+    "item": "nightrider_glaive",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 10400,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_cragblade",
+    "vendor": "keeper",
+    "rank": 13,
+    "price": 10800,
+    "bossWeapon": false
+  },
+  {
+    "item": "haligtree_crest_greatshield",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 11200,
+    "bossWeapon": false
+  },
+  {
+    "item": "crucible_greaves",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 3900,
+    "bossWeapon": false
+  },
+  {
+    "item": "crucible_axe_armor",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 6700,
+    "bossWeapon": false
+  },
+  {
+    "item": "jellyfish_shield",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 10900,
+    "bossWeapon": false
+  },
+  {
+    "item": "rotten_crystal_spear",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 11500,
+    "bossWeapon": false
+  },
+  {
+    "item": "academy_glintstone_staff",
+    "vendor": "tutor",
+    "rank": 14,
+    "price": 11700,
+    "bossWeapon": false
+  },
+  {
+    "item": "antspur_rapier",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 12300,
+    "bossWeapon": false
+  },
+  {
+    "item": "kindred_of_rots_exultation",
+    "vendor": "jeweler",
+    "rank": 14,
+    "price": 12800,
+    "bossWeapon": false
+  },
+  {
+    "item": "erdtrees_favor_1",
+    "vendor": "jeweler",
+    "rank": 14,
+    "price": 14200,
+    "bossWeapon": false
+  },
+  {
+    "item": "godskin_peeler",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 15500,
+    "bossWeapon": false
+  },
+  {
+    "item": "banished_knight_oleg",
+    "vendor": "keeper",
+    "rank": 14,
+    "price": 16700,
+    "bossWeapon": false
+  },
+  {
+    "item": "cleanrot_knight_finlay",
+    "vendor": "keeper",
+    "rank": 14,
+    "price": 17400,
+    "bossWeapon": false
+  },
+  {
+    "item": "erdtree_seal",
+    "vendor": "tutor",
+    "rank": 15,
+    "price": 14300,
+    "bossWeapon": false
+  },
+  {
+    "item": "adulas_moonblade",
+    "vendor": "tutor",
+    "rank": 15,
+    "price": 15300,
+    "bossWeapon": false
+  },
+  {
+    "item": "lorettas_war_sickle",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 16300,
+    "bossWeapon": false
+  },
+  {
+    "item": "prelates_inferno_crozier",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 17900,
+    "bossWeapon": false
+  },
+  {
+    "item": "golden_vow",
+    "vendor": "tutor",
+    "rank": 15,
+    "price": 18300,
+    "bossWeapon": false
+  },
+  {
+    "item": "moonveil",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 19800,
+    "bossWeapon": false
+  },
+  {
+    "item": "great_arrow",
+    "vendor": "merchant",
+    "rank": 16,
+    "price": 100,
+    "bossWeapon": false
+  },
+  {
+    "item": "smithing_stone_6",
+    "vendor": "merchant",
+    "rank": 16,
+    "price": 6000,
+    "bossWeapon": false
+  },
+  {
+    "item": "radahns_gauntlets",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 5000,
+    "bossWeapon": false
+  },
+  {
+    "item": "radahns_redmane_helm",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 6300,
+    "bossWeapon": false
+  },
+  {
+    "item": "somber_smithing_stone_6",
+    "vendor": "merchant",
+    "rank": 16,
+    "price": 13500,
+    "bossWeapon": false
+  },
+  {
+    "item": "greatbow",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 20500,
+    "bossWeapon": false
+  },
+  {
+    "item": "giantsflame_take_thee",
+    "vendor": "tutor",
+    "rank": 16,
+    "price": 24500,
+    "bossWeapon": false
+  },
+  {
+    "item": "comet",
+    "vendor": "tutor",
+    "rank": 16,
+    "price": 26300,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_lions_claw",
+    "vendor": "keeper",
+    "rank": 16,
+    "price": 28500,
+    "bossWeapon": false
+  },
+  {
+    "item": "carian_regal_scepter",
+    "vendor": "tutor",
+    "rank": 16,
+    "price": 29500,
+    "bossWeapon": false
+  },
+  {
+    "item": "ash_of_war_bloodhounds_step",
+    "vendor": "keeper",
+    "rank": 16,
+    "price": 31000,
+    "bossWeapon": false
+  },
+  {
+    "item": "giant_crusher",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 33000,
+    "bossWeapon": false
+  },
+  {
+    "item": "fingerprint_stone_shield",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 38000,
+    "bossWeapon": false
+  },
+  {
+    "item": "radahns_greaves",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 7800,
+    "bossWeapon": false
+  },
+  {
+    "item": "radahns_lion_armor",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 13300,
+    "bossWeapon": false
+  },
+  {
+    "item": "golden_greatshield",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 31000,
+    "bossWeapon": false
+  },
+  {
+    "item": "grave_scythe",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 32300,
+    "bossWeapon": false
+  },
+  {
+    "item": "redmane_knight_ogha",
+    "vendor": "keeper",
+    "rank": 17,
+    "price": 33000,
+    "bossWeapon": false
+  },
+  {
+    "item": "star_fist",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 33800,
+    "bossWeapon": false
+  },
+  {
+    "item": "lusats_glintstone_staff",
+    "vendor": "tutor",
+    "rank": 17,
+    "price": 36000,
+    "bossWeapon": false
+  },
+  {
+    "item": "lhutel_the_headless",
+    "vendor": "keeper",
+    "rank": 17,
+    "price": 36300,
+    "bossWeapon": false
+  },
+  {
+    "item": "dragoncrest_greatshield_talisman",
+    "vendor": "jeweler",
+    "rank": 17,
+    "price": 38300,
+    "bossWeapon": false
+  },
+  {
+    "item": "shard_of_alexander",
+    "vendor": "jeweler",
+    "rank": 17,
+    "price": 40300,
+    "bossWeapon": false
+  },
+  {
+    "item": "starscourge_greatsword",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 47500,
+    "bossWeapon": false
+  },
+  {
+    "item": "comet_azur",
+    "vendor": "tutor",
+    "rank": 18,
+    "price": 48500,
+    "bossWeapon": false
+  },
+  {
+    "item": "rivers_of_blood",
+    "vendor": "armorer",
+    "rank": 18,
+    "price": 52500,
+    "bossWeapon": false
+  },
+  {
+    "item": "mohgwyns_sacred_spear",
+    "vendor": "armorer",
+    "rank": 18,
+    "price": 52500,
+    "bossWeapon": false
+  },
+  {
+    "item": "dark_moon_greatsword",
+    "vendor": "armorer",
+    "rank": 18,
+    "price": 54500,
+    "bossWeapon": false
+  },
+  {
+    "item": "mimic_tear_ashes",
+    "vendor": "keeper",
+    "rank": 18,
+    "price": 60000,
+    "bossWeapon": false
+  },
+  {
+    "item": "blasphemous_blade",
+    "vendor": "armorer",
+    "rank": 18,
+    "price": 60000,
+    "bossWeapon": false
+  },
+  {
+    "item": "bone_dart",
+    "vendor": "merchant",
+    "rank": 1,
+    "price": 40,
+    "bossWeapon": false
+  },
+  {
+    "item": "throwing_dagger",
+    "vendor": "merchant",
+    "rank": 1,
+    "price": 60,
+    "bossWeapon": false
+  },
+  {
+    "item": "neutralizing_boluses",
+    "vendor": "merchant",
+    "rank": 2,
+    "price": 150,
+    "bossWeapon": false
+  },
+  {
+    "item": "kukri",
+    "vendor": "merchant",
+    "rank": 3,
+    "price": 180,
+    "bossWeapon": false
+  },
+  {
+    "item": "boiled_prawn",
+    "vendor": "merchant",
+    "rank": 4,
+    "price": 350,
+    "bossWeapon": false
+  },
+  {
+    "item": "boiled_crab",
+    "vendor": "merchant",
+    "rank": 7,
+    "price": 700,
+    "bossWeapon": false
+  },
+  {
+    "item": "parrying_dagger",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 160,
+    "bossWeapon": false
+  },
+  {
+    "item": "caestus",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 170,
+    "bossWeapon": false
+  },
+  {
+    "item": "misbegotten_shortbow",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 170,
+    "bossWeapon": false
+  },
+  {
+    "item": "weathered_straight_sword",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 180,
+    "bossWeapon": false
+  },
+  {
+    "item": "lordsworns_straight_sword",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 190,
+    "bossWeapon": false
+  },
+  {
+    "item": "falchion",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 190,
+    "bossWeapon": false
+  },
+  {
+    "item": "scimitar",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 190,
+    "bossWeapon": false
+  },
+  {
+    "item": "curved_club",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 190,
+    "bossWeapon": false
+  },
+  {
+    "item": "hand_axe",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 190,
+    "bossWeapon": false
+  },
+  {
+    "item": "whip",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 190,
+    "bossWeapon": false
+  },
+  {
+    "item": "astrologers_staff",
+    "vendor": "tutor",
+    "rank": 1,
+    "price": 200,
+    "bossWeapon": false
+  },
+  {
+    "item": "soldiers_crossbow",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 270,
+    "bossWeapon": false
+  },
+  {
+    "item": "cane_sword",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 300,
+    "bossWeapon": false
+  },
+  {
+    "item": "warpick",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 310,
+    "bossWeapon": false
+  },
+  {
+    "item": "forked_hatchet",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 320,
+    "bossWeapon": false
+  },
+  {
+    "item": "iron_spear",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 320,
+    "bossWeapon": false
+  },
+  {
+    "item": "torchpole",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 350,
+    "bossWeapon": false
+  },
+  {
+    "item": "nobles_estoc",
+    "vendor": "armorer",
+    "rank": 2,
+    "price": 1050,
+    "bossWeapon": false
+  },
+  {
+    "item": "rapier",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 420,
+    "bossWeapon": false
+  },
+  {
+    "item": "katar",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 420,
+    "bossWeapon": false
+  },
+  {
+    "item": "shamshir",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 430,
+    "bossWeapon": false
+  },
+  {
+    "item": "large_club",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 430,
+    "bossWeapon": false
+  },
+  {
+    "item": "spiked_club",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 440,
+    "bossWeapon": false
+  },
+  {
+    "item": "flail",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 460,
+    "bossWeapon": false
+  },
+  {
+    "item": "jawbone_axe",
+    "vendor": "armorer",
+    "rank": 3,
+    "price": 460,
+    "bossWeapon": false
+  },
+  {
+    "item": "demi_human_queens_staff",
+    "vendor": "tutor",
+    "rank": 3,
+    "price": 470,
+    "bossWeapon": false
+  },
+  {
+    "item": "celebrants_sickle",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 520,
+    "bossWeapon": false
+  },
+  {
+    "item": "wakizashi",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 560,
+    "bossWeapon": false
+  },
+  {
+    "item": "red_branch_shortbow",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 580,
+    "bossWeapon": false
+  },
+  {
+    "item": "erdsteel_dagger",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 610,
+    "bossWeapon": false
+  },
+  {
+    "item": "shotel",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 640,
+    "bossWeapon": false
+  },
+  {
+    "item": "celebrants_rib_rake",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 640,
+    "bossWeapon": false
+  },
+  {
+    "item": "celebrants_cleaver",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 650,
+    "bossWeapon": false
+  },
+  {
+    "item": "hammer",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 650,
+    "bossWeapon": false
+  },
+  {
+    "item": "curved_great_club",
+    "vendor": "armorer",
+    "rank": 4,
+    "price": 700,
+    "bossWeapon": false
+  },
+  {
+    "item": "bloodstained_dagger",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 890,
+    "bossWeapon": false
+  },
+  {
+    "item": "composite_bow",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1000,
+    "bossWeapon": false
+  },
+  {
+    "item": "lucerne",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1050,
+    "bossWeapon": false
+  },
+  {
+    "item": "forked_greatsword",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1100,
+    "bossWeapon": false
+  },
+  {
+    "item": "bandits_curved_sword",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1100,
+    "bossWeapon": false
+  },
+  {
+    "item": "iron_cleaver",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1100,
+    "bossWeapon": false
+  },
+  {
+    "item": "highland_axe",
+    "vendor": "armorer",
+    "rank": 5,
+    "price": 1100,
+    "bossWeapon": false
+  },
+  {
+    "item": "diggers_staff",
+    "vendor": "tutor",
+    "rank": 5,
+    "price": 1150,
+    "bossWeapon": false
+  },
+  {
+    "item": "heavy_crossbow",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1400,
+    "bossWeapon": false
+  },
+  {
+    "item": "banished_knights_halberd",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1500,
+    "bossWeapon": false
+  },
+  {
+    "item": "clawmark_seal",
+    "vendor": "tutor",
+    "rank": 6,
+    "price": 1550,
+    "bossWeapon": false
+  },
+  {
+    "item": "iron_greatsword",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "great_epee",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "dismounter",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "battle_hammer",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "pickaxe",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "pike",
+    "vendor": "armorer",
+    "rank": 6,
+    "price": 1600,
+    "bossWeapon": false
+  },
+  {
+    "item": "albinauric_bow",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1450,
+    "bossWeapon": false
+  },
+  {
+    "item": "arbalest",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1500,
+    "bossWeapon": false
+  },
+  {
+    "item": "ivory_sickle",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1650,
+    "bossWeapon": false
+  },
+  {
+    "item": "longhaft_axe",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1650,
+    "bossWeapon": false
+  },
+  {
+    "item": "crystal_knife",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1700,
+    "bossWeapon": false
+  },
+  {
+    "item": "warped_axe",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1700,
+    "bossWeapon": false
+  },
+  {
+    "item": "crystal_spear",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1950,
+    "bossWeapon": false
+  },
+  {
+    "item": "claymans_harpoon",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 1950,
+    "bossWeapon": false
+  },
+  {
+    "item": "crystal_sword",
+    "vendor": "armorer",
+    "rank": 7,
+    "price": 2000,
+    "bossWeapon": false
+  },
+  {
+    "item": "ornamental_straight_sword",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2500,
+    "bossWeapon": false
+  },
+  {
+    "item": "celebrants_skull",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2650,
+    "bossWeapon": false
+  },
+  {
+    "item": "lance",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2650,
+    "bossWeapon": false
+  },
+  {
+    "item": "twinned_knight_swords",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2800,
+    "bossWeapon": false
+  },
+  {
+    "item": "trolls_golden_sword",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 2900,
+    "bossWeapon": false
+  },
+  {
+    "item": "carian_glintblade_staff",
+    "vendor": "tutor",
+    "rank": 8,
+    "price": 3050,
+    "bossWeapon": false
+  },
+  {
+    "item": "envoys_horn",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 3200,
+    "bossWeapon": false
+  },
+  {
+    "item": "golden_epitaph",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 3250,
+    "bossWeapon": false
+  },
+  {
+    "item": "alabaster_lords_sword",
+    "vendor": "armorer",
+    "rank": 8,
+    "price": 3250,
+    "bossWeapon": false
+  },
+  {
+    "item": "coded_sword",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3450,
+    "bossWeapon": false
+  },
+  {
+    "item": "frozen_needle",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3550,
+    "bossWeapon": false
+  },
+  {
+    "item": "great_mace",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3600,
+    "bossWeapon": false
+  },
+  {
+    "item": "stone_club",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3650,
+    "bossWeapon": false
+  },
+  {
+    "item": "guardians_swordspear",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3750,
+    "bossWeapon": false
+  },
+  {
+    "item": "leontiels_greatsword",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3800,
+    "bossWeapon": false
+  },
+  {
+    "item": "erdtree_bow",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 3800,
+    "bossWeapon": false
+  },
+  {
+    "item": "carian_glintstone_staff",
+    "vendor": "tutor",
+    "rank": 9,
+    "price": 4200,
+    "bossWeapon": false
+  },
+  {
+    "item": "troll_knights_sword",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 4900,
+    "bossWeapon": false
+  },
+  {
+    "item": "treespear",
+    "vendor": "armorer",
+    "rank": 9,
+    "price": 4950,
+    "bossWeapon": false
+  },
+  {
+    "item": "nox_flowing_sword",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 3750,
+    "bossWeapon": false
+  },
+  {
+    "item": "vulgar_militia_shotel",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 3750,
+    "bossWeapon": false
+  },
+  {
+    "item": "beastmans_curved_sword",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 3800,
+    "bossWeapon": false
+  },
+  {
+    "item": "ripple_blade",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 3900,
+    "bossWeapon": false
+  },
+  {
+    "item": "glaive",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 3900,
+    "bossWeapon": false
+  },
+  {
+    "item": "monks_flamemace",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 3950,
+    "bossWeapon": false
+  },
+  {
+    "item": "sacrificial_axe",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 4000,
+    "bossWeapon": false
+  },
+  {
+    "item": "staff_of_the_guilty",
+    "vendor": "tutor",
+    "rank": 10,
+    "price": 4000,
+    "bossWeapon": false
+  },
+  {
+    "item": "glintstone_kris",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 4050,
+    "bossWeapon": false
+  },
+  {
+    "item": "albinauric_staff",
+    "vendor": "tutor",
+    "rank": 10,
+    "price": 4200,
+    "bossWeapon": false
+  },
+  {
+    "item": "lazuli_glintstone_sword",
+    "vendor": "armorer",
+    "rank": 10,
+    "price": 4650,
+    "bossWeapon": false
+  },
+  {
+    "item": "crepuss_black_key_crossbow",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 5800,
+    "bossWeapon": false
+  },
+  {
+    "item": "scavengers_curved_sword",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6000,
+    "bossWeapon": false
+  },
+  {
+    "item": "urumi",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6200,
+    "bossWeapon": false
+  },
+  {
+    "item": "nox_flowing_hammer",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6300,
+    "bossWeapon": false
+  },
+  {
+    "item": "monks_flameblade",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6500,
+    "bossWeapon": false
+  },
+  {
+    "item": "butchering_knife",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6500,
+    "bossWeapon": false
+  },
+  {
+    "item": "spiked_spear",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6500,
+    "bossWeapon": false
+  },
+  {
+    "item": "crescent_moon_axe",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 6900,
+    "bossWeapon": false
+  },
+  {
+    "item": "regalia_of_eochaid",
+    "vendor": "armorer",
+    "rank": 11,
+    "price": 7500,
+    "bossWeapon": false
+  },
+  {
+    "item": "frenzied_flame_seal",
+    "vendor": "tutor",
+    "rank": 12,
+    "price": 7900,
+    "bossWeapon": false
+  },
+  {
+    "item": "serpent_gods_curved_sword",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 8400,
+    "bossWeapon": false
+  },
+  {
+    "item": "ringed_finger",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 8700,
+    "bossWeapon": false
+  },
+  {
+    "item": "sword_of_milos",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 9100,
+    "bossWeapon": false
+  },
+  {
+    "item": "beastmans_cleaver",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 9400,
+    "bossWeapon": false
+  },
+  {
+    "item": "godslayers_seal",
+    "vendor": "tutor",
+    "rank": 12,
+    "price": 9700,
+    "bossWeapon": false
+  },
+  {
+    "item": "bloody_helice",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 10200,
+    "bossWeapon": false
+  },
+  {
+    "item": "axe_of_godrick",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 10300,
+    "bossWeapon": false
+  },
+  {
+    "item": "grafted_dragon",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 11100,
+    "bossWeapon": false
+  },
+  {
+    "item": "inquisitors_girandole",
+    "vendor": "armorer",
+    "rank": 12,
+    "price": 11500,
+    "bossWeapon": false
+  },
+  {
+    "item": "scorpions_stinger",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 6500,
+    "bossWeapon": false
+  },
+  {
+    "item": "pulley_bow",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 7200,
+    "bossWeapon": false
+  },
+  {
+    "item": "raptor_talons",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 7300,
+    "bossWeapon": false
+  },
+  {
+    "item": "pests_glaive",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 7700,
+    "bossWeapon": false
+  },
+  {
+    "item": "mantis_blade",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 7900,
+    "bossWeapon": false
+  },
+  {
+    "item": "icerind_hatchet",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 8200,
+    "bossWeapon": false
+  },
+  {
+    "item": "clinging_bone",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 9000,
+    "bossWeapon": false
+  },
+  {
+    "item": "rotten_crystal_sword",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 10200,
+    "bossWeapon": false
+  },
+  {
+    "item": "miquellan_knights_sword",
+    "vendor": "armorer",
+    "rank": 13,
+    "price": 10300,
+    "bossWeapon": false
+  },
+  {
+    "item": "crystal_staff",
+    "vendor": "tutor",
+    "rank": 13,
+    "price": 10300,
+    "bossWeapon": false
+  },
+  {
+    "item": "gargoyles_greatsword",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 12300,
+    "bossWeapon": false
+  },
+  {
+    "item": "rotten_battle_hammer",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 12600,
+    "bossWeapon": false
+  },
+  {
+    "item": "zamor_curved_sword",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 12700,
+    "bossWeapon": false
+  },
+  {
+    "item": "iron_ball",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 12800,
+    "bossWeapon": false
+  },
+  {
+    "item": "gargoyles_twinblade",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 13300,
+    "bossWeapon": false
+  },
+  {
+    "item": "executioners_greataxe",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 13900,
+    "bossWeapon": false
+  },
+  {
+    "item": "winged_greathorn",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 14000,
+    "bossWeapon": false
+  },
+  {
+    "item": "sword_of_st_trina",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 14700,
+    "bossWeapon": false
+  },
+  {
+    "item": "rotten_crystal_staff",
+    "vendor": "tutor",
+    "rank": 14,
+    "price": 15900,
+    "bossWeapon": false
+  },
+  {
+    "item": "beastclaw_greathammer",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 16300,
+    "bossWeapon": false
+  },
+  {
+    "item": "meteoric_ore_blade",
+    "vendor": "armorer",
+    "rank": 14,
+    "price": 16800,
+    "bossWeapon": false
+  },
+  {
+    "item": "full_moon_crossbow",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 18100,
+    "bossWeapon": false
+  },
+  {
+    "item": "watchdogs_greatsword",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 18300,
+    "bossWeapon": false
+  },
+  {
+    "item": "rotten_greataxe",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 19000,
+    "bossWeapon": false
+  },
+  {
+    "item": "gelmir_glintstone_staff",
+    "vendor": "tutor",
+    "rank": 15,
+    "price": 19000,
+    "bossWeapon": false
+  },
+  {
+    "item": "hand_ballista",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 20100,
+    "bossWeapon": false
+  },
+  {
+    "item": "vykes_war_spear",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 21700,
+    "bossWeapon": false
+  },
+  {
+    "item": "rosus_axe",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 22500,
+    "bossWeapon": false
+  },
+  {
+    "item": "halo_scythe",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 22700,
+    "bossWeapon": false
+  },
+  {
+    "item": "magma_wyrms_scalesword",
+    "vendor": "armorer",
+    "rank": 15,
+    "price": 22800,
+    "bossWeapon": false
+  },
+  {
+    "item": "harp_bow",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 16800,
+    "bossWeapon": false
+  },
+  {
+    "item": "brick_hammer",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 19900,
+    "bossWeapon": false
+  },
+  {
+    "item": "gargoyles_great_axe",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 20100,
+    "bossWeapon": false
+  },
+  {
+    "item": "blade_of_calling",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 20900,
+    "bossWeapon": false
+  },
+  {
+    "item": "gargoyles_halberd",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 20900,
+    "bossWeapon": false
+  },
+  {
+    "item": "great_club",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 23900,
+    "bossWeapon": false
+  },
+  {
+    "item": "trolls_hammer",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 26400,
+    "bossWeapon": false
+  },
+  {
+    "item": "onyx_lords_greatsword",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 27000,
+    "bossWeapon": false
+  },
+  {
+    "item": "inseparable_sword",
+    "vendor": "armorer",
+    "rank": 16,
+    "price": 27600,
+    "bossWeapon": false
+  },
+  {
+    "item": "giants_seal",
+    "vendor": "tutor",
+    "rank": 17,
+    "price": 31400,
+    "bossWeapon": false
+  },
+  {
+    "item": "golem_greatbow",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 34700,
+    "bossWeapon": false
+  },
+  {
+    "item": "watchdogs_staff",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 35500,
+    "bossWeapon": false
+  },
+  {
+    "item": "magma_whip_candlestick",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 37700,
+    "bossWeapon": false
+  },
+  {
+    "item": "magma_blade",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 38000,
+    "bossWeapon": false
+  },
+  {
+    "item": "cranial_vessel_candlestand",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 41700,
+    "bossWeapon": false
+  },
+  {
+    "item": "gargoyles_black_blades",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 42300,
+    "bossWeapon": false
+  },
+  {
+    "item": "gargoyles_blackblade",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 42500,
+    "bossWeapon": false
+  },
+  {
+    "item": "gargoyles_black_axe",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 43000,
+    "bossWeapon": false
+  },
+  {
+    "item": "gargoyles_black_halberd",
+    "vendor": "armorer",
+    "rank": 17,
+    "price": 43900,
+    "bossWeapon": false
+  },
+  {
+    "item": "serpent_hunter",
+    "vendor": "armorer",
+    "rank": 18,
+    "price": 31800,
+    "bossWeapon": false
+  },
+  {
+    "item": "pulley_crossbow",
+    "vendor": "armorer",
+    "rank": 18,
+    "price": 37800,
+    "bossWeapon": false
+  },
+  {
+    "item": "golden_order_seal",
+    "vendor": "tutor",
+    "rank": 18,
+    "price": 46200,
+    "bossWeapon": false
+  },
+  {
+    "item": "golems_halberd",
+    "vendor": "armorer",
+    "rank": 18,
+    "price": 48400,
+    "bossWeapon": false
+  },
+  {
+    "item": "royal_greatsword",
+    "vendor": "armorer",
+    "rank": 18,
+    "price": 59000,
+    "bossWeapon": false
+  },
+  {
+    "item": "ripple_crescent_halberd",
+    "vendor": "armorer",
+    "rank": 19,
+    "price": 37500,
+    "bossWeapon": false
+  },
+  {
+    "item": "veterans_prosthesis",
+    "vendor": "armorer",
+    "rank": 19,
+    "price": 40000,
+    "bossWeapon": false
+  },
+  {
+    "item": "erdtree_greatbow",
+    "vendor": "armorer",
+    "rank": 19,
+    "price": 46400,
+    "bossWeapon": false
+  },
+  {
+    "item": "family_heads",
+    "vendor": "armorer",
+    "rank": 19,
+    "price": 46900,
+    "bossWeapon": false
+  },
+  {
+    "item": "scepter_of_the_all_knowing",
+    "vendor": "armorer",
+    "rank": 19,
+    "price": 50500,
+    "bossWeapon": false
+  },
+  {
+    "item": "golden_order_flail",
+    "vendor": "armorer",
+    "rank": 19,
+    "price": 51000,
+    "bossWeapon": false
+  },
+  {
+    "item": "envoys_greathorn",
+    "vendor": "armorer",
+    "rank": 19,
+    "price": 54500,
+    "bossWeapon": false
+  },
+  {
+    "item": "black_bow",
+    "vendor": "armorer",
+    "rank": 20,
+    "price": 49800,
+    "bossWeapon": false
+  },
+  {
+    "item": "prince_of_deaths_staff",
+    "vendor": "tutor",
+    "rank": 20,
+    "price": 64500,
+    "bossWeapon": false
+  },
+  {
+    "item": "dragon_greatclaw",
+    "vendor": "armorer",
+    "rank": 20,
+    "price": 67000,
+    "bossWeapon": false
+  },
+  {
+    "item": "giants_red_braid",
+    "vendor": "armorer",
+    "rank": 20,
+    "price": 69000,
+    "bossWeapon": false
+  },
+  {
+    "item": "envoys_long_horn",
+    "vendor": "armorer",
+    "rank": 20,
+    "price": 73000,
+    "bossWeapon": false
+  },
+  {
+    "item": "staff_of_loss",
+    "vendor": "tutor",
+    "rank": 21,
+    "price": 79000,
+    "bossWeapon": false
+  },
+  {
+    "item": "jar_cannon",
+    "vendor": "armorer",
+    "rank": 21,
+    "price": 91500,
+    "bossWeapon": false
+  },
+  {
+    "item": "godslayers_greatsword",
+    "vendor": "armorer",
+    "rank": 21,
+    "price": 99000,
+    "bossWeapon": false
+  },
+  {
+    "item": "devourers_scepter",
+    "vendor": "armorer",
+    "rank": 21,
+    "price": 100000,
+    "bossWeapon": false
+  },
+  {
+    "item": "flowing_curved_sword",
+    "vendor": "armorer",
+    "rank": 22,
+    "price": 60000,
+    "bossWeapon": false
+  },
+  {
+    "item": "azurs_glintstone_staff",
+    "vendor": "tutor",
+    "rank": 22,
+    "price": 79500,
+    "bossWeapon": false
+  },
+  {
+    "item": "dragon_halberd",
+    "vendor": "armorer",
+    "rank": 23,
+    "price": 85500,
+    "bossWeapon": false
+  },
+  {
+    "item": "axe_of_godfrey",
+    "vendor": "armorer",
+    "rank": 23,
+    "price": 103500,
+    "bossWeapon": false
+  },
+  {
+    "item": "morgotts_cursed_sword",
+    "vendor": "armorer",
+    "rank": 23,
+    "price": 112000,
+    "bossWeapon": false
+  },
+  {
+    "item": "dragon_kings_cragblade",
+    "vendor": "armorer",
+    "rank": 24,
+    "price": 135000,
+    "bossWeapon": false
+  },
+  {
+    "item": "marikas_hammer",
+    "vendor": "armorer",
+    "rank": 24,
+    "price": 142000,
+    "bossWeapon": false
+  },
+  {
+    "item": "ballista_bolt",
+    "vendor": "merchant",
+    "rank": 15,
+    "price": 100,
+    "bossWeapon": false
+  },
+  {
+    "item": "smithing_stone_7",
+    "vendor": "merchant",
+    "rank": 19,
+    "price": 9000,
+    "bossWeapon": false
+  },
+  {
+    "item": "somber_smithing_stone_7",
+    "vendor": "merchant",
+    "rank": 19,
+    "price": 20250,
+    "bossWeapon": false
+  },
+  {
+    "item": "smithing_stone_8",
+    "vendor": "merchant",
+    "rank": 22,
+    "price": 12000,
+    "bossWeapon": false
+  },
+  {
+    "item": "somber_smithing_stone_8",
+    "vendor": "merchant",
+    "rank": 22,
+    "price": 27000,
+    "bossWeapon": false
+  },
+  {
+    "item": "warhawks_talon",
+    "vendor": "collector",
+    "rank": 1,
+    "price": 7200,
+    "bossWeapon": true
+  },
+  {
+    "item": "nobles_slender_sword",
+    "vendor": "collector",
+    "rank": 1,
+    "price": 9000,
+    "bossWeapon": true
+  },
+  {
+    "item": "hefty_scimitar",
+    "vendor": "collector",
+    "rank": 2,
+    "price": 9000,
+    "bossWeapon": true
+  },
+  {
+    "item": "rogiers_rapier",
+    "vendor": "collector",
+    "rank": 2,
+    "price": 10800,
+    "bossWeapon": true
+  },
+  {
+    "item": "chainlink_flail",
+    "vendor": "collector",
+    "rank": 3,
+    "price": 10800,
+    "bossWeapon": true
+  },
+  {
+    "item": "grossmesser",
+    "vendor": "collector",
+    "rank": 3,
+    "price": 12600,
+    "bossWeapon": true
+  },
+  {
+    "item": "bloodhound_claws",
+    "vendor": "collector",
+    "rank": 4,
+    "price": 14400,
+    "bossWeapon": true
+  },
+  {
+    "item": "cinquedea",
+    "vendor": "collector",
+    "rank": 4,
+    "price": 18000,
+    "bossWeapon": true
+  },
+  {
+    "item": "omen_cleaver",
+    "vendor": "collector",
+    "rank": 5,
+    "price": 18000,
+    "bossWeapon": true
+  },
+  {
+    "item": "nightrider_flail",
+    "vendor": "collector",
+    "rank": 5,
+    "price": 21600,
+    "bossWeapon": true
+  },
+  {
+    "item": "bloodhounds_fang",
+    "vendor": "collector",
+    "rank": 6,
+    "price": 21600,
+    "bossWeapon": true
+  },
+  {
+    "item": "grafted_blade_greatsword",
+    "vendor": "collector",
+    "rank": 6,
+    "price": 25200,
+    "bossWeapon": true
+  },
+  {
+    "item": "golden_halberd",
+    "vendor": "collector",
+    "rank": 7,
+    "price": 28800,
+    "bossWeapon": true
+  },
+  {
+    "item": "cipher_pata",
+    "vendor": "collector",
+    "rank": 7,
+    "price": 36000,
+    "bossWeapon": true
+  },
+  {
+    "item": "ordoviss_greatsword",
+    "vendor": "collector",
+    "rank": 8,
+    "price": 36000,
+    "bossWeapon": true
+  },
+  {
+    "item": "winged_scythe",
+    "vendor": "collector",
+    "rank": 8,
+    "price": 43200,
+    "bossWeapon": true
+  },
+  {
+    "item": "staff_of_the_avatar",
+    "vendor": "collector",
+    "rank": 9,
+    "price": 43200,
+    "bossWeapon": true
+  },
+  {
+    "item": "golden_order_greatsword",
+    "vendor": "collector",
+    "rank": 9,
+    "price": 50400,
+    "bossWeapon": true
+  },
+  {
+    "item": "great_omenkiller_cleaver",
+    "vendor": "collector",
+    "rank": 10,
+    "price": 57600,
+    "bossWeapon": true
+  },
+  {
+    "item": "varres_bouquet",
+    "vendor": "collector",
+    "rank": 10,
+    "price": 72000,
+    "bossWeapon": true
+  },
+  {
+    "item": "black_knife",
+    "vendor": "collector",
+    "rank": 11,
+    "price": 72000,
+    "bossWeapon": true
+  },
+  {
+    "item": "hoslows_petal_whip",
+    "vendor": "collector",
+    "rank": 11,
+    "price": 86400,
+    "bossWeapon": true
+  },
+  {
+    "item": "marais_executioners_sword",
+    "vendor": "collector",
+    "rank": 12,
+    "price": 86400,
+    "bossWeapon": true
+  },
+  {
+    "item": "eleonoras_poleblade",
+    "vendor": "collector",
+    "rank": 12,
+    "price": 100800,
+    "bossWeapon": true
+  },
+  {
+    "item": "cleanrot_spear",
+    "vendor": "collector",
+    "rank": 13,
+    "price": 90000,
+    "bossWeapon": true
+  },
+  {
+    "item": "serpentbone_blade",
+    "vendor": "collector",
+    "rank": 13,
+    "price": 112500,
+    "bossWeapon": true
+  },
+  {
+    "item": "rotten_staff",
+    "vendor": "collector",
+    "rank": 14,
+    "price": 112500,
+    "bossWeapon": true
+  },
+  {
+    "item": "dragonscale_blade",
+    "vendor": "collector",
+    "rank": 14,
+    "price": 135000,
+    "bossWeapon": true
+  },
+  {
+    "item": "hand_of_malenia",
+    "vendor": "collector",
+    "rank": 15,
+    "price": 135000,
+    "bossWeapon": true
+  },
+  {
+    "item": "stormhawk_axe",
+    "vendor": "collector",
+    "rank": 15,
+    "price": 157500,
+    "bossWeapon": true
+  },
+  {
+    "item": "banished_knights_greatsword",
+    "vendor": "collector",
+    "rank": 16,
+    "price": 180000,
+    "bossWeapon": true
+  },
+  {
+    "item": "ghizas_wheel",
+    "vendor": "collector",
+    "rank": 16,
+    "price": 225000,
+    "bossWeapon": true
+  },
+  {
+    "item": "duelist_greataxe",
+    "vendor": "collector",
+    "rank": 17,
+    "price": 225000,
+    "bossWeapon": true
+  },
+  {
+    "item": "commanders_standard",
+    "vendor": "collector",
+    "rank": 17,
+    "price": 270000,
+    "bossWeapon": true
+  },
+  {
+    "item": "fallingstar_beast_jaw",
+    "vendor": "collector",
+    "rank": 18,
+    "price": 270000,
+    "bossWeapon": true
+  },
+  {
+    "item": "lion_greatbow",
+    "vendor": "collector",
+    "rank": 18,
+    "price": 315000,
+    "bossWeapon": true
+  },
+  {
+    "item": "deaths_poker",
+    "vendor": "collector",
+    "rank": 19,
+    "price": 270000,
+    "bossWeapon": true
+  },
+  {
+    "item": "silurias_tree",
+    "vendor": "collector",
+    "rank": 19,
+    "price": 337500,
+    "bossWeapon": true
+  },
+  {
+    "item": "eclipse_shotel",
+    "vendor": "collector",
+    "rank": 20,
+    "price": 337500,
+    "bossWeapon": true
+  },
+  {
+    "item": "helphens_steeple",
+    "vendor": "collector",
+    "rank": 20,
+    "price": 405000,
+    "bossWeapon": true
+  },
+  {
+    "item": "malikeths_black_blade",
+    "vendor": "collector",
+    "rank": 21,
+    "price": 405000,
+    "bossWeapon": true
+  },
+  {
+    "item": "death_ritual_spear",
+    "vendor": "collector",
+    "rank": 21,
+    "price": 472500,
+    "bossWeapon": true
+  },
+  {
+    "item": "bastards_stars",
+    "vendor": "collector",
+    "rank": 22,
+    "price": 360000,
+    "bossWeapon": true
+  },
+  {
+    "item": "sword_of_night_and_flame",
+    "vendor": "collector",
+    "rank": 22,
+    "price": 450000,
+    "bossWeapon": true
+  },
+  {
+    "item": "bolt_of_gransax",
+    "vendor": "collector",
+    "rank": 23,
+    "price": 450000,
+    "bossWeapon": true
+  },
+  {
+    "item": "ruins_greatsword",
+    "vendor": "collector",
+    "rank": 23,
+    "price": 540000,
+    "bossWeapon": true
+  },
+  {
+    "item": "sacred_relic_sword",
+    "vendor": "collector",
+    "rank": 24,
+    "price": 540000,
+    "bossWeapon": true
+  },
+  {
+    "item": "wing_of_astel",
+    "vendor": "collector",
+    "rank": 24,
+    "price": 630000,
+    "bossWeapon": true
+  },
+  {
+    "item": "club",
+    "vendor": "armorer",
+    "rank": 1,
+    "price": 150,
+    "bossWeapon": false
+  }
+]

@@ -3,16 +3,11 @@ using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
     // All choices are latched per wave. Late network updates cannot change its roster.
-    const int partyFlags = 11102900, complete = 11102960, phases = 11102975;
-    const int places = 18, rotations = places / 2;
-    const int extraActor = 4650;
     static int PartyFlag(int w) => partyFlags + 4 * (w - 1);
     static int Formation(int w) => shared + rotations * (w - 1);
-    static int CoopZone(Arena d, int k) => d.Base + 4820 + k % places;
+    static int CoopZone(Arena d, int k) => d.Base + d.PartyZones + k % places;
     // Each rotation covers two adjacent host positions. Keep a two-slot buffer on either side.
-    static readonly int[] offsets = [9, 4, 14, 6, 12, 7, 15, 5, 11, 8, 13, 10];
-    static readonly string[][] guards = W("f+3660+e+s w+4100+3450+4280 4373+g+3610+4313 4165+3470+4321+4381 4376+4167+4385+4316 4374+4380+4314+3970 4375+4315+4163+3510 4383+7000+3300+4491");
-    static readonly string[] elites = ["p", "3360", "4353", "b", "4356", "4354", "4355", "3300c"];
+    static int[] offsets => Content.Online.Offsets;
     record Fighter(int Id, int Players, int Phase, int Source, int Pick = -1, int Position = -1);
     static Fighter[][] PreparePartyMap(Arena d, int t)
     {
@@ -36,12 +31,12 @@ partial class Program
         }
         // Reuse this arena's own parameters, AI and models, using only ordinary waves for escorts.
         var all = d.Waves.SelectMany((row, index) => row.Select(c => (unit:c, wave:index + 1)))
-            .Select((x,i) => (x.unit, x.wave, id:d.Base + 4600 + i)).ToList();
-        Check(4600 + all.Count <= extraActor, "Base actor ID range");
+            .Select((x,i) => (x.unit, x.wave, id:d.Base + ArenaOffset.Actors + i)).ToList();
+        Check(ArenaOffset.Actors + all.Count <= extraActor, "Base actor ID range");
         var squads = new Fighter[15][];
         var used = map.Parts.GetEntries().Select(x => (int)x.EntityID)
             .Concat(map.Regions.GetEntries().Select(x => (int)x.EntityID)).ToHashSet();
-        var free = new Queue<int>(Enumerable.Range(d.Base + extraActor, 4800 - extraActor)
+        var free = new Queue<int>(Enumerable.Range(d.Base + extraActor, ArenaOffset.Zones - extraActor)
             .Where(id => !used.Contains(id)));
         int seq = 0;
         for (int w = 1; w <= 15; w++)
@@ -194,7 +189,7 @@ partial class Program
                 Brain(f.Id, 1);
                 I(2004, 11, f.Id, 10000);
                 I(2004, 20, f.Id);
-                I(2000,0,(w-1)*12+slot,d.Base+2490,f.Id,traceSlot+slot,
+                I(2000,0,(w-1)*12+slot,d.Base + ArenaOffset.Monitor,f.Id,traceSlot+slot,
                     traceSlot+12+slot,traceSlot+24+slot,complete+w-1);
             });
     }
@@ -221,7 +216,7 @@ partial class Program
     }
     static void CoopPositions(EMEVD s, Arena d, int t, int w, Fighter[] team)
     {
-        Rebuild(s, d.Base + 2430 + w);
+        Rebuild(s, d.Base + ArenaOffset.Position + w);
         IfFlag(spawnSignal + w - 1);
         Reset(traceSlot,traceSlot+35);
         Flag(traceWave+w-1);
@@ -257,8 +252,8 @@ partial class Program
         if (w == 15)
         {
             Goto(12, PartyFlag(w));
-            BossPhase(d, team, 1, 0.70f);
-            BossPhase(d, team, 2, 0.35f);
+            BossPhase(d, team, 1, Content.Online.FirstPhase);
+            BossPhase(d, team, 2, Content.Online.SecondPhase);
             Label(12);
         }
         ToGuest(13);

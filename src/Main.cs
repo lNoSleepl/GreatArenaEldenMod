@@ -10,7 +10,13 @@ partial class Program
     }
     static void Run(string[] args)
     {
-        CheckRoster();
+        if (args.Length==3 && args[0]=="reserve") {
+            FlagRegistry.Validate();
+            FlagRegistry.Reserve(args[1],int.Parse(args[2]));
+            return;
+        }
+        Preflight();
+        if(args.Contains("diagnose")) return;
         if (args.Contains("hardcore"))
         {
             BuildHardcore();
@@ -36,9 +42,6 @@ partial class Program
             return;
         }
         Directory.CreateDirectory(target);
-        reg = SFUtil.DecryptERRegulation(game + "/regulation.bin");
-        if (reg.Version != "11730034")
-            throw new Exception("Unsupported regulation " + reg.Version);
         Economy();
         Opening();
         Lobby();

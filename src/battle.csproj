@@ -9,7 +9,8 @@
 <NuGetAudit>false</NuGetAudit>
 </PropertyGroup>
 <ItemGroup>
-<Compile Include="*.cs"/>
+<Compile Include="*.cs;Engine/**/*.cs;Tests/**/*.cs"/>
+<EmbeddedResource Include="../Content/**/*.json;../Registry/**/*.json;../GameData/**/*.json;../Localization/**/*.json" LogicalName="%(Identity)" WithCulture="false"/>
 <Reference Include="$(SmithRoot)/Andre*.dll;$(SmithRoot)/BouncyCastle.Cryptography.dll;$(SmithRoot)/CommunityToolkit.HighPerformance.dll;$(SmithRoot)/DotNext*.dll;$(SmithRoot)/ZstdNet.dll;$(SmithRoot)/NativeLibraryLoader.dll;$(SmithRoot)/Souls*.dll"/>
 </ItemGroup>
 </Project>

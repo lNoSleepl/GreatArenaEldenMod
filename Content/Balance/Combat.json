@@ -1,0 +1,10 @@
+{
+  "waveGrowth": 0.015,
+  "bossMultiplier": 1.75,
+  "minibossMultiplier": 1.38,
+  "bossHealth": 1.12,
+  "regularHealth": 1.15,
+  "health": 1.15,
+  "minimum": 45,
+  "openingDivisor": 3
+}

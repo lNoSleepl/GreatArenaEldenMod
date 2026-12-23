@@ -1,0 +1,62 @@
+{
+  "loretta_court": {
+    "base": 1035500000,
+    "partyZones": 4820
+  },
+  "ancestor_spirit": {
+    "base": 12080000,
+    "partyZones": 4820
+  },
+  "elden_throne": {
+    "base": 11000000,
+    "partyZones": 4822
+  },
+  "mohgwyn_palace": {
+    "base": 12050000,
+    "partyZones": 4820
+  },
+  "haligtree_roots": {
+    "base": 15000000,
+    "partyZones": 4820
+  },
+  "wailing_dunes": {
+    "base": 1052380000,
+    "partyZones": 4820
+  },
+  "deeproot_depths": {
+    "base": 12030000,
+    "partyZones": 4820
+  },
+  "astels_chamber": {
+    "base": 12040000,
+    "partyZones": 4820
+  },
+  "limgrave_colosseum": {
+    "base": 45020300,
+    "partyZones": 4820
+  },
+  "full_moon_lake": {
+    "base": 14000300,
+    "partyZones": 4820
+  },
+  "mimic_tear_crossing": {
+    "base": 12020300,
+    "partyZones": 4820
+  },
+  "regal_ancestor_hall": {
+    "base": 12090300,
+    "partyZones": 4820
+  },
+  "caelid_colosseum": {
+    "base": 45010300,
+    "partyZones": 4820
+  },
+  "nokstella_throne": {
+    "base": 12010300,
+    "partyZones": 4820
+  },
+  "temple_of_the_fading_storm": {
+    "base": 13000300,
+    "partyZones": 4820
+  }
+}

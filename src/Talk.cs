@@ -3,7 +3,6 @@ using static System.Console;
 partial class Program
 {
     static byte[] Number(int x) => [0x82, .. BitConverter.GetBytes(x), 0xA1];
-    const string graceTalk = "script/talk/m00_00_00_00.talkesdbnd.dcx";
     static BinderFile GraceFile(BND4 archive) =>
         archive.Files.Single(f => f.Name.EndsWith("t000001000.esd"));
 
@@ -24,14 +23,7 @@ partial class Program
         Directory.CreateDirectory(Path.GetDirectoryName(target + graceTalk));
         archive.Write(target + graceTalk);
     }
-    const int heraldMet = 11100446, heraldText = msg + 70;
     const string dialogClosed = "7A4085A64095A1";
-    static readonly (string Ru, string En)[] heraldLines = [
-        ("Полубог павший в битве с Великой.", "Demigod, fallen in battle against the Great One."),
-        ("Ты потерял все, но это еще не конец,\nпройди путь агнца.", "You have lost everything, yet this is not the end.\nWalk the path of the lamb."),
-        ("Убей всех апостолов и верни себе\nсвое могущество.", "Slay all the apostles and reclaim your might."),
-        ("Срази Великую как это завещали Легенды", "Strike down the Great One, as the Legends decreed.")
-    ];
 
     static void AddHeraldGreeting(ESD talk)
     {
@@ -53,11 +45,6 @@ partial class Program
             Conditions = [new ESD.Condition(1, [0x41, 0xA1])]
         });
     }
-    static readonly (string Ru,string En)[] victoryLines=[
-        ("Поздравляю, ты вступил на путь Избраного,", "Congratulations. You have taken the path of the Chosen."),
-        ("ты сделал этот первый шаг,", "You have taken your first step."),
-        ("надеюсь это не вызвало у тебя трудности\nведь впереди еще длинный путь", "I hope it gave you little trouble.\nYou still have a long road ahead.")
-    ];
     static ESD.CommandCall TalkFlag(int id,int value=1)=>new(1,11,Number(id),Number(value));
     static void VictoryDialogue(BinderFile source)
     {
@@ -192,7 +179,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.28";
+    const string titleVersion = "Great Battle 0.29";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
@@ -224,15 +211,15 @@ partial class Program
                 }
                 if (id == 32)
                 {
-                    Add(msg, ru ? "Глашатай · Великая битва" : "Herald · The Great Battle");
-                    Add(msg + 41, ru ? "Оружейник · Оружие и броня" : "Armorer · Arms and armor");
-                    Add(msg + 42, ru ? "Хранитель праха · Пепел и духи" : "Ash Keeper · Arts and spirits");
-                    Add(msg + 43, ru ? "Коллекционер · Оружие боссов" : "Collector · Boss weapons");
-                    Add(msg + 44, ru ? "Наставник · Заклинания" : "Tutor · Spells and catalysts");
-                    Add(msg + 45, ru ? "Ювелир · Талисманы" : "Jeweler · Talismans");
-                    Add(msg + 47, ru ? "Хранитель памяти · Путь памяти" : "Keeper of Memory · Path of Memory");
-                    Add(msg + 48, ru ? "Вестник пепла · Путь пепла" : "Ash Envoy · Path of Ash");
-                    Add(msg + 46, ru ? "Торговец · Расходники и камни" : "Merchant · Supplies and stones");
+                    Add(msg, Text("herald",ru));
+                    Add(msg + 41, Text("armorer",ru));
+                    Add(msg + 42, Text("keeper",ru));
+                    Add(msg + 43, Text("collector",ru));
+                    Add(msg + 44, Text("tutor",ru));
+                    Add(msg + 45, Text("jeweler",ru));
+                    Add(msg + 47, Text("memory",ru));
+                    Add(msg + 48, Text("ash",ru));
+                    Add(msg + 46, Text("merchant",ru));
                 }
                 if (id == 33)
                 {
@@ -242,40 +229,40 @@ partial class Program
                         Add(msg+74+i,ru? victoryLines[i].Ru : victoryLines[i].En);
                     for(int t=1;t<stageCount;t++)
                         Add(msg+80+t,ru?$"{t}. {ashPath[t].Ru} · 15 волн":$"{t}. {ashPath[t].En} · 15 waves");
-                    Add(msg + 40, ru ? "Купить предметы" : "Purchase items");
-                    Add(msg + 8, ru ? "Забег с последней открытой арены" : "Run from highest unlocked arena");
+                    Add(msg + 40, Text("buy",ru));
+                    Add(msg + 8, Text("highest",ru));
                 }
                 if (id == 34)
                 {
-                    Add(msg+77,ru?"Глашатай ждёт у места прибытия. Поговори с ним.":"Speak to the Herald where you arrived.");
+                    Add(msg+77, Text("returnToHerald",ru));
                     foreach(var d in ashPath.Skip(1))
                     for(int w=1;w<=15;w++)
                         Add(WaveKey(d,w),ru?$"{d.Ru}   ·   Волна {w} / 15":$"{d.En}   ·   Wave {w} / 15");
-                    Add(msg + 66, ru ? "Ожидание группы на арене · до 90 секунд" : "Waiting for the party to arrive · up to 90 seconds");
-                    Add(msg + 67, ru ? "Группа не собралась. Возвращение за Круглый стол без поражения" : "Party incomplete. Returning to Roundtable Hold without a defeat");
-                    Add(msg + 60, ru ? "Ты возомнил себя богом, Так покажи на что способен" : "You fancy yourself a god. Show me what you can do.");
-                    Add(msg + 61, ru ? "Ты реально достиг сил превосходящие силы богов" : "You truly have attained power beyond that of the gods.");
-                    Add(msg + 62, ru ? "GREAT BATTLE\nЗа пределами божественного" : "GREAT BATTLE\nBeyond Divinity");
-                    Add(msg + 63, ru ? "Автор модификации\nlNoSleepl" : "Mod by\nlNoSleepl");
-                    Add(msg + 64, ru ? "Мир и персонажи ELDEN RING\nFromSoftware" : "World and characters of ELDEN RING\nFromSoftware");
-                    Add(msg + 65, ru ? "Конец\nСпасибо за игру" : "The End\nThank you for playing");
-                    Add(msg + 23, ru ? "Арена пройдена. Возвращение в Круглый стол" : "Arena cleared. Returning to Roundtable Hold");
-                    Add(msg + 7, ru ? "Переход через 3 секунды. Отойдите для отмены." : "Travel in 3 seconds. Step away to cancel.");
-                    Add(msg + 20, ru ? "Открыты Оружейник, Наставник и Торговец" : "Armorer, Tutor and Merchant unlocked");
-                    Add(msg + 21, ru ? "Открыты Коллекционер и кузнец Хью" : "Collector and Hewg unlocked");
-                    Add(msg + 22, ru ? "Открыты Хранитель праха и Ювелир" : "Ash Keeper and Jeweler unlocked");
-                    Add(msg + 3, ru ? "Благодать в центре стола  |  Выбор арены у Глашатая" : "Grace at the table  |  Speak to the Herald to fight");
-                    Add(msg + 4, ru ? "Последняя арена пути пройдена. Возвращение за Круглый стол." : "Path complete. Returning to Roundtable Hold.");
-                    Add(msg + 5, ru ? "Арена пройдена. Следующая арена открыта!" : "Arena cleared. Next arena unlocked!");
-                    Add(msg + 6, ru ? "Ни одной волны не пройдено." : "No waves cleared.");
+                    Add(msg + 66, Text("partyWait",ru));
+                    Add(msg + 67, Text("partyMissing",ru));
+                    Add(msg + 60, Text("challenge",ru));
+                    Add(msg + 61, Text("triumph",ru));
+                    Add(msg + 62, Text("title",ru));
+                    Add(msg + 63, Text("author",ru));
+                    Add(msg + 64, Text("credits",ru));
+                    Add(msg + 65, Text("end",ru));
+                    Add(msg + 23, Text("clear",ru));
+                    Add(msg + 7, Text("depart",ru));
+                    Add(msg + 20, Text("unlockBasic",ru));
+                    Add(msg + 21, Text("unlockSmith",ru));
+                    Add(msg + 22, Text("unlockAshes",ru));
+                    Add(msg + 3, Text("welcome",ru));
+                    Add(msg + 4, Text("pathComplete",ru));
+                    Add(msg + 5, Text("nextArena",ru));
+                    Add(msg + 6, Text("noWaves",ru));
                 }
                 for (int t = 0; t < stageCount; t++)
                 {
                     var a = stages[t];
                     if (id == 33)
-                        Add(msg + 30 + t, ru ? (t==0?"Двор Лоретты · 15 волн":$"{t}. {a.Ru} · 15 волн") : (t==0?"Royal Moongazing Grounds · 15 waves":$"{t}. {a.En} · 15 waves"));
+                        Add(msg + 30 + t, ru ? (t==0?$"{a.Ru} · 15 волн":$"{t}. {a.Ru} · 15 волн") : (t==0?$"{a.En} · 15 waves":$"{t}. {a.En} · 15 waves"));
                     if (id == 34)
-                        Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / 8  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / 8  ·  {a.En}\nBegin at wave one?");
+                        Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / {stageCount}  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / {stageCount}  ·  {a.En}\nBegin at wave one?");
                     for (int w = 1; w <= 15; w++)
                     {
                         int key = msg + 100 + t * 20 + w;

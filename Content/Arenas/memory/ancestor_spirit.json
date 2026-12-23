@@ -1,0 +1,296 @@
+{
+  "id": "ancestor_spirit",
+  "ru": "Святилище Духа предка",
+  "en": "Ancestor Spirit",
+  "location": "ancestor_spirit",
+  "guards": [
+    "wolf",
+    "demi_human",
+    "misbegotten",
+    "giant_ant"
+  ],
+  "elite": "ancestral_follower",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "wolf",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "wolf",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human_large",
+          "count": 1
+        },
+        {
+          "id": "wolf",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "misbegotten",
+          "demi_human"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "misbegotten",
+          "count": 1
+        },
+        {
+          "id": "demi_human",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "wolf",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "white_wolf",
+          "count": 2
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human",
+          "wolf"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "wolf",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant_skull_plate",
+          "count": 1
+        },
+        {
+          "id": "demi_human",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "wolf",
+          "giant_ant"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower_shaman",
+          "count": 1
+        },
+        {
+          "id": "demi_human_large",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "misbegotten",
+          "ancestral_follower"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "leonine_misbegotten",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "demi_human_chief",
+          "count": 1
+        },
+        {
+          "id": "misbegotten",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "demi_human_large",
+          "ancestral_follower"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "clayman",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "demi_human",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "wolf",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "albinauric_archer",
+          "count": 1
+        },
+        {
+          "id": "wolf",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "demi_human",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancestral_follower",
+          "count": 1
+        },
+        {
+          "id": "ancestral_follower_shaman",
+          "count": 1
+        },
+        {
+          "id": "wolf",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "demi_human_large",
+          "misbegotten"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "red_wolf",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "id": "wailing_dunes",
+  "ru": "Воющие дюны",
+  "en": "Wailing Dunes",
+  "location": "wailing_dunes",
+  "guards": [
+    "radahn_foot_soldier",
+    "starcaller",
+    "radahn_soldier",
+    "azula_beastman"
+  ],
+  "elite": "redmane_knight",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "radahn_soldier",
+          "count": 1
+        },
+        {
+          "id": "radahn_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "starcaller",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "guilty",
+          "stonedigger"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "azula_beastman",
+          "count": 2
+        },
+        {
+          "id": "warhawk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "radahn_soldier",
+          "man_serpent"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "redmane_knight",
+          "count": 1
+        },
+        {
+          "id": "radahn_soldier",
+          "count": 1
+        },
+        {
+          "id": "radahn_foot_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "starcaller",
+          "guilty"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fire_monk",
+          "count": 1
+        },
+        {
+          "id": "man_serpent",
+          "count": 1
+        },
+        {
+          "id": "guilty",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "radahn_foot_soldier",
+          "starcaller"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "banished_knight",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "alabaster_lord",
+          "count": 1
+        },
+        {
+          "id": "starcaller",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "stonedigger",
+          "guilty"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "ancient_hero",
+          "count": 1
+        },
+        {
+          "id": "azula_beastman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "man_serpent",
+          "radahn_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fire_prelate",
+          "count": 1
+        },
+        {
+          "id": "fire_monk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "blackflame_monk",
+          "man_serpent"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "elder_lion",
+          "count": 1
+        },
+        {
+          "id": "warhawk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "azula_beastman",
+          "radahn_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "grave_warden_duelist",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_dog",
+          "count": 1
+        },
+        {
+          "id": "starcaller",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "guilty",
+          "stonedigger"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "troll",
+          "count": 1
+        },
+        {
+          "id": "radahn_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "stonedigger",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "starcaller",
+          "radahn_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godskin_noble",
+          "count": 1
+        },
+        {
+          "id": "blackflame_monk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "fire_monk",
+          "man_serpent"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "redmane_knight",
+          "count": 1
+        },
+        {
+          "id": "kaiden_sellsword",
+          "count": 1
+        },
+        {
+          "id": "banished_knight",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "azula_beastman",
+          "radahn_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "full_grown_fallingstar_beast",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

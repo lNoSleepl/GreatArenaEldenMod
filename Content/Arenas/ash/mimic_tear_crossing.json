@@ -1,0 +1,328 @@
+{
+  "id": "mimic_tear_crossing",
+  "ru": "Мост Ложной Слезы",
+  "en": "Mimic Tear Crossing",
+  "location": "mimic_tear_crossing",
+  "guards": [
+    "fallen_hawks_soldier_siofra_river_nokron",
+    "fallen_hawks_soldier_siofra_river_nokron_2",
+    "fallen_hawks_soldier_siofra_river_nokron_3",
+    "nox_monk"
+  ],
+  "elite": "nox_swordstress",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_2",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron_2",
+          "nox_monk"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "nox_monk",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        },
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "nox_monk",
+          "fallen_hawks_soldier_siofra_river_nokron"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_2",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        },
+        {
+          "id": "nox_monk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron_2",
+          "fallen_hawks_soldier_siofra_river_nokron_3"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "nox_nightmaiden",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        },
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_2",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron_3",
+          "nox_monk"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        },
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "bloodhound_knight",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        },
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "nox_monk",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_monk",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_2",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron",
+          "fallen_hawks_soldier_siofra_river_nokron_3"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "baleful_shadow",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron_3",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "fallen_hawks_soldier_siofra_river_nokron_2",
+          "nox_monk"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "nox_swordstress",
+          "count": 1
+        },
+        {
+          "id": "baleful_shadow",
+          "count": 1
+        },
+        {
+          "id": "fallen_hawks_soldier_siofra_river_nokron",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "nox_monk",
+          "fallen_hawks_soldier_siofra_river_nokron_2"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "grafted_scion",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

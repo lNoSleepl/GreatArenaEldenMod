@@ -1,0 +1,1710 @@
+{
+  "arrow": {
+    "type": 0,
+    "id": 50000000
+  },
+  "dagger": {
+    "type": 0,
+    "id": 1000000
+  },
+  "short_sword": {
+    "type": 0,
+    "id": 2010000
+  },
+  "short_spear": {
+    "type": 0,
+    "id": 16000000
+  },
+  "glintstone_staff": {
+    "type": 0,
+    "id": 33000000
+  },
+  "finger_seal": {
+    "type": 0,
+    "id": 34000000
+  },
+  "glintstone_pebble": {
+    "type": 3,
+    "id": 4000
+  },
+  "catch_flame": {
+    "type": 3,
+    "id": 6000
+  },
+  "buckler": {
+    "type": 0,
+    "id": 30000000
+  },
+  "shortbow": {
+    "type": 0,
+    "id": 40000000
+  },
+  "longsword": {
+    "type": 0,
+    "id": 2000000
+  },
+  "battle_axe": {
+    "type": 0,
+    "id": 14000000
+  },
+  "smithing_stone_1": {
+    "type": 3,
+    "id": 10100
+  },
+  "warrior_gauntlets": {
+    "type": 1,
+    "id": 670200
+  },
+  "blue_cloth_cowl": {
+    "type": 1,
+    "id": 670000
+  },
+  "mace": {
+    "type": 0,
+    "id": 11000000
+  },
+  "somber_smithing_stone_1": {
+    "type": 3,
+    "id": 10160
+  },
+  "heater_shield": {
+    "type": 0,
+    "id": 31330000
+  },
+  "warrior_greaves": {
+    "type": 1,
+    "id": 670300
+  },
+  "ash_of_war_square_off": {
+    "type": 4,
+    "id": 11500
+  },
+  "flame_sling": {
+    "type": 3,
+    "id": 6010
+  },
+  "cerulean_amber_medallion": {
+    "type": 2,
+    "id": 1010
+  },
+  "glintstone_arc": {
+    "type": 3,
+    "id": 4070
+  },
+  "crimson_amber_medallion": {
+    "type": 2,
+    "id": 1000
+  },
+  "spirit_jellyfish_ashes": {
+    "type": 3,
+    "id": 236000
+  },
+  "ash_of_war_wild_strikes": {
+    "type": 4,
+    "id": 11000
+  },
+  "blue_cloth_vest": {
+    "type": 1,
+    "id": 670100
+  },
+  "lordsworns_greatsword": {
+    "type": 0,
+    "id": 3030000
+  },
+  "halberd": {
+    "type": 0,
+    "id": 18000000
+  },
+  "lone_wolf_ashes": {
+    "type": 3,
+    "id": 232000
+  },
+  "fire_arrow": {
+    "type": 0,
+    "id": 50010000
+  },
+  "smithing_stone_2": {
+    "type": 3,
+    "id": 10101
+  },
+  "knight_gauntlets": {
+    "type": 1,
+    "id": 1500200
+  },
+  "knight_helm": {
+    "type": 1,
+    "id": 1500000
+  },
+  "ash_of_war_impaling_thrust": {
+    "type": 4,
+    "id": 10100
+  },
+  "estoc": {
+    "type": 0,
+    "id": 5000000
+  },
+  "somber_smithing_stone_2": {
+    "type": 3,
+    "id": 10161
+  },
+  "spear": {
+    "type": 0,
+    "id": 16010000
+  },
+  "great_glintstone_shard": {
+    "type": 3,
+    "id": 4001
+  },
+  "bastard_sword": {
+    "type": 0,
+    "id": 3000000
+  },
+  "longbow": {
+    "type": 0,
+    "id": 41000000
+  },
+  "heal": {
+    "type": 3,
+    "id": 6421
+  },
+  "greathorn_hammer": {
+    "type": 0,
+    "id": 12010000
+  },
+  "ash_of_war_sacred_blade": {
+    "type": 4,
+    "id": 20100
+  },
+  "knight_greaves": {
+    "type": 1,
+    "id": 1500300
+  },
+  "arsenal_charm": {
+    "type": 2,
+    "id": 1030
+  },
+  "viridian_amber_medallion": {
+    "type": 2,
+    "id": 1020
+  },
+  "knight_armor": {
+    "type": 1,
+    "id": 1500100
+  },
+  "hookclaws": {
+    "type": 0,
+    "id": 22000000
+  },
+  "twinblade": {
+    "type": 0,
+    "id": 10000000
+  },
+  "skeletal_militiaman_ashes": {
+    "type": 3,
+    "id": 212000
+  },
+  "brass_shield": {
+    "type": 0,
+    "id": 31130000
+  },
+  "greataxe": {
+    "type": 0,
+    "id": 15000000
+  },
+  "ancestral_follower_ashes": {
+    "type": 3,
+    "id": 209000
+  },
+  "carian_slicer": {
+    "type": 3,
+    "id": 4440
+  },
+  "morning_star": {
+    "type": 0,
+    "id": 11050000
+  },
+  "lightning_spear": {
+    "type": 3,
+    "id": 6900
+  },
+  "claymore": {
+    "type": 0,
+    "id": 3180000
+  },
+  "meteorite_staff": {
+    "type": 0,
+    "id": 33250000
+  },
+  "uchigatana": {
+    "type": 0,
+    "id": 9000000
+  },
+  "bolt": {
+    "type": 0,
+    "id": 52000000
+  },
+  "smithing_stone_3": {
+    "type": 3,
+    "id": 10102
+  },
+  "vagabond_knight_gauntlets": {
+    "type": 1,
+    "id": 660200
+  },
+  "vagabond_knight_helm": {
+    "type": 1,
+    "id": 660000
+  },
+  "somber_smithing_stone_3": {
+    "type": 3,
+    "id": 10162
+  },
+  "light_crossbow": {
+    "type": 0,
+    "id": 43020000
+  },
+  "broadsword": {
+    "type": 0,
+    "id": 2020000
+  },
+  "flame_cleanse_me": {
+    "type": 3,
+    "id": 6040
+  },
+  "ash_of_war_storm_blade": {
+    "type": 4,
+    "id": 21000
+  },
+  "partisan": {
+    "type": 0,
+    "id": 16050000
+  },
+  "glintblade_phalanx": {
+    "type": 3,
+    "id": 4300
+  },
+  "knights_greatsword": {
+    "type": 0,
+    "id": 3040000
+  },
+  "ash_of_war_glintblade_phalanx": {
+    "type": 4,
+    "id": 20000
+  },
+  "dragon_towershield": {
+    "type": 0,
+    "id": 32000000
+  },
+  "vagabond_knight_greaves": {
+    "type": 1,
+    "id": 660300
+  },
+  "vagabond_knight_armor": {
+    "type": 1,
+    "id": 660100
+  },
+  "misericorde": {
+    "type": 0,
+    "id": 1030000
+  },
+  "dragoncrest_shield_talisman": {
+    "type": 2,
+    "id": 4000
+  },
+  "horn_bow": {
+    "type": 0,
+    "id": 41020000
+  },
+  "carian_knights_shield": {
+    "type": 0,
+    "id": 31190000
+  },
+  "latenna_the_albinauric": {
+    "type": 3,
+    "id": 204000
+  },
+  "zweihander": {
+    "type": 0,
+    "id": 4040000
+  },
+  "green_turtle_talisman": {
+    "type": 2,
+    "id": 1150
+  },
+  "greatshield_soldier_ashes": {
+    "type": 3,
+    "id": 248000
+  },
+  "scythe": {
+    "type": 0,
+    "id": 19000000
+  },
+  "gravel_stone_seal": {
+    "type": 0,
+    "id": 34030000
+  },
+  "lorettas_greatbow": {
+    "type": 3,
+    "id": 4380
+  },
+  "flame_grant_me_strength": {
+    "type": 3,
+    "id": 6050
+  },
+  "carian_knights_sword": {
+    "type": 0,
+    "id": 2180000
+  },
+  "flamberge": {
+    "type": 0,
+    "id": 3050000
+  },
+  "serpent_arrow": {
+    "type": 0,
+    "id": 50020000
+  },
+  "smithing_stone_4": {
+    "type": 3,
+    "id": 10103
+  },
+  "cleanrot_gauntlets": {
+    "type": 1,
+    "id": 340200
+  },
+  "cleanrot_helm": {
+    "type": 1,
+    "id": 340000
+  },
+  "somber_smithing_stone_4": {
+    "type": 3,
+    "id": 10163
+  },
+  "great_knife": {
+    "type": 0,
+    "id": 1090000
+  },
+  "bloodflame_talons": {
+    "type": 3,
+    "id": 6300
+  },
+  "vulgar_militia_saw": {
+    "type": 0,
+    "id": 18070000
+  },
+  "thorned_whip": {
+    "type": 0,
+    "id": 20020000
+  },
+  "ash_of_war_bloody_slash": {
+    "type": 4,
+    "id": 20400
+  },
+  "rusted_anchor": {
+    "type": 0,
+    "id": 15060000
+  },
+  "ash_of_war_flaming_strike": {
+    "type": 4,
+    "id": 21400
+  },
+  "black_flame": {
+    "type": 3,
+    "id": 6210
+  },
+  "cleanrot_greaves": {
+    "type": 1,
+    "id": 340300
+  },
+  "cleanrot_armor": {
+    "type": 1,
+    "id": 340100
+  },
+  "spiked_caestus": {
+    "type": 0,
+    "id": 21010000
+  },
+  "reduvia": {
+    "type": 0,
+    "id": 1040000
+  },
+  "dragon_communion_seal": {
+    "type": 0,
+    "id": 34080000
+  },
+  "claw_talisman": {
+    "type": 2,
+    "id": 2180
+  },
+  "cross_naginata": {
+    "type": 0,
+    "id": 16110000
+  },
+  "winged_sword_insignia": {
+    "type": 2,
+    "id": 2080
+  },
+  "bloodhound_knight_floh": {
+    "type": 3,
+    "id": 239000
+  },
+  "omenkiller_rollo": {
+    "type": 3,
+    "id": 247000
+  },
+  "greatsword": {
+    "type": 0,
+    "id": 4000000
+  },
+  "bloodflame_blade": {
+    "type": 3,
+    "id": 6320
+  },
+  "serpent_bow": {
+    "type": 0,
+    "id": 41040000
+  },
+  "godskin_stitcher": {
+    "type": 0,
+    "id": 6010000
+  },
+  "nagakiba": {
+    "type": 0,
+    "id": 9010000
+  },
+  "night_comet": {
+    "type": 3,
+    "id": 4620
+  },
+  "great_stars": {
+    "type": 0,
+    "id": 12180000
+  },
+  "burred_bolt": {
+    "type": 0,
+    "id": 52040000
+  },
+  "smithing_stone_5": {
+    "type": 3,
+    "id": 10104
+  },
+  "crucible_gauntlets": {
+    "type": 1,
+    "id": 570200
+  },
+  "crucible_axe_helm": {
+    "type": 1,
+    "id": 570000
+  },
+  "somber_smithing_stone_5": {
+    "type": 3,
+    "id": 10164
+  },
+  "venomous_fang": {
+    "type": 0,
+    "id": 22010000
+  },
+  "freezing_mist": {
+    "type": 3,
+    "id": 4420
+  },
+  "cleanrot_knights_sword": {
+    "type": 0,
+    "id": 5010000
+  },
+  "ash_of_war_chilling_mist": {
+    "type": 4,
+    "id": 22700
+  },
+  "black_flames_protection": {
+    "type": 3,
+    "id": 6260
+  },
+  "nightrider_glaive": {
+    "type": 0,
+    "id": 18050000
+  },
+  "ash_of_war_cragblade": {
+    "type": 4,
+    "id": 60700
+  },
+  "haligtree_crest_greatshield": {
+    "type": 0,
+    "id": 32280000
+  },
+  "crucible_greaves": {
+    "type": 1,
+    "id": 570300
+  },
+  "crucible_axe_armor": {
+    "type": 1,
+    "id": 570100
+  },
+  "jellyfish_shield": {
+    "type": 0,
+    "id": 32120000
+  },
+  "rotten_crystal_spear": {
+    "type": 0,
+    "id": 16160000
+  },
+  "academy_glintstone_staff": {
+    "type": 0,
+    "id": 33200000
+  },
+  "antspur_rapier": {
+    "type": 0,
+    "id": 5040000
+  },
+  "kindred_of_rots_exultation": {
+    "type": 2,
+    "id": 2170
+  },
+  "erdtrees_favor_1": {
+    "type": 2,
+    "id": 1041
+  },
+  "godskin_peeler": {
+    "type": 0,
+    "id": 10010000
+  },
+  "banished_knight_oleg": {
+    "type": 3,
+    "id": 201000
+  },
+  "cleanrot_knight_finlay": {
+    "type": 3,
+    "id": 223000
+  },
+  "erdtree_seal": {
+    "type": 0,
+    "id": 34070000
+  },
+  "adulas_moonblade": {
+    "type": 3,
+    "id": 4431
+  },
+  "lorettas_war_sickle": {
+    "type": 0,
+    "id": 18100000
+  },
+  "prelates_inferno_crozier": {
+    "type": 0,
+    "id": 23000000
+  },
+  "golden_vow": {
+    "type": 3,
+    "id": 6600
+  },
+  "moonveil": {
+    "type": 0,
+    "id": 9060000
+  },
+  "great_arrow": {
+    "type": 0,
+    "id": 51000000
+  },
+  "smithing_stone_6": {
+    "type": 3,
+    "id": 10105
+  },
+  "radahns_gauntlets": {
+    "type": 1,
+    "id": 470200
+  },
+  "radahns_redmane_helm": {
+    "type": 1,
+    "id": 470000
+  },
+  "somber_smithing_stone_6": {
+    "type": 3,
+    "id": 10165
+  },
+  "greatbow": {
+    "type": 0,
+    "id": 42040000
+  },
+  "giantsflame_take_thee": {
+    "type": 3,
+    "id": 6100
+  },
+  "comet": {
+    "type": 3,
+    "id": 4021
+  },
+  "ash_of_war_lions_claw": {
+    "type": 4,
+    "id": 10000
+  },
+  "carian_regal_scepter": {
+    "type": 0,
+    "id": 33090000
+  },
+  "ash_of_war_bloodhounds_step": {
+    "type": 4,
+    "id": 80100
+  },
+  "giant_crusher": {
+    "type": 0,
+    "id": 23110000
+  },
+  "fingerprint_stone_shield": {
+    "type": 0,
+    "id": 32130000
+  },
+  "radahns_greaves": {
+    "type": 1,
+    "id": 470300
+  },
+  "radahns_lion_armor": {
+    "type": 1,
+    "id": 470100
+  },
+  "golden_greatshield": {
+    "type": 0,
+    "id": 32260000
+  },
+  "grave_scythe": {
+    "type": 0,
+    "id": 19010000
+  },
+  "redmane_knight_ogha": {
+    "type": 3,
+    "id": 257000
+  },
+  "star_fist": {
+    "type": 0,
+    "id": 21080000
+  },
+  "lusats_glintstone_staff": {
+    "type": 0,
+    "id": 33240000
+  },
+  "lhutel_the_headless": {
+    "type": 3,
+    "id": 258000
+  },
+  "dragoncrest_greatshield_talisman": {
+    "type": 2,
+    "id": 4003
+  },
+  "shard_of_alexander": {
+    "type": 2,
+    "id": 1231
+  },
+  "starscourge_greatsword": {
+    "type": 0,
+    "id": 4050000
+  },
+  "comet_azur": {
+    "type": 3,
+    "id": 4200
+  },
+  "rivers_of_blood": {
+    "type": 0,
+    "id": 9040000
+  },
+  "mohgwyns_sacred_spear": {
+    "type": 0,
+    "id": 17010000
+  },
+  "dark_moon_greatsword": {
+    "type": 0,
+    "id": 3090000
+  },
+  "mimic_tear_ashes": {
+    "type": 3,
+    "id": 207000
+  },
+  "blasphemous_blade": {
+    "type": 0,
+    "id": 3140000
+  },
+  "bone_dart": {
+    "type": 3,
+    "id": 1710
+  },
+  "throwing_dagger": {
+    "type": 3,
+    "id": 1700
+  },
+  "neutralizing_boluses": {
+    "type": 3,
+    "id": 900
+  },
+  "kukri": {
+    "type": 3,
+    "id": 1730
+  },
+  "boiled_prawn": {
+    "type": 3,
+    "id": 830
+  },
+  "boiled_crab": {
+    "type": 3,
+    "id": 820
+  },
+  "parrying_dagger": {
+    "type": 0,
+    "id": 1020000
+  },
+  "caestus": {
+    "type": 0,
+    "id": 21000000
+  },
+  "misbegotten_shortbow": {
+    "type": 0,
+    "id": 40010000
+  },
+  "weathered_straight_sword": {
+    "type": 0,
+    "id": 2050000
+  },
+  "lordsworns_straight_sword": {
+    "type": 0,
+    "id": 2040000
+  },
+  "falchion": {
+    "type": 0,
+    "id": 7000000
+  },
+  "scimitar": {
+    "type": 0,
+    "id": 7140000
+  },
+  "curved_club": {
+    "type": 0,
+    "id": 11030000
+  },
+  "hand_axe": {
+    "type": 0,
+    "id": 14020000
+  },
+  "whip": {
+    "type": 0,
+    "id": 20000000
+  },
+  "astrologers_staff": {
+    "type": 0,
+    "id": 33130000
+  },
+  "soldiers_crossbow": {
+    "type": 0,
+    "id": 43000000
+  },
+  "cane_sword": {
+    "type": 0,
+    "id": 2210000
+  },
+  "warpick": {
+    "type": 0,
+    "id": 11040000
+  },
+  "forked_hatchet": {
+    "type": 0,
+    "id": 14010000
+  },
+  "iron_spear": {
+    "type": 0,
+    "id": 16150000
+  },
+  "torchpole": {
+    "type": 0,
+    "id": 16080000
+  },
+  "nobles_estoc": {
+    "type": 0,
+    "id": 5060000
+  },
+  "rapier": {
+    "type": 0,
+    "id": 5020000
+  },
+  "katar": {
+    "type": 0,
+    "id": 21100000
+  },
+  "shamshir": {
+    "type": 0,
+    "id": 7030000
+  },
+  "large_club": {
+    "type": 0,
+    "id": 12000000
+  },
+  "spiked_club": {
+    "type": 0,
+    "id": 11070000
+  },
+  "flail": {
+    "type": 0,
+    "id": 13010000
+  },
+  "jawbone_axe": {
+    "type": 0,
+    "id": 14030000
+  },
+  "demi_human_queens_staff": {
+    "type": 0,
+    "id": 33060000
+  },
+  "celebrants_sickle": {
+    "type": 0,
+    "id": 1060000
+  },
+  "wakizashi": {
+    "type": 0,
+    "id": 1100000
+  },
+  "red_branch_shortbow": {
+    "type": 0,
+    "id": 40020000
+  },
+  "erdsteel_dagger": {
+    "type": 0,
+    "id": 1150000
+  },
+  "shotel": {
+    "type": 0,
+    "id": 7020000
+  },
+  "celebrants_rib_rake": {
+    "type": 0,
+    "id": 16060000
+  },
+  "celebrants_cleaver": {
+    "type": 0,
+    "id": 14060000
+  },
+  "hammer": {
+    "type": 0,
+    "id": 11080000
+  },
+  "curved_great_club": {
+    "type": 0,
+    "id": 12080000
+  },
+  "bloodstained_dagger": {
+    "type": 0,
+    "id": 1140000
+  },
+  "composite_bow": {
+    "type": 0,
+    "id": 40050000
+  },
+  "lucerne": {
+    "type": 0,
+    "id": 18020000
+  },
+  "forked_greatsword": {
+    "type": 0,
+    "id": 3010000
+  },
+  "bandits_curved_sword": {
+    "type": 0,
+    "id": 7040000
+  },
+  "iron_cleaver": {
+    "type": 0,
+    "id": 14040000
+  },
+  "highland_axe": {
+    "type": 0,
+    "id": 14100000
+  },
+  "diggers_staff": {
+    "type": 0,
+    "id": 33120000
+  },
+  "heavy_crossbow": {
+    "type": 0,
+    "id": 43030000
+  },
+  "banished_knights_halberd": {
+    "type": 0,
+    "id": 18030000
+  },
+  "clawmark_seal": {
+    "type": 0,
+    "id": 34040000
+  },
+  "iron_greatsword": {
+    "type": 0,
+    "id": 3020000
+  },
+  "great_epee": {
+    "type": 0,
+    "id": 6020000
+  },
+  "dismounter": {
+    "type": 0,
+    "id": 8020000
+  },
+  "battle_hammer": {
+    "type": 0,
+    "id": 12020000
+  },
+  "pickaxe": {
+    "type": 0,
+    "id": 12140000
+  },
+  "pike": {
+    "type": 0,
+    "id": 16070000
+  },
+  "albinauric_bow": {
+    "type": 0,
+    "id": 41010000
+  },
+  "arbalest": {
+    "type": 0,
+    "id": 43080000
+  },
+  "ivory_sickle": {
+    "type": 0,
+    "id": 1130000
+  },
+  "longhaft_axe": {
+    "type": 0,
+    "id": 15050000
+  },
+  "crystal_knife": {
+    "type": 0,
+    "id": 1050000
+  },
+  "warped_axe": {
+    "type": 0,
+    "id": 15010000
+  },
+  "crystal_spear": {
+    "type": 0,
+    "id": 16020000
+  },
+  "claymans_harpoon": {
+    "type": 0,
+    "id": 16030000
+  },
+  "crystal_sword": {
+    "type": 0,
+    "id": 2150000
+  },
+  "ornamental_straight_sword": {
+    "type": 0,
+    "id": 2060000
+  },
+  "celebrants_skull": {
+    "type": 0,
+    "id": 12130000
+  },
+  "lance": {
+    "type": 0,
+    "id": 17060000
+  },
+  "twinned_knight_swords": {
+    "type": 0,
+    "id": 10030000
+  },
+  "trolls_golden_sword": {
+    "type": 0,
+    "id": 4030000
+  },
+  "carian_glintblade_staff": {
+    "type": 0,
+    "id": 33170000
+  },
+  "envoys_horn": {
+    "type": 0,
+    "id": 11100000
+  },
+  "golden_epitaph": {
+    "type": 0,
+    "id": 2070000
+  },
+  "alabaster_lords_sword": {
+    "type": 0,
+    "id": 3070000
+  },
+  "coded_sword": {
+    "type": 0,
+    "id": 2110000
+  },
+  "frozen_needle": {
+    "type": 0,
+    "id": 5050000
+  },
+  "great_mace": {
+    "type": 0,
+    "id": 12060000
+  },
+  "stone_club": {
+    "type": 0,
+    "id": 11140000
+  },
+  "guardians_swordspear": {
+    "type": 0,
+    "id": 18110000
+  },
+  "leontiels_greatsword": {
+    "type": 0,
+    "id": 3560000
+  },
+  "erdtree_bow": {
+    "type": 0,
+    "id": 41030000
+  },
+  "carian_glintstone_staff": {
+    "type": 0,
+    "id": 33210000
+  },
+  "troll_knights_sword": {
+    "type": 0,
+    "id": 4110000
+  },
+  "treespear": {
+    "type": 0,
+    "id": 17070000
+  },
+  "nox_flowing_sword": {
+    "type": 0,
+    "id": 2080000
+  },
+  "vulgar_militia_shotel": {
+    "type": 0,
+    "id": 18130000
+  },
+  "beastmans_curved_sword": {
+    "type": 0,
+    "id": 7010000
+  },
+  "ripple_blade": {
+    "type": 0,
+    "id": 14050000
+  },
+  "glaive": {
+    "type": 0,
+    "id": 18090000
+  },
+  "monks_flamemace": {
+    "type": 0,
+    "id": 11090000
+  },
+  "sacrificial_axe": {
+    "type": 0,
+    "id": 14110000
+  },
+  "staff_of_the_guilty": {
+    "type": 0,
+    "id": 33260000
+  },
+  "glintstone_kris": {
+    "type": 0,
+    "id": 1070000
+  },
+  "albinauric_staff": {
+    "type": 0,
+    "id": 33190000
+  },
+  "lazuli_glintstone_sword": {
+    "type": 0,
+    "id": 2250000
+  },
+  "crepuss_black_key_crossbow": {
+    "type": 0,
+    "id": 43110000
+  },
+  "scavengers_curved_sword": {
+    "type": 0,
+    "id": 7080000
+  },
+  "urumi": {
+    "type": 0,
+    "id": 20070000
+  },
+  "nox_flowing_hammer": {
+    "type": 0,
+    "id": 11120000
+  },
+  "monks_flameblade": {
+    "type": 0,
+    "id": 8070000
+  },
+  "butchering_knife": {
+    "type": 0,
+    "id": 15120000
+  },
+  "spiked_spear": {
+    "type": 0,
+    "id": 16140000
+  },
+  "crescent_moon_axe": {
+    "type": 0,
+    "id": 15030000
+  },
+  "regalia_of_eochaid": {
+    "type": 0,
+    "id": 2220000
+  },
+  "frenzied_flame_seal": {
+    "type": 0,
+    "id": 34090000
+  },
+  "serpent_gods_curved_sword": {
+    "type": 0,
+    "id": 7110000
+  },
+  "ringed_finger": {
+    "type": 0,
+    "id": 11130000
+  },
+  "sword_of_milos": {
+    "type": 0,
+    "id": 3160000
+  },
+  "beastmans_cleaver": {
+    "type": 0,
+    "id": 8080000
+  },
+  "godslayers_seal": {
+    "type": 0,
+    "id": 34010000
+  },
+  "bloody_helice": {
+    "type": 0,
+    "id": 6000000
+  },
+  "axe_of_godrick": {
+    "type": 0,
+    "id": 15040000
+  },
+  "grafted_dragon": {
+    "type": 0,
+    "id": 21060000
+  },
+  "inquisitors_girandole": {
+    "type": 0,
+    "id": 16130000
+  },
+  "scorpions_stinger": {
+    "type": 0,
+    "id": 1080000
+  },
+  "pulley_bow": {
+    "type": 0,
+    "id": 41060000
+  },
+  "raptor_talons": {
+    "type": 0,
+    "id": 22030000
+  },
+  "pests_glaive": {
+    "type": 0,
+    "id": 18010000
+  },
+  "mantis_blade": {
+    "type": 0,
+    "id": 7120000
+  },
+  "icerind_hatchet": {
+    "type": 0,
+    "id": 14080000
+  },
+  "clinging_bone": {
+    "type": 0,
+    "id": 21110000
+  },
+  "rotten_crystal_sword": {
+    "type": 0,
+    "id": 2260000
+  },
+  "miquellan_knights_sword": {
+    "type": 0,
+    "id": 2200000
+  },
+  "crystal_staff": {
+    "type": 0,
+    "id": 33040000
+  },
+  "gargoyles_greatsword": {
+    "type": 0,
+    "id": 3190000
+  },
+  "rotten_battle_hammer": {
+    "type": 0,
+    "id": 12210000
+  },
+  "zamor_curved_sword": {
+    "type": 0,
+    "id": 8050000
+  },
+  "iron_ball": {
+    "type": 0,
+    "id": 21070000
+  },
+  "gargoyles_twinblade": {
+    "type": 0,
+    "id": 10080000
+  },
+  "executioners_greataxe": {
+    "type": 0,
+    "id": 15080000
+  },
+  "winged_greathorn": {
+    "type": 0,
+    "id": 15110000
+  },
+  "sword_of_st_trina": {
+    "type": 0,
+    "id": 2190000
+  },
+  "rotten_crystal_staff": {
+    "type": 0,
+    "id": 33270000
+  },
+  "beastclaw_greathammer": {
+    "type": 0,
+    "id": 12150000
+  },
+  "meteoric_ore_blade": {
+    "type": 0,
+    "id": 9030000
+  },
+  "full_moon_crossbow": {
+    "type": 0,
+    "id": 43060000
+  },
+  "watchdogs_greatsword": {
+    "type": 0,
+    "id": 4010000
+  },
+  "rotten_greataxe": {
+    "type": 0,
+    "id": 23150000
+  },
+  "gelmir_glintstone_staff": {
+    "type": 0,
+    "id": 33050000
+  },
+  "hand_ballista": {
+    "type": 0,
+    "id": 44000000
+  },
+  "vykes_war_spear": {
+    "type": 0,
+    "id": 17050000
+  },
+  "rosus_axe": {
+    "type": 0,
+    "id": 14120000
+  },
+  "halo_scythe": {
+    "type": 0,
+    "id": 19020000
+  },
+  "magma_wyrms_scalesword": {
+    "type": 0,
+    "id": 8040000
+  },
+  "harp_bow": {
+    "type": 0,
+    "id": 40030000
+  },
+  "brick_hammer": {
+    "type": 0,
+    "id": 12190000
+  },
+  "gargoyles_great_axe": {
+    "type": 0,
+    "id": 15130000
+  },
+  "blade_of_calling": {
+    "type": 0,
+    "id": 1160000
+  },
+  "gargoyles_halberd": {
+    "type": 0,
+    "id": 18150000
+  },
+  "great_club": {
+    "type": 0,
+    "id": 23020000
+  },
+  "trolls_hammer": {
+    "type": 0,
+    "id": 23130000
+  },
+  "onyx_lords_greatsword": {
+    "type": 0,
+    "id": 8010000
+  },
+  "inseparable_sword": {
+    "type": 0,
+    "id": 2090000
+  },
+  "giants_seal": {
+    "type": 0,
+    "id": 34020000
+  },
+  "golem_greatbow": {
+    "type": 0,
+    "id": 42010000
+  },
+  "watchdogs_staff": {
+    "type": 0,
+    "id": 23010000
+  },
+  "magma_whip_candlestick": {
+    "type": 0,
+    "id": 20030000
+  },
+  "magma_blade": {
+    "type": 0,
+    "id": 7050000
+  },
+  "cranial_vessel_candlestand": {
+    "type": 0,
+    "id": 12170000
+  },
+  "gargoyles_black_blades": {
+    "type": 0,
+    "id": 10090000
+  },
+  "gargoyles_blackblade": {
+    "type": 0,
+    "id": 3210000
+  },
+  "gargoyles_black_axe": {
+    "type": 0,
+    "id": 15140000
+  },
+  "gargoyles_black_halberd": {
+    "type": 0,
+    "id": 18160000
+  },
+  "serpent_hunter": {
+    "type": 0,
+    "id": 17030000
+  },
+  "pulley_crossbow": {
+    "type": 0,
+    "id": 43050000
+  },
+  "golden_order_seal": {
+    "type": 0,
+    "id": 34060000
+  },
+  "golems_halberd": {
+    "type": 0,
+    "id": 23120000
+  },
+  "royal_greatsword": {
+    "type": 0,
+    "id": 4060000
+  },
+  "ripple_crescent_halberd": {
+    "type": 0,
+    "id": 18060000
+  },
+  "veterans_prosthesis": {
+    "type": 0,
+    "id": 21120000
+  },
+  "erdtree_greatbow": {
+    "type": 0,
+    "id": 42030000
+  },
+  "family_heads": {
+    "type": 0,
+    "id": 13020000
+  },
+  "scepter_of_the_all_knowing": {
+    "type": 0,
+    "id": 11110000
+  },
+  "golden_order_flail": {
+    "type": 0,
+    "id": 13510000
+  },
+  "envoys_greathorn": {
+    "type": 0,
+    "id": 23030000
+  },
+  "black_bow": {
+    "type": 0,
+    "id": 41070000
+  },
+  "prince_of_deaths_staff": {
+    "type": 0,
+    "id": 33180000
+  },
+  "dragon_greatclaw": {
+    "type": 0,
+    "id": 23060000
+  },
+  "giants_red_braid": {
+    "type": 0,
+    "id": 20060000
+  },
+  "envoys_long_horn": {
+    "type": 0,
+    "id": 12160000
+  },
+  "staff_of_loss": {
+    "type": 0,
+    "id": 33280000
+  },
+  "jar_cannon": {
+    "type": 0,
+    "id": 44010000
+  },
+  "godslayers_greatsword": {
+    "type": 0,
+    "id": 4070000
+  },
+  "devourers_scepter": {
+    "type": 0,
+    "id": 12200000
+  },
+  "flowing_curved_sword": {
+    "type": 0,
+    "id": 7060000
+  },
+  "azurs_glintstone_staff": {
+    "type": 0,
+    "id": 33230000
+  },
+  "dragon_halberd": {
+    "type": 0,
+    "id": 18140000
+  },
+  "axe_of_godfrey": {
+    "type": 0,
+    "id": 23050000
+  },
+  "morgotts_cursed_sword": {
+    "type": 0,
+    "id": 8100000
+  },
+  "dragon_kings_cragblade": {
+    "type": 0,
+    "id": 6040000
+  },
+  "marikas_hammer": {
+    "type": 0,
+    "id": 11150000
+  },
+  "ballista_bolt": {
+    "type": 0,
+    "id": 53000000
+  },
+  "smithing_stone_7": {
+    "type": 3,
+    "id": 10106
+  },
+  "somber_smithing_stone_7": {
+    "type": 3,
+    "id": 10166
+  },
+  "smithing_stone_8": {
+    "type": 3,
+    "id": 10107
+  },
+  "somber_smithing_stone_8": {
+    "type": 3,
+    "id": 10167
+  },
+  "warhawks_talon": {
+    "type": 0,
+    "id": 2240000
+  },
+  "nobles_slender_sword": {
+    "type": 0,
+    "id": 2230000
+  },
+  "hefty_scimitar": {
+    "type": 0,
+    "id": 8530000
+  },
+  "rogiers_rapier": {
+    "type": 0,
+    "id": 5030000
+  },
+  "chainlink_flail": {
+    "type": 0,
+    "id": 13040000
+  },
+  "grossmesser": {
+    "type": 0,
+    "id": 7150000
+  },
+  "bloodhound_claws": {
+    "type": 0,
+    "id": 22020000
+  },
+  "cinquedea": {
+    "type": 0,
+    "id": 1110000
+  },
+  "omen_cleaver": {
+    "type": 0,
+    "id": 8060000
+  },
+  "nightrider_flail": {
+    "type": 0,
+    "id": 13000000
+  },
+  "bloodhounds_fang": {
+    "type": 0,
+    "id": 8030000
+  },
+  "grafted_blade_greatsword": {
+    "type": 0,
+    "id": 4100000
+  },
+  "golden_halberd": {
+    "type": 0,
+    "id": 18080000
+  },
+  "cipher_pata": {
+    "type": 0,
+    "id": 21130000
+  },
+  "ordoviss_greatsword": {
+    "type": 0,
+    "id": 3060000
+  },
+  "winged_scythe": {
+    "type": 0,
+    "id": 19060000
+  },
+  "staff_of_the_avatar": {
+    "type": 0,
+    "id": 23070000
+  },
+  "golden_order_greatsword": {
+    "type": 0,
+    "id": 3170000
+  },
+  "great_omenkiller_cleaver": {
+    "type": 0,
+    "id": 15020000
+  },
+  "varres_bouquet": {
+    "type": 0,
+    "id": 11060000
+  },
+  "black_knife": {
+    "type": 0,
+    "id": 1010000
+  },
+  "hoslows_petal_whip": {
+    "type": 0,
+    "id": 20050000
+  },
+  "marais_executioners_sword": {
+    "type": 0,
+    "id": 3150000
+  },
+  "eleonoras_poleblade": {
+    "type": 0,
+    "id": 10050000
+  },
+  "cleanrot_spear": {
+    "type": 0,
+    "id": 16040000
+  },
+  "serpentbone_blade": {
+    "type": 0,
+    "id": 9080000
+  },
+  "rotten_staff": {
+    "type": 0,
+    "id": 23140000
+  },
+  "dragonscale_blade": {
+    "type": 0,
+    "id": 9070000
+  },
+  "hand_of_malenia": {
+    "type": 0,
+    "id": 9020000
+  },
+  "stormhawk_axe": {
+    "type": 0,
+    "id": 14140000
+  },
+  "banished_knights_greatsword": {
+    "type": 0,
+    "id": 3080000
+  },
+  "ghizas_wheel": {
+    "type": 0,
+    "id": 23100000
+  },
+  "duelist_greataxe": {
+    "type": 0,
+    "id": 23040000
+  },
+  "commanders_standard": {
+    "type": 0,
+    "id": 18040000
+  },
+  "fallingstar_beast_jaw": {
+    "type": 0,
+    "id": 23080000
+  },
+  "lion_greatbow": {
+    "type": 0,
+    "id": 42000000
+  },
+  "deaths_poker": {
+    "type": 0,
+    "id": 3200000
+  },
+  "silurias_tree": {
+    "type": 0,
+    "id": 17020000
+  },
+  "eclipse_shotel": {
+    "type": 0,
+    "id": 7100000
+  },
+  "helphens_steeple": {
+    "type": 0,
+    "id": 3130000
+  },
+  "malikeths_black_blade": {
+    "type": 0,
+    "id": 4020000
+  },
+  "death_ritual_spear": {
+    "type": 0,
+    "id": 16120000
+  },
+  "bastards_stars": {
+    "type": 0,
+    "id": 13030000
+  },
+  "sword_of_night_and_flame": {
+    "type": 0,
+    "id": 2140000
+  },
+  "bolt_of_gransax": {
+    "type": 0,
+    "id": 16090000
+  },
+  "ruins_greatsword": {
+    "type": 0,
+    "id": 4080000
+  },
+  "sacred_relic_sword": {
+    "type": 0,
+    "id": 3100000
+  },
+  "wing_of_astel": {
+    "type": 0,
+    "id": 7070000
+  },
+  "club": {
+    "type": 0,
+    "id": 11010000
+  }
+}

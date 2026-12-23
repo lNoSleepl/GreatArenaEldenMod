@@ -4,18 +4,14 @@ using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
     static string HardRoot(bool online) => target + (online ? "../hardcore-coop/" : "../hardcore/");
-    const int memoryOfGrace = 115, legacySign = 8996, shard = 8997, memoryEffect = 898000, shardEffect = 898001;
-    const int retreat = 11100550, insured = 11100551, wiped = 11100552, participant = 11100553,
-        retired = 11100554, legacySignGiven = 11100555, lastStand = 11100556;
-    const int memoryExitLot = 8989000, shardShop = merchant + vendorCount * shopRange - 1;
     static int ExitLot(int t, int w, bool paid) => 8980000 + (paid ? 4000 : 0) + t * 400 + w * 10;
-    const int pumpkinBase=440000, pumpkinHelm=8844000, pumpkinLife=898002;
-    const int pumpkinLot=8989100, pumpkinClaim=11100557;
+    record Helmet(int HpPercent,Content.Message Name,Content.Message Bonus,Content.Message Description);
+    static readonly Helmet pumpkin=Content.Read<Helmet>("Content/Rewards/PumpkinHelm");
     static void AddPumpkinHelm()
     {
         // Use the passive HP multiplier of the Crimson Amber Medallion.
         var life=CopyRow("SpEffectParam",310000,pumpkinLife);
-        life["maxHpRate"].Value=1.20f;
+        life["maxHpRate"].Value=1f+pumpkin.HpPercent/100f;
         var helm=CopyRow("EquipParamProtector",pumpkinBase,pumpkinHelm);
         Check(Convert.ToInt32(helm["residentSpEffectId2"].Value)==-1,"Pumpkin passive slot occupied");
         Set(helm,"residentSpEffectId2",pumpkinLife);
@@ -68,7 +64,7 @@ partial class Program
         Lot(memoryExitLot,memoryOfGrace);
         var shop = CopyRow("ShopLineupParam",100000,shardShop);
         Set(shop,"equipId",shard);
-        Set(shop,"value",500);
+        Set(shop,"value",Content.Hard.ShardPrice);
         Set(shop,"equipType",3);
         Set(shop,"sellQuantity",-1);
         Set(shop,"eventFlag_forStock",0);
@@ -79,7 +75,7 @@ partial class Program
         for (int w=1;w<15;w++)
         foreach (bool paid in new[] {false,true})
         {
-            int key = ExitLot(t,w,paid), keep = paid ? 7 : 3;
+            int key = ExitLot(t,w,paid), keep = Content.Keep(paid);
             // Floor + one fractional roll, so even one rune or stone keeps its expected value.
             void Stack(int item,int number)
             {
@@ -88,7 +84,7 @@ partial class Program
                 if (n%10 != 0) Lot(key++,item,1,1,n%10 * 100);
             }
             Stack(runes[t],Amount(w));
-            Stack(10100+t,w/5);
+            Stack(loot.Tiers[t].Stone,w/5);
             for (int b=5;b<=w;b+=5)
             {
                 Lot(key++,Rare(t,b),1,2,Chance(b)*keep/10);
@@ -118,11 +114,10 @@ partial class Program
             if(kind=="item")
             {
                 RelicText(ru,Change);
-                Change(12,pumpkinHelm,ru?"Шлем Тыквоголового безумца":"Mad Pumpkin Helm");
-                Change(22,pumpkinHelm,ru?"Увеличивает максимум ОЗ на 20%.":"Raises maximum HP by 20%.");
-                Change(26,pumpkinHelm,ru
-                    ?"Тяжёлый железный шлем Тыквоголового безумца, поверженного во Дворе Лоретты.\n\nГлухой звон железа заглушает шум битвы.\n\nПока шлем надет, максимум ОЗ увеличен на 20%."
-                    :"Heavy iron helm of the Mad Pumpkin Head defeated in Loretta's Courtyard.\n\nThe dull ringing of iron drowns out the din of battle.\n\nRaises maximum HP by 20% while worn.");
+                string Caption(Content.Message line) => (ru?line.Ru:line.En).Replace("{hp}",pumpkin.HpPercent.ToString());
+                Change(12,pumpkinHelm,Caption(pumpkin.Name));
+                Change(22,pumpkinHelm,Caption(pumpkin.Bonus));
+                Change(26,pumpkinHelm,Caption(pumpkin.Description));
             }
             if(kind=="menu")
             {
@@ -132,17 +127,17 @@ partial class Program
                     Change(200,id,"HARDCORE · "+old);
                 }
                 Change(33,msg+8,ru ? "Последняя открытая арена · 15 волн" : "Highest arena · 15 waves");
-                Change(34,msg+3,ru ? "ХАРДКОР  |  Одна жизнь. Воспоминание о благодати сохраняет в среднем 30% добычи" : "HARDCORE  |  One life. Memory of Grace retains 30% of loot");
+                Change(34,msg+3,ru ? $"ХАРДКОР  |  Одна жизнь. Воспоминание о благодати сохраняет в среднем {Content.Keep(false)*10}% добычи" : $"HARDCORE  |  One life. Memory of Grace retains {Content.Keep(false)*10}% of loot");
                 Change(34,msg+50,ru ? "ХАРДКОР  |  Герой погиб. Возвращение в главное меню…" : "HARDCORE  |  Character lost. Returning to the title screen…");
-                Change(34,msg+51,ru ? "Воспоминание о благодати  |  Сохранено 30% добычи в среднем" : "Memory of Grace  |  30% of loot retained on average");
+                Change(34,msg+51,ru ? $"Воспоминание о благодати  |  Сохранено {Content.Keep(false)*10}% добычи в среднем" : $"Memory of Grace  |  {Content.Keep(false)*10}% of loot retained on average");
                 Change(34,msg+53,ru ? "Перо последнего вздоха  |  Защита на 3 секунды" : "Feather of the Last Breath  |  Protected for 3 seconds");
-                Change(34,msg+52,ru ? "Осколок святости  |  Сохранено 70% добычи в среднем" : "Shard of Sanctity  |  70% of loot retained on average");
+                Change(34,msg+52,ru ? $"Осколок святости  |  Сохранено {Content.Keep(true)*10}% добычи в среднем" : $"Shard of Sanctity  |  {Content.Keep(true)*10}% of loot retained on average");
             }
             else foreach(bool paid in new[]{false,true})
             {
                 int id=paid?shard:memoryOfGrace;
                 string title=paid ? (ru?"Осколок святости":"Shard of Sanctity") : (ru?"Воспоминание о благодати":"Memory of Grace");
-                int keep=paid?70:30;
+                int keep=Content.Keep(paid)*10;
                 string desc=ru ? $"Вернуться к Круглому столу, сохранив в среднем {keep}% добычи"
                     : $"Return to Roundtable Hold, keeping {keep}% of loot on average";
                 string cost=paid ? (ru?"При отступлении расходуется один осколок.":"Consumes one shard.")

@@ -1,0 +1,328 @@
+{
+  "id": "haligtree_roots",
+  "ru": "Корни Святого Древа",
+  "en": "Haligtree Roots",
+  "location": "haligtree_roots",
+  "guards": [
+    "haligtree_foot_soldier",
+    "rotten_stray",
+    "disciple_of_rot",
+    "haligtree_soldier"
+  ],
+  "elite": "haligtree_knight",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "haligtree_foot_soldier",
+          "count": 1
+        },
+        {
+          "id": "haligtree_soldier",
+          "count": 1
+        },
+        {
+          "id": "disciple_of_rot",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "rotten_stray",
+          "putrid_corpse"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "rotten_stray",
+          "count": 1
+        },
+        {
+          "id": "rotten_stray_large",
+          "count": 1
+        },
+        {
+          "id": "rotten_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "putrid_corpse",
+          "disciple_of_rot"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "rotten_miranda_sprout",
+          "count": 1
+        },
+        {
+          "id": "kindred_of_rot",
+          "count": 1
+        },
+        {
+          "id": "disciple_of_rot",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "haligtree_foot_soldier",
+          "putrid_corpse"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "putrid_corpse",
+          "count": 1
+        },
+        {
+          "id": "disciple_of_rot",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 1,
+        "choices": [
+          "rotten_stray",
+          "haligtree_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "cleanrot_knight",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "putrid_corpse_large",
+          "count": 1
+        },
+        {
+          "id": "rotten_miranda_sprout",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "putrid_corpse",
+          "disciple_of_rot"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_ant_skull_plate",
+          "count": 1
+        },
+        {
+          "id": "giant_ant",
+          "count": 1
+        },
+        {
+          "id": "kindred_of_rot",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "rotten_stray_large",
+          "rotten_miranda_sprout"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "wormface",
+          "count": 1
+        },
+        {
+          "id": "rotten_stray_large",
+          "count": 1
+        },
+        {
+          "id": "rotten_miranda_sprout",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "disciple_of_rot",
+          "haligtree_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "haligtree_knight",
+          "count": 1
+        },
+        {
+          "id": "haligtree_soldier",
+          "count": 1
+        },
+        {
+          "id": "kindred_of_rot",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "haligtree_foot_soldier",
+          "rotten_stray_large"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "putrid_avatar",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "giant_dog",
+          "count": 1
+        },
+        {
+          "id": "rotten_stray",
+          "count": 2
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "putrid_corpse",
+          "disciple_of_rot"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "abductor_virgin",
+          "count": 1
+        },
+        {
+          "id": "haligtree_soldier",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "rotten_stray_large",
+          "kindred_of_rot"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "bloodbane_giant_crow",
+          "count": 1
+        },
+        {
+          "id": "disciple_of_rot",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "rotten_stray",
+          "haligtree_foot_soldier"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "cleanrot_knight",
+          "count": 1
+        },
+        {
+          "id": "haligtree_knight",
+          "count": 1
+        },
+        {
+          "id": "kindred_of_rot",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "haligtree_soldier",
+          "rotten_stray_large"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "ulcerated_tree_spirit",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

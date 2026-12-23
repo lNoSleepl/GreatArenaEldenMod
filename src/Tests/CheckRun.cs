@@ -108,8 +108,8 @@ partial class Program
     }
     static void TestSettlement(EMEVD hubFile, Dictionary<int, PARAM.Row> items)
     {
-        var e = hubFile.Events.Single(x => x.ID == 11102493);
-        var entry = hubFile.Events.Single(x => x.ID == 11102490);
+        var e = hubFile.Events.Single(x => x.ID == settleRun);
+        var entry = hubFile.Events.Single(x => x.ID == enterHub);
         Check(!entry.Instructions.Any(i => i.Bank == 2003 && i.ID == 4 && Int(i.ArgData) == 2000), "Flasks at entry");
         var progress = new HashSet<int> { Top(0) };
         for (int n = 0; n <= stageCount; n++)
@@ -186,11 +186,11 @@ partial class Program
             var goods = new List<PARAM.Row>();
             while (items.TryGetValue(key++, out var r))
                 goods.Add(r);
-            Check(v(goods[0], "lotItemId01") == runes[t] && v(goods[0], "lotItemNum01") == new[] { 0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 7, 8, 8, 9 }[count], "Rune stack");
+            Check(v(goods[0], "lotItemId01") == runes[t] && v(goods[0], "lotItemNum01") == Amount(count), "Rune stack");
             if (count >= 5)
-                Check(v(goods[1], "lotItemId01") == 10100 + t && v(goods[1], "lotItemNum01") == count / 5, "Stone stack");
+                Check(v(goods[1], "lotItemId01") == loot.Tiers[t].Stone && v(goods[1], "lotItemNum01") == count / 5, "Stone stack");
             if (count == 15)
-                Check(v(goods[2], "lotItemId01") == 10160 + t && v(goods[2], "lotItemNum01") == 1, "Somber stone");
+                Check(v(goods[2], "lotItemId01") == loot.Tiers[t].Somber && v(goods[2], "lotItemNum01") == 1, "Somber stone");
             int baseRows = 1 + (count >= 5 ? 1 : 0) + (count == 15 ? 1 : 0);
             Check(goods.Count == baseRows + 2 * (count / 5), "Lot boundary");
             for (int n = 0; n < count / 5; n++)
@@ -202,8 +202,8 @@ partial class Program
                     && v(row, "lotItemBasePoint02") == 1000 - Chance(boss) && v(row, "lotItemId02") == 0, "Rare roll");
                 var bonus = goods[baseRows + 2 * n + 1];
                 Check(v(bonus,"lotItemCategory01") == 2 && v(bonus,"lotItemId01") == Bonus(t,boss)
-                    && v(bonus,"lotItemNum01") == 1 && v(bonus,"lotItemBasePoint01") == 10
-                    && v(bonus,"lotItemBasePoint02") == 990 && v(bonus,"lotItemId02") == 0, "Bonus roll");
+                    && v(bonus,"lotItemNum01") == 1 && v(bonus,"lotItemBasePoint01") == bonusOdds
+                    && v(bonus,"lotItemBasePoint02") == 1000-bonusOdds && v(bonus,"lotItemId02") == 0, "Bonus roll");
             }
         }
         WriteLine($"VERIFIED {placements} formation paths; {cases} end-of-run cases with second claim check, all 128 bundles.");

@@ -1,0 +1,270 @@
+{
+  "joined": {
+    "start": 11100400,
+    "count": 1
+  },
+  "gift": {
+    "start": 11100401,
+    "count": 1
+  },
+  "unlocked": {
+    "start": 11100402,
+    "count": 8
+  },
+  "active": {
+    "start": 11100410,
+    "count": 8
+  },
+  "cleared": {
+    "start": 11100420,
+    "count": 15
+  },
+  "yes": {
+    "start": 11100440,
+    "count": 1
+  },
+  "no": {
+    "start": 11100441,
+    "count": 1
+  },
+  "cancel": {
+    "start": 11100442,
+    "count": 1
+  },
+  "oldVictory": {
+    "start": 11100443,
+    "count": 1
+  },
+  "death": {
+    "start": 11100444,
+    "count": 1
+  },
+  "won": {
+    "start": 11100445,
+    "count": 1
+  },
+  "heraldMet": {
+    "start": 11100446,
+    "count": 1
+  },
+  "gear": {
+    "start": 11100451,
+    "count": 1
+  },
+  "smith": {
+    "start": 11100452,
+    "count": 1
+  },
+  "spiritsOpen": {
+    "start": 11100453,
+    "count": 1
+  },
+  "attempt": {
+    "start": 11100454,
+    "count": 1
+  },
+  "finalClear": {
+    "start": 11100455,
+    "count": 1
+  },
+  "firstTier": {
+    "start": 11100460,
+    "count": 8
+  },
+  "lastTier": {
+    "start": 11100468,
+    "count": 8
+  },
+  "lastWave": {
+    "start": 11100476,
+    "count": 15
+  },
+  "stockBase": {
+    "start": 11100500,
+    "count": 10
+  },
+  "pickArena": {
+    "start": 11100520,
+    "count": 8
+  },
+  "singleArena": {
+    "start": 11100528,
+    "count": 1
+  },
+  "lateStock": {
+    "start": 11100530,
+    "count": 4
+  },
+  "milestoneBase": {
+    "start": 11100540,
+    "count": 8
+  },
+  "retreat": {
+    "start": 11100550,
+    "count": 1
+  },
+  "insured": {
+    "start": 11100551,
+    "count": 1
+  },
+  "wiped": {
+    "start": 11100552,
+    "count": 1
+  },
+  "participant": {
+    "start": 11100553,
+    "count": 1
+  },
+  "retired": {
+    "start": 11100554,
+    "count": 1
+  },
+  "legacySignGiven": {
+    "start": 11100555,
+    "count": 1
+  },
+  "lastStand": {
+    "start": 11100556,
+    "count": 1
+  },
+  "pumpkinClaim": {
+    "start": 11100557,
+    "count": 1
+  },
+  "initialGuests": {
+    "start": 11100560,
+    "count": 4
+  },
+  "featherSpent": {
+    "start": 11100564,
+    "count": 1
+  },
+  "featherArmed": {
+    "start": 11100565,
+    "count": 1
+  },
+  "featherShield": {
+    "start": 11100566,
+    "count": 1
+  },
+  "claimBase": {
+    "start": 11100570,
+    "count": 8
+  },
+  "duel": {
+    "start": 11100580,
+    "count": 1
+  },
+  "triumphed": {
+    "start": 11100581,
+    "count": 1
+  },
+  "originFlag": {
+    "start": 11100582,
+    "count": 10
+  },
+  "expectedGuests": {
+    "start": 11100592,
+    "count": 3
+  },
+  "arrivalCancelled": {
+    "start": 11100595,
+    "count": 1
+  },
+  "partyReady": {
+    "start": 11100596,
+    "count": 1
+  },
+  "exitAwarded": {
+    "start": 11100597,
+    "count": 1
+  },
+  "traceKey": {
+    "start": 11100610,
+    "count": 32
+  },
+  "ashRequest": {
+    "start": 11100645,
+    "count": 1
+  },
+  "ashRun": {
+    "start": 11100646,
+    "count": 1
+  },
+  "forkSaved": {
+    "start": 11100647,
+    "count": 1
+  },
+  "leaveCourt": {
+    "start": 11100648,
+    "count": 1
+  },
+  "courtReturn": {
+    "start": 11100649,
+    "count": 1
+  },
+  "memoryAccess": {
+    "start": 11100650,
+    "count": 9
+  },
+  "ashAccess": {
+    "start": 11100660,
+    "count": 9
+  },
+  "deathStamp": {
+    "start": 11100800,
+    "count": 128
+  },
+  "shared": {
+    "start": 11102200,
+    "count": 135
+  },
+  "rosterFlags": {
+    "start": 11102340,
+    "count": 45
+  },
+  "rosterRoll": {
+    "start": 11102390,
+    "count": 3
+  },
+  "spawnSignal": {
+    "start": 11102400,
+    "count": 15
+  },
+  "randomSlot": {
+    "start": 11102420,
+    "count": 8
+  },
+  "hubReady": {
+    "start": 11102428,
+    "count": 1
+  },
+  "revealWave": {
+    "start": 11102510,
+    "count": 15
+  },
+  "traceSlot": {
+    "start": 11102540,
+    "count": 36
+  },
+  "trace": {
+    "start": 11102630,
+    "count": 20
+  },
+  "traceWave": {
+    "start": 11102690,
+    "count": 75
+  },
+  "partyFlags": {
+    "start": 11102900,
+    "count": 60
+  },
+  "complete": {
+    "start": 11102960,
+    "count": 15
+  },
+  "phases": {
+    "start": 11102975,
+    "count": 4
+  }
+}

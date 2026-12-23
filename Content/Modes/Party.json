@@ -1,0 +1,19 @@
+{
+  "arrivalSeconds": 90,
+  "firstPhase": 0.7,
+  "secondPhase": 0.35,
+  "offsets": [
+    9,
+    4,
+    14,
+    6,
+    12,
+    7,
+    15,
+    5,
+    11,
+    8,
+    13,
+    10
+  ]
+}

@@ -48,8 +48,8 @@ partial class Program
             TitleMenus(online,true);
             var h=EMEVD.Read(root+evPath(hub));
             CheckAfterRest(h,MSBE.Read(root+mapPath(hub)));
-            if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==11102494));
-            var settlement=h.Events.Single(x=>x.ID==11102493);
+            if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==hardWatch));
+            var settlement=h.Events.Single(x=>x.ID==settleRun);
             var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");
             VerifyStory(root,archive);
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
@@ -61,14 +61,14 @@ partial class Program
             var helm=armor.Rows.Single(x=>x.ID==pumpkinHelm);
             var life=Table("SpEffectParam",archive).Rows.Single(x=>x.ID==pumpkinLife);
             Check(V(helm,"residentSpEffectId")==V(original,"residentSpEffectId") && V(original,"residentSpEffectId2")==-1
-                && V(helm,"residentSpEffectId2")==pumpkinLife && Convert.ToSingle(life["maxHpRate"].Value)==1.20f
+                && V(helm,"residentSpEffectId2")==pumpkinLife && Convert.ToSingle(life["maxHpRate"].Value)==1f+pumpkin.HpPercent/100f
                 && Convert.ToSingle(life["effectEndurance"].Value)==-1f,"Pumpkin Helm HP");
             Check(V(lots[pumpkinLot],"lotItemId01")==pumpkinHelm && V(lots[pumpkinLot],"lotItemCategory01")==3
                 && V(lots[pumpkinLot],"lotItemNum01")==1 && V(lots[pumpkinLot],"lotItemBasePoint01")==1000
                 && lots.Values.Single(x=>V(x,"getItemFlagId")==pumpkinClaim).ID==pumpkinLot,"Pumpkin lot");
             Check(settlement.Instructions.Count(i=>i.Bank==2003 && i.ID==(online?36:4) && Int(i.ArgData)==pumpkinLot)==1,"Trophy recipients");
             var shop=Table("ShopLineupParam",archive).Rows.Single(x=>x.ID==shardShop);
-            Check(V(shop,"equipId")==shard && V(shop,"value")==500 && V(shop,"eventFlag_forRelease")==gear,"HC shop");
+            Check(V(shop,"equipId")==shard && V(shop,"value")==Content.Hard.ShardPrice && V(shop,"eventFlag_forRelease")==gear,"HC shop");
             foreach(bool paid in new[]{false,true})
             {
                 var g=goods.Rows.Single(x=>x.ID==(paid?shard:memoryOfGrace));
@@ -79,7 +79,7 @@ partial class Program
                 V(memory,"isOnlyOne")==1 && V(memory,"maxNum")==1,"Native memory action");
             Check(V(goods.Rows.Single(g=>g.ID==legacySign),"refId_default")==-1 &&
                 V(lots[memoryExitLot],"lotItemId01")==memoryOfGrace,"Legacy item disabled");
-            Check(h.Events.Single(e=>e.ID==11102495).Instructions.Single(i=>i.Bank==2003 && i.ID==24)
+            Check(h.Events.Single(e=>e.ID==lossWatch).Instructions.Single(i=>i.Bank==2003 && i.ID==24)
                 .ArgData.Skip(4).Take(4).SequenceEqual(BitConverter.GetBytes(legacySign)),"Old item migration");
             foreach(string lang in new[]{"engus","rusru"})
             foreach(string suffix in new[]{"","_dlc01","_dlc02"})
@@ -87,26 +87,26 @@ partial class Program
                 var bundle=BND4.Read(root+"msg/"+lang+"/item"+suffix+".msgbnd.dcx");
                 string Text(int file,int key)=>FMG.Read(bundle.Files.Single(f=>f.ID==file).Bytes).Entries.Single(e=>e.ID==key).Text;
                 RelicText(lang=="rusru",(file,key,value)=>Check(Text(file,key)==value,"Relic text "+key));
-                Check(Text(12,pumpkinHelm)==(lang=="rusru"?"Шлем Тыквоголового безумца":"Mad Pumpkin Helm")
-                    && Text(22,pumpkinHelm).Contains("20%") && Text(26,pumpkinHelm).Contains("20%"),"Trophy text");
+                Check(Text(12,pumpkinHelm)==(lang=="rusru"?pumpkin.Name.Ru:pumpkin.Name.En)
+                    && Text(22,pumpkinHelm).Contains(pumpkin.HpPercent+"%") && Text(26,pumpkinHelm).Contains(pumpkin.HpPercent+"%"),"Trophy text");
                 Check(Text(10,memoryOfGrace)==(lang=="rusru"?"Воспоминание о благодати":"Memory of Grace")
                     && Text(10,shard)==(lang=="rusru"?"Осколок святости":"Shard of Sanctity"),"Retreat names");
                 foreach(int file in new[]{20,24})
-                    Check(Text(file,memoryOfGrace).Contains("30%") && Text(file,shard).Contains("70%"),"Retreat descriptions");
+                    Check(Text(file,memoryOfGrace).Contains($"{Content.Keep(false)*10}%") && Text(file,shard).Contains($"{Content.Keep(true)*10}%"),"Retreat descriptions");
             }
             WriteLine("VERIFIED Memory of Grace, legacy removal, Shard of Sanctity and localized descriptions.");
-            Check(h.Events.Single(x=>x.ID==11102491).Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==1),"Hardcore route");
+            Check(h.Events.Single(x=>x.ID==launchArena).Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==1),"Hardcore route");
             foreach(var (t,d) in Battles())
             {
                 var arena=EMEVD.Read(root+evPath(d.Map));
                 if(online) CheckArrival(arena,MSBE.Read(root+mapPath(d.Map)),t,d,true);
                 CheckRelicEvents(arena,d.Base);
-                var fight=arena.Events.Single(e=>e.ID==d.Base+2420);
-                Check(fight.Instructions.Where(i=>i.Bank==2003 && i.ID==14).Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{11100980}),"Hardcore inter-arena warp");
-                var deathEvent=arena.Events.Single(e=>e.ID==d.Base+2421);
+                var fight=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Battle);
+                Check(fight.Instructions.Where(i=>i.Bank==2003 && i.ID==14).Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{homePlayer}),"Hardcore inter-arena warp");
+                var deathEvent=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Watch);
                 Check(deathEvent.Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==(online?lastStand:retired)),"HC defeat watcher");
                 Check(!online || !deathEvent.Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==retired),"Individual party death");
-                foreach(var e in arena.Events.Where(e=>e.ID>=d.Base+2421 && e.ID<=d.Base+2424).Append(settlement).Append(h.Events.Single(x=>x.ID==11102494)))
+                foreach(var e in arena.Events.Where(e=>e.ID>=d.Base + ArenaOffset.Watch && e.ID<=d.Base + ArenaOffset.Return).Append(settlement).Append(h.Events.Single(x=>x.ID==hardWatch)))
                 foreach(var i in e.Instructions)
                     Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var sizes) && sizes.Contains(i.ArgData.Length),$"HC layout {i.Bank}[{i.ID}]");
                 foreach(bool paid in new[]{false,true})
@@ -132,10 +132,10 @@ partial class Program
                                 run.Contains(exitAwarded) && run.Contains(insured)==paid,"Award before party warp");
                             Check(Collect(escape,run).Count==0 && Collect(settlement,run).Count==0 &&
                                 !run.Contains(exitAwarded) && !run.Contains(retreat),"Repeated exit payment");
-                            var warp=arena.Events.Single(e=>e.ID==d.Base+2424).Instructions;
+                            var warp=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Return).Instructions;
                             Check(warp[0].Bank==2000 && warp[0].ID==2 && warp[0].ArgData[0]==0 &&
                                 warp.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==exitAwarded) &&
-                                warp.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==11100980),"Local party return");
+                                warp.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==homePlayer),"Local party return");
                         }
                         foreach(int fatal in new[]{wiped,retired,death})
                             Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
@@ -146,8 +146,8 @@ partial class Program
                             int key=ExitLot(t,w,paid);
                             var bundle=lots.Values.Where(r=>r.ID>=key && r.ID<key+10).ToList();
                             int Weight(int id)=>bundle.Where(r=>V(r,"lotItemId01")==id).Sum(r=>V(r,"lotItemNum01")*V(r,"lotItemBasePoint01"));
-                            int rate=paid?7:3;
-                            Check(Weight(runes[t])==Amount(w)*rate*100 && Weight(10100+t)==w/5*rate*100,"Exit materials");
+                            int rate=Content.Keep(paid);
+                            Check(Weight(runes[t])==Amount(w)*rate*100 && Weight(loot.Tiers[t].Stone)==w/5*rate*100,"Exit materials");
                             for(int b=5;b<=w;b+=5)
                                 Check(Weight(Rare(t,b))==Chance(b)*rate/10 && Weight(Bonus(t,b))==bonusOdds*rate/10,"Exit drop odds");
                         }

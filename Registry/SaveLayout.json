@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "slots": {
+    "loretta_court": "introduction_1",
+    "ancestor_spirit": "memory_2",
+    "elden_throne": "memory_3",
+    "mohgwyn_palace": "memory_4",
+    "haligtree_roots": "memory_5",
+    "wailing_dunes": "memory_6",
+    "deeproot_depths": "memory_7",
+    "astels_chamber": "memory_8",
+    "limgrave_colosseum": "ash_2",
+    "full_moon_lake": "ash_3",
+    "mimic_tear_crossing": "ash_4",
+    "regal_ancestor_hall": "ash_5",
+    "caelid_colosseum": "ash_6",
+    "nokstella_throne": "ash_7",
+    "temple_of_the_fading_storm": "ash_8"
+  }
+}

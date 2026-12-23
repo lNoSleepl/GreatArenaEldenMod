@@ -1,0 +1,17 @@
+{
+  "hub": "m11_10_00_00",
+  "chapel": "m10_01_00_00",
+  "sea": "m19_00_00_00",
+  "haligtree": "m15_00_00_00",
+  "fieldTalkMap": "m60_00_00_00",
+  "graceTalkMap": "m00_00_00_00",
+  "duelAnchor": 19000800,
+  "duelPlayer": 19000980,
+  "duelRegion": 19002812,
+  "duelSource": 15000800,
+  "duelPhase": 15002811,
+  "duelHelpers": [
+    15002820,
+    15002830
+  ]
+}

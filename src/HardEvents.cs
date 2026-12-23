@@ -4,7 +4,6 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 partial class Program
 {
     static void LocalEvent() => I(2000,2,B(0));
-    const int initialGuests=11100560, exitAwarded=11100597;
     static void RecordFall()
     {
         for(int i=0;i<DeathCode.Fall.Length*8;i++)
@@ -24,7 +23,7 @@ partial class Program
     {
         string path=root+evPath(hub);
         var s=EMEVD.Read(path);
-        var launch=s.Events.Single(e=>e.ID==11102491);
+        var launch=s.Events.Single(e=>e.ID==launchArena);
         var start=launch.Instructions.Single(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==0);
         start.ArgData[8]=1;
         if(online)
@@ -40,7 +39,7 @@ partial class Program
             }
         }
         Prefix(launch,()=>{EndIf(retired);EndIf(wiped);});
-        New(s,11102494);
+        New(s,hardWatch);
         LocalEvent();
         // A prologue respawn must finish before arming either loss detector.
         IfFlag(duel,0);
@@ -87,7 +86,7 @@ partial class Program
         Stop();
         if(online)
         {
-            New(s,11102496);
+            New(s,partyReturnEvent);
             LocalEvent();
             Wait(1f);
             EndIf(wiped);
@@ -95,14 +94,14 @@ partial class Program
             Reset(DeathCode.First-DeathCode.Fall.Length*8,DeathCode.First-1);
         }
         // A charge lasts for the entire visit, including arena reloads.
-        New(s,11102499);
+        New(s,checkFeather);
         LocalEvent();
         SkipOff(featherArmed,1);
         I(2004,12,10000,B(0));
         SkipOff(featherShield,1);
         I(2004,15,10000,B(0));
         Reset(featherSpent,featherShield);
-        New(s,11102495);
+        New(s,lossWatch);
         LocalEvent();
         EndIf(retired);
         EndIf(wiped);
@@ -112,7 +111,7 @@ partial class Program
         Flag(legacySignGiven,0);
         Save();
         // A normal starter already owns Memory of Grace. Only fill a missing slot.
-        New(s,11102498);
+        New(s,hardSettlement);
         LocalEvent();
         if(online) HostOnly();
         EndIf(retired);
@@ -121,7 +120,7 @@ partial class Program
         I(3,4,(sbyte)0,B(3),memoryOfGrace,B(0));
         Give(memoryExitLot);
         Save();
-        var payout=s.Events.Single(e=>e.ID==11102493);
+        var payout=s.Events.Single(e=>e.ID==settleRun);
         var body=payout.Instructions.ToList();
         payout.Instructions.Clear();
         ev=payout;
@@ -287,13 +286,13 @@ partial class Program
         string path=root+evPath(d.Map);
         var s=EMEVD.Read(path);
         var ctor=s.Events.Single(e=>e.ID==0);
-        int init=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2421);
+        int init=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base + ArenaOffset.Watch);
         Check(init>=0,"Hardcore arena initializer");
         for(int n=2;n<=4;n++)
-            ctor.Instructions.Insert(init,new Inst(2000,0,new object[]{0,d.Base+2420+n,0}));
+            ctor.Instructions.Insert(init,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Battle+n,0}));
         WatchKills(s,d.Base,online);
         RelicArena(s,ctor,init,t,d);
-        var fight=s.Events.Single(e=>e.ID==d.Base+2420);
+        var fight=s.Events.Single(e=>e.ID==d.Base + ArenaOffset.Battle);
         var code=fight.Instructions;
         // Cut off wave progression once the exit handshake has started.
         for(int i=code.Count-1;i>=0;i--)
@@ -302,7 +301,7 @@ partial class Program
                  Int(code[i].ArgData,4)>=spawnSignal && Int(code[i].ArgData,4)<spawnSignal+15))
                 code.Insert(i,new Inst(1003,2,new object[]{B(0),B(1),B(0),retreat}));
         Prefix(fight,()=>{EndIf(retired); EndIf(wiped); EndIf(retreat);});
-        Rebuild(s,d.Base+2421);
+        Rebuild(s,d.Base + ArenaOffset.Watch);
         LocalEvent();
         if(online) IfFlag(partyReady);
         EndIf(retired);
@@ -327,7 +326,7 @@ partial class Program
         }
         foreach(bool paid in new[]{false,true})
         {
-            New(s,d.Base+(paid?2423:2422),false);
+            New(s,d.Base+(paid?ArenaOffset.Exit:ArenaOffset.Retreat),false);
             // The host alone owns the item and publishes the team award.
             if(online) HostOnly(); else LocalEvent();
             EndIf(retired);
@@ -367,7 +366,7 @@ partial class Program
             Save();
             Stop();
         }
-        New(s,d.Base+2424,false);
+        New(s,d.Base + ArenaOffset.Return,false);
         LocalEvent();
         if(online)
         {

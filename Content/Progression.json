@@ -1,0 +1,77 @@
+{
+  "loretta_court": {
+    "path": "introduction",
+    "tier": 1,
+    "unlockAfter": null
+  },
+  "ancestor_spirit": {
+    "path": "memory",
+    "tier": 2,
+    "unlockAfter": "loretta_court"
+  },
+  "elden_throne": {
+    "path": "memory",
+    "tier": 3,
+    "unlockAfter": "ancestor_spirit"
+  },
+  "mohgwyn_palace": {
+    "path": "memory",
+    "tier": 4,
+    "unlockAfter": "elden_throne"
+  },
+  "haligtree_roots": {
+    "path": "memory",
+    "tier": 5,
+    "unlockAfter": "mohgwyn_palace"
+  },
+  "wailing_dunes": {
+    "path": "memory",
+    "tier": 6,
+    "unlockAfter": "haligtree_roots"
+  },
+  "deeproot_depths": {
+    "path": "memory",
+    "tier": 7,
+    "unlockAfter": "wailing_dunes"
+  },
+  "astels_chamber": {
+    "path": "memory",
+    "tier": 8,
+    "unlockAfter": "deeproot_depths"
+  },
+  "limgrave_colosseum": {
+    "path": "ash",
+    "tier": 2,
+    "unlockAfter": "loretta_court"
+  },
+  "full_moon_lake": {
+    "path": "ash",
+    "tier": 3,
+    "unlockAfter": "limgrave_colosseum"
+  },
+  "mimic_tear_crossing": {
+    "path": "ash",
+    "tier": 4,
+    "unlockAfter": "full_moon_lake"
+  },
+  "regal_ancestor_hall": {
+    "path": "ash",
+    "tier": 5,
+    "unlockAfter": "mimic_tear_crossing"
+  },
+  "caelid_colosseum": {
+    "path": "ash",
+    "tier": 6,
+    "unlockAfter": "regal_ancestor_hall"
+  },
+  "nokstella_throne": {
+    "path": "ash",
+    "tier": 7,
+    "unlockAfter": "caelid_colosseum"
+  },
+  "temple_of_the_fading_storm": {
+    "path": "ash",
+    "tier": 8,
+    "unlockAfter": "nokstella_throne"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "shardPrice": 500,
+  "retainedTenths": 3,
+  "insuredTenths": 7
+}

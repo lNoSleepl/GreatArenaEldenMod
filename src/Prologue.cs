@@ -1,9 +1,6 @@
 using SoulsFormats;
 partial class Program
 {
-    const string sea="m19_00_00_00", haligtree="m15_00_00_00";
-    const int duel=11100580, triumphed=11100581, originFlag=11100582;
-    const int classBuff=898100, blade=19000680, seaSpawn=19000997, duelEvent=19002610;
     static readonly string[] baseAttributes={"Vit","Wil","End","Str","Dex","Mag","Fai","Luc"};
     static readonly string[] modifiers={"LifeForce","Willpower","Endure","Strength","Dexterity","Magic","Faith","Luck"};
     static readonly List<(int type,int id,int count)[]> kits=new();
@@ -86,7 +83,7 @@ partial class Program
         }
         Label(10);
         Flag(duel);
-        I(2003,23,11102020);
+        I(2003,23,tableSpawn);
         Save();
         Wait(0.3f);
         Warp(sea,seaSpawn);
@@ -96,7 +93,7 @@ partial class Program
     }
     static void FinishOpening(EMEVD s)
     {
-        New(s,11102610);
+        New(s,finishPrologue);
         LocalEvent();
         EndIf(duel,0);
         // Remove only the initial loadout, never gifts, keepsakes, co-op items
@@ -117,13 +114,13 @@ partial class Program
         var src=Map(haligtree);
         var script=Script(sea);
         var old=Script(haligtree);
-        var anchor=map.Parts.Enemies.Single(x=>x.EntityID==19000800);
-        var start=(MSBE.Part.Player)map.Parts.Players.Single(x=>x.EntityID==19000980).DeepCopy();
+        var anchor=map.Parts.Enemies.Single(x=>x.EntityID==world.DuelAnchor);
+        var start=(MSBE.Part.Player)map.Parts.Players.Single(x=>x.EntityID==world.DuelPlayer).DeepCopy();
         start.EntityID=seaSpawn;
         start.InstanceID=9780;
         start.Name=start.ModelName+"_9780";
         Array.Clear(start.EntityGroupIDs);
-        start.Position=map.Regions.GetEntries().Single(r=>r.EntityID==19002812).Position;
+        start.Position=map.Regions.GetEntries().Single(r=>r.EntityID==world.DuelRegion).Position;
         start.Rotation=Turn(anchor.Position-start.Position);
         map.Parts.Players.Add(start);
         var boss=CopyRow("NpcParam",21200056,88009000);
@@ -134,7 +131,7 @@ partial class Program
         Set(boss,"disableInitializeDead",0);
         for(int i=0;i<6;i++)
         {
-            var e=(MSBE.Part.Enemy)src.Parts.Enemies.Single(x=>x.EntityID==15000800+i).DeepCopy();
+            var e=(MSBE.Part.Enemy)src.Parts.Enemies.Single(x=>x.EntityID==world.DuelSource+i).DeepCopy();
             if(!map.Models.Enemies.Any(x=>x.Name==e.ModelName))
                 map.Models.Enemies.Add((MSBE.Model.Enemy)src.Models.Enemies.Single(x=>x.Name==e.ModelName).DeepCopy());
             e.EntityID=(uint)(blade+i);
@@ -159,7 +156,7 @@ partial class Program
         foreach(int eventId in new[]{50,0})
             Prefix(script.Events.Single(x=>x.ID==eventId),()=>{
                 Goto(19,duel,0);
-                foreach(int id in new[]{19000800,19000810}) { Brain(id,0); Enable(id,0); }
+                foreach(int id in new[]{world.DuelAnchor,19000810}) { Brain(id,0); Enable(id,0); }
                 Brain(blade,0);
                 for(int n=1;n<=5;n++)
                 {
@@ -179,7 +176,7 @@ partial class Program
             });
         New(script,duelEvent,false);
         LocalEvent();
-        I(2003,23,11102020);
+        I(2003,23,tableSpawn);
         Goto(0,triumphed);
         Enable(blade,1);
         I(2004,39,blade,B(1));
@@ -219,7 +216,7 @@ partial class Program
         I(4,0,(sbyte)0,10000,B(1),(sbyte)0,1f);
         // Normal respawn handles the transition. No arena death, retirement,
         // fall proof or wave settlement is emitted by this map.
-        I(2003,23,11102020);
+        I(2003,23,tableSpawn);
         Save();
         Stop();
 
@@ -231,7 +228,7 @@ partial class Program
         Alive();
         // Keep Malenia's native second health bar, transformation and attacks.
         // Omit the Haligtree cutscene, arena teleport and camera overrides.
-        var phase=old.Events.Single(e=>e.ID==15002811).Instructions;
+        var phase=old.Events.Single(e=>e.ID==world.DuelPhase).Instructions;
         int first=phase.FindIndex(i=>i.Bank==2003 && i.ID==11);
         int last=phase.FindIndex(i=>i.Bank==2004 && i.ID==12);
         Check(first>0 && last>first,"Malenia phase transition");
@@ -248,17 +245,17 @@ partial class Program
         for(int at=0;at+4<=i.ArgData.Length;at+=4)
         {
             int value=Int(i.ArgData,at);
-            if(value>=15000800 && value<=15000805)
-                BitConverter.GetBytes(blade+value-15000800).CopyTo(i.ArgData,at);
+            if(value>=world.DuelSource && value<=world.DuelSource+5)
+                BitConverter.GetBytes(blade+value-world.DuelSource).CopyTo(i.ArgData,at);
         }
     }
     static void Summons(EMEVD script,EMEVD old)
     {
         // Reuse the game's timed phantom attacks and hit reactions with local IDs.
-        foreach(int source in new[]{15002820,15002830})
+        foreach(int source in world.DuelHelpers)
         {
             var helper=old.Events.Single(e=>e.ID==source);
-            helper.ID=source==15002820?19002630:19002640;
+            helper.ID=source==world.DuelHelpers[0]?19002630:19002640;
             foreach(var i in helper.Instructions)
             {
                 if(i.Bank==1003 && i.ID==2) BitConverter.GetBytes(triumphed).CopyTo(i.ArgData,4);

@@ -1,0 +1,332 @@
+{
+  "id": "temple_of_the_fading_storm",
+  "ru": "Храм угасающей бури",
+  "en": "Temple of the Fading Storm",
+  "location": "temple_of_the_fading_storm",
+  "guards": [
+    "azula_stray",
+    "azula_beastman",
+    "warhawk",
+    "large_azula_stray"
+  ],
+  "elite": "azula_beastman",
+  "waves": [
+    {
+      "wave": 1,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "azula_stray",
+          "count": 1
+        },
+        {
+          "id": "azula_beastman",
+          "count": 1
+        },
+        {
+          "id": "azula_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "warhawk",
+          "large_azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 2,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "large_azula_stray",
+          "count": 1
+        },
+        {
+          "id": "azula_stray",
+          "count": 1
+        },
+        {
+          "id": "warhawk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "large_azula_stray",
+          "azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 3,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "azula_beastman",
+          "count": 1
+        },
+        {
+          "id": "warhawk",
+          "count": 1
+        },
+        {
+          "id": "azula_beastman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "azula_stray",
+          "warhawk"
+        ]
+      }
+    },
+    {
+      "wave": 4,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "azula_beastman",
+          "count": 1
+        },
+        {
+          "id": "large_azula_stray",
+          "count": 1
+        },
+        {
+          "id": "azula_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "warhawk",
+          "large_azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 5,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "elder_lion",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 6,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "azula_beastman",
+          "count": 1
+        },
+        {
+          "id": "azula_stray",
+          "count": 1
+        },
+        {
+          "id": "warhawk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "azula_stray",
+          "azula_beastman"
+        ]
+      }
+    },
+    {
+      "wave": 7,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "troll",
+          "count": 1
+        },
+        {
+          "id": "large_azula_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "azula_beastman",
+          "warhawk"
+        ]
+      }
+    },
+    {
+      "wave": 8,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "azula_beastman",
+          "count": 2
+        },
+        {
+          "id": "large_azula_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "warhawk",
+          "azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 9,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "snowfield_troll",
+          "count": 1
+        },
+        {
+          "id": "warhawk",
+          "count": 1
+        },
+        {
+          "id": "azula_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "azula_beastman",
+          "warhawk"
+        ]
+      }
+    },
+    {
+      "wave": 10,
+      "type": "miniboss",
+      "enemies": [
+        {
+          "id": "great_wormface",
+          "count": 1
+        }
+      ],
+      "variant": null
+    },
+    {
+      "wave": 11,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godskin_noble",
+          "count": 1
+        },
+        {
+          "id": "azula_beastman",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "large_azula_stray",
+          "azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 12,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godskin_apostle",
+          "count": 1
+        },
+        {
+          "id": "large_azula_stray",
+          "count": 1
+        },
+        {
+          "id": "azula_stray",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "azula_beastman",
+          "warhawk"
+        ]
+      }
+    },
+    {
+      "wave": 13,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godskin_noble",
+          "count": 1
+        },
+        {
+          "id": "azula_beastman",
+          "count": 1
+        },
+        {
+          "id": "warhawk",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 3,
+        "choices": [
+          "azula_beastman",
+          "large_azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 14,
+      "type": "normal",
+      "enemies": [
+        {
+          "id": "godskin_apostle",
+          "count": 1
+        },
+        {
+          "id": "godskin_noble",
+          "count": 1
+        }
+      ],
+      "variant": {
+        "slot": 2,
+        "choices": [
+          "warhawk",
+          "large_azula_stray"
+        ]
+      }
+    },
+    {
+      "wave": 15,
+      "type": "boss",
+      "enemies": [
+        {
+          "id": "beast_clergyman",
+          "count": 1
+        }
+      ],
+      "variant": null
+    }
+  ]
+}

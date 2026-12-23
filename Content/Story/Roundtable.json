@@ -1,0 +1,83 @@
+{
+  "herald": {
+    "source": 11100730,
+    "position": [
+      -331.39,
+      -21.96,
+      -307.78
+    ],
+    "rotation": null
+  },
+  "armorer": {
+    "source": 11100725,
+    "position": [
+      -325.05,
+      -21.96,
+      -316.64
+    ],
+    "rotation": null
+  },
+  "keeper": {
+    "source": 11100750,
+    "position": [
+      -318.5,
+      -21.96,
+      -315.58
+    ],
+    "rotation": null
+  },
+  "collector": {
+    "source": 11100735,
+    "position": [
+      -318.62,
+      -21.96,
+      -300.95
+    ],
+    "rotation": null
+  },
+  "tutor": {
+    "source": 11100710,
+    "position": [
+      -328.04,
+      -21.96,
+      -314.13
+    ],
+    "rotation": null
+  },
+  "jeweler": {
+    "source": 11100745,
+    "position": [
+      -314.72,
+      -21.96,
+      -308.39
+    ],
+    "rotation": null
+  },
+  "merchant": {
+    "source": 11100740,
+    "position": [
+      -326.45,
+      -21.96,
+      -299.93
+    ],
+    "rotation": null
+  },
+  "memory": {
+    "source": 11100770,
+    "position": [
+      -331.39,
+      -21.96,
+      -307.78
+    ],
+    "rotation": 90
+  },
+  "ash": {
+    "source": 11100765,
+    "position": [
+      -331.02,
+      -21.96,
+      -303.5
+    ],
+    "rotation": 119
+  }
+}

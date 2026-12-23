@@ -1,0 +1,335 @@
+{
+  "loretta_court": {
+    "map": "m60_35_50_00",
+    "anchor": 1035500800,
+    "start": [
+      -31.9,
+      431.12,
+      98
+    ],
+    "center": [
+      -21.5,
+      431.4,
+      94
+    ],
+    "ring": {
+      "length": 12.5,
+      "width": 12,
+      "height": 431.28,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "ancestor_spirit": {
+    "map": "m12_08_00_00",
+    "anchor": 12080800,
+    "start": [
+      1535,
+      -1735.2,
+      1054
+    ],
+    "center": [
+      1546,
+      -1735.3,
+      1053
+    ],
+    "ring": {
+      "length": 11.5,
+      "width": 12.5,
+      "height": -1735.12,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "elden_throne": {
+    "map": "m11_00_00_00",
+    "anchor": 11000800,
+    "start": [
+      34.66,
+      65.15,
+      -412.74
+    ],
+    "center": [
+      41.82,
+      65.3,
+      -421.9
+    ],
+    "ring": {
+      "length": 10.7,
+      "width": 10.6,
+      "height": 65.49,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "mohgwyn_palace": {
+    "map": "m12_05_00_00",
+    "anchor": 12050800,
+    "start": [
+      1579,
+      -505.3,
+      1221.3
+    ],
+    "center": [
+      1568,
+      -505.2,
+      1226
+    ],
+    "ring": {
+      "length": 10.3,
+      "width": 8.8,
+      "height": -505.08,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "haligtree_roots": {
+    "map": "m15_00_00_00",
+    "anchor": 15000800,
+    "start": [
+      -22.99,
+      52.2,
+      487
+    ],
+    "center": [
+      -23,
+      52.55,
+      474
+    ],
+    "ring": {
+      "length": 12,
+      "width": 12.8,
+      "height": 52.32,
+      "slope": -0.055,
+      "originZ": 478
+    },
+    "suppress": []
+  },
+  "wailing_dunes": {
+    "map": "m60_52_38_00",
+    "anchor": 1052380950,
+    "start": [
+      -44.11,
+      34.3,
+      -43.94
+    ],
+    "center": [
+      -48.8,
+      36.15,
+      -35.1
+    ],
+    "ring": {
+      "length": 10,
+      "width": 10,
+      "height": 35.1,
+      "slope": 0.213,
+      "originZ": -44
+    },
+    "suppress": [
+      1052380800,
+      1052380899
+    ]
+  },
+  "deeproot_depths": {
+    "map": "m12_03_00_00",
+    "anchor": 12030800,
+    "start": [
+      -375.5,
+      149.72,
+      -205.2
+    ],
+    "center": [
+      -370,
+      149.5,
+      -195
+    ],
+    "ring": {
+      "length": 11,
+      "width": 11,
+      "height": 149.82,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "astels_chamber": {
+    "map": "m12_04_00_00",
+    "anchor": 12040800,
+    "start": [
+      -98.8,
+      -105.8,
+      -164
+    ],
+    "center": [
+      -98.8,
+      -106.1,
+      -140
+    ],
+    "ring": {
+      "length": 14,
+      "width": 14,
+      "height": -105.72,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "limgrave_colosseum": {
+    "map": "m45_02_00_00",
+    "anchor": 45020100,
+    "start": [
+      0,
+      0.36,
+      0
+    ],
+    "center": [
+      0,
+      0.36,
+      10
+    ],
+    "ring": {
+      "length": 11.5,
+      "width": 12.5,
+      "height": 0.36,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "full_moon_lake": {
+    "map": "m14_00_00_00",
+    "anchor": 14000800,
+    "start": [
+      49,
+      -838.45,
+      -25
+    ],
+    "center": [
+      61,
+      -838.45,
+      -25
+    ],
+    "ring": {
+      "length": 10.7,
+      "width": 10.6,
+      "height": -838.45,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "mimic_tear_crossing": {
+    "map": "m12_02_00_00",
+    "anchor": 12020860,
+    "start": [
+      1003,
+      -617.28,
+      1143
+    ],
+    "center": [
+      1013,
+      -617.28,
+      1138
+    ],
+    "ring": {
+      "length": 10.3,
+      "width": 8.8,
+      "height": -617.28,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "regal_ancestor_hall": {
+    "map": "m12_09_00_00",
+    "anchor": 12090800,
+    "start": [
+      1184,
+      -1538.08,
+      1900
+    ],
+    "center": [
+      1184,
+      -1538.08,
+      1911
+    ],
+    "ring": {
+      "length": 12,
+      "width": 12.8,
+      "height": -1538.08,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "caelid_colosseum": {
+    "map": "m45_01_00_00",
+    "anchor": 45010100,
+    "start": [
+      0,
+      0.51,
+      0
+    ],
+    "center": [
+      0,
+      0.51,
+      10
+    ],
+    "ring": {
+      "length": 10,
+      "width": 10,
+      "height": 0.51,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "nokstella_throne": {
+    "map": "m12_01_00_00",
+    "anchor": 12010801,
+    "start": [
+      -131,
+      -224.01,
+      104
+    ],
+    "center": [
+      -143,
+      -224.01,
+      113
+    ],
+    "ring": {
+      "length": 11,
+      "width": 11,
+      "height": -224.01,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  },
+  "temple_of_the_fading_storm": {
+    "map": "m13_00_00_00",
+    "anchor": 13000801,
+    "start": [
+      191,
+      -32.22,
+      365
+    ],
+    "center": [
+      198,
+      -32.22,
+      375
+    ],
+    "ring": {
+      "length": 14,
+      "width": 14,
+      "height": -32.22,
+      "slope": 0,
+      "originZ": 0
+    },
+    "suppress": []
+  }
+}

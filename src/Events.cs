@@ -42,7 +42,7 @@ partial class Program
         var a = map[1..].Split('_').Select(byte.Parse).ToArray();
         I(2003, 14, a[0], a[1], a[2], a[3], player, 0);
     }
-    static void Home() => Warp(hub, 11100980);
+    static void Home() => Warp(hub, homePlayer);
     static void Go(int t)
     {
         Flag(active + t);
@@ -74,18 +74,13 @@ partial class Program
         if (back.Parts.Enemies.Count != a.Parts.Enemies.Count || !back.Parts.Enemies.Select(x => (x.EntityID, x.ModelName, x.NPCParamID, x.Position, x.CollisionPartName)).SequenceEqual(a.Parts.Enemies.Select(x => (x.EntityID, x.ModelName, x.NPCParamID, x.Position, x.CollisionPartName))))
             throw new Exception("Map " + m);
     }
-    const int pickArena = 11100520, singleArena = 11100528;
-    static int Top(int t) => unlocked + t;
-    const int graceActor = 11100950, graceAsset = 11101950, graceId = 11100000, graceWarp = 71190;
     // Native event selects the Roundtable prompt (6102/6103) instead of the small field grace.
-    const int tableGraceEvent = 11100790, tableGraceMode = 11102790;
-    const int lowerHall=11102612, returnFromHall=11102611, tableSpawn=11102020;
     static void BalconyReturn(MSBE map, EMEVD script)
     {
         // The Cipher Pata pickup is a map treasure, independent of NPC drops.
         Check(map.Events.Treasures.RemoveAll(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000")==1,
             "Lower hall pickup");
-        var hall=(MSBE.Region.Other)map.Regions.Others.Single(r=>r.EntityID==11102766).DeepCopy();
+        var hall=(MSBE.Region.Other)map.Regions.Others.Single(r=>r.EntityID==regionTemplate).DeepCopy();
         hall.Name="GreatBattle_LowerHall";
         hall.EntityID=lowerHall;
         hall.Position=new(-297f,-34f,-294f);
@@ -125,7 +120,7 @@ partial class Program
         HideVanillaActors();
         var hewg = s.Events.Single(x => x.ID == 11103700);
         Prefix(hewg, () => EndIf(smith, 0));
-        var back = (MSBE.Region.Other)a.Regions.Others.First(x => x.EntityID == 11102766).DeepCopy();
+        var back = (MSBE.Region.Other)a.Regions.Others.First(x => x.EntityID == regionTemplate).DeepCopy();
         back.Name = "GreatBattle_Balcony";
         back.EntityID = portal;
         back.Position = new(-305.236f, -19.889f, -297.818f);
@@ -133,22 +128,13 @@ partial class Program
         a.Regions.Others.Add(back);
         // Keep the table, its chairs and the routes out of the hall clear.
         var table = a.Parts.Assets.Single(x => x.EntityID == graceAsset).Position;
-        Vector3[] spots = [
-            new(-331.39f, -21.96f, -307.78f),
-            new(-325.05f, -21.96f, -316.64f),
-            new(-318.50f, -21.96f, -315.58f),
-            new(-318.62f, -21.96f, -300.95f),
-            new(-328.04f, -21.96f, -314.13f),
-            new(-314.72f, -21.96f, -308.39f),
-            new(-326.45f, -21.96f, -299.93f)
-        ];
         for (int j = 0; j <= vendorCount; j++)
         {
-            var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == new[] { 11100730, 11100725, 11100750, 11100735, 11100710, 11100745, 11100740 }[j]).DeepCopy();
+            var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == Actor(j).Source).DeepCopy();
             npc.EntityID = (uint)(herald + j);
             npc.Name = "c0000_" + (9700 + j);
             npc.InstanceID = 9700 + j;
-            npc.Position = spots[j];
+            npc.Position = new Vector3(Actor(j).Position);
             var inward = table - npc.Position;
             npc.Rotation = new(0, MathF.Atan2(inward.X, inward.Z) * 180 / MathF.PI, 0);
             npc.TalkID = 689001110 + j * 1000000;
@@ -174,7 +160,7 @@ partial class Program
         // clears temporary flags, so restart both ends of the travel handshake.
         BalconyReturn(a,s);
         FinishOpening(s);
-        New(s, 11102490, restartOnRest: true);
+        New(s, enterHub, restartOnRest: true);
         HideVanillaActors();
         // Native Roundtable grace and t000001000. Reapply the leveling gates on
         // every visit, including saves that skipped the introductory chapel.
@@ -192,7 +178,7 @@ partial class Program
         Reset(yes, cancel);
         Reset(pickArena, pickArena + lastStage);
         Flag(hubReady, 0);
-        I(2003, 23, 11102020);
+        I(2003, 23, tableSpawn);
         Flag(ashRequest,0);
         Flag(leaveCourt,0);
         Flag(courtReturn,0);
@@ -231,10 +217,10 @@ partial class Program
         Save();
         EndIf(attempt);
         Msg(msg + 3);
-        New(s, 11102493, restartOnRest: true);
+        New(s, settleRun, restartOnRest: true);
         Wait(1.1f);
         Settlement();
-        New(s, 11102492, restartOnRest: true);
+        New(s, balconyPortal, restartOnRest: true);
         I(3, 2, (sbyte)0, B(1), 10000, portal, 1);
         EndIf(Top(1));
         Msg(msg + 7);
@@ -242,7 +228,7 @@ partial class Program
         I(1003, 201, B(1), B(0), 10000, portal, 1);
         Flag(yes);
         Stop();
-        New(s, 11102491, restartOnRest: true);
+        New(s, launchArena, restartOnRest: true);
         IfFlag(yes);
         IfFlag(hubReady);
         Flag(yes, 0);
@@ -278,7 +264,7 @@ partial class Program
             Reset(firstTier, lastWave + 14);
             Flag(attempt);
             Flag(firstTier + t);
-            I(2003, 23, 11102020);
+            I(2003, 23, tableSpawn);
             Go(t);
         }
         Label(8);
