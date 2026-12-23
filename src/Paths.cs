@@ -57,5 +57,6 @@ partial class Program
         npc.GameEditionDisable=0;
         Array.Clear(npc.EntityGroupIDs);
         map.Parts.Enemies.Add(npc);
+        PlaceHostileHerald(map,npc,d);
     }
 }

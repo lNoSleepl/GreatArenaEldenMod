@@ -78,8 +78,7 @@ partial class Program
     {
         // Keep the native invasion barrier in its doorway. Also recover players
         // who loaded beyond it or downstairs in a save made before this patch.
-        Check(map.Events.Treasures.RemoveAll(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000")==1,
-            "Lower hall pickup");
+        HideBlade(map,script);
         var gate = map.Parts.Assets.Single(a => a.EntityID == balconyBarrier);
         // Vanilla only loads this asset in the invasion layer (0x04).
         gate.MapStudioLayer = map.Parts.Assets.Single(a => a.EntityID == graceAsset).MapStudioLayer;
@@ -105,7 +104,11 @@ partial class Program
         }
         var outward = Vector3.Transform(Vector3.UnitZ, Matrix4x4.CreateRotationY(gate.Rotation.Y * MathF.PI / 180));
         Recovery(balconyLanding, returnFromLanding, "Landing", gate.Position + outward * 7.25f - Vector3.UnitY * .5f, gate.Rotation.Y, 15, 14);
-        Recovery(lowerHall, returnFromHall, "LowerHall", new(-297f, -34f, -294f), 0, 120, 120);
+        // Align the recovery volume with the hall. Leave the staircase and
+        // corridor behind the smith outside its near edge.
+        var center=new Vector3(-322.8f,-34f,-308f);
+        var shift=Vector3.Transform(new Vector3(32,0,26),Matrix4x4.CreateRotationY(-MathF.PI/6));
+        Recovery(lowerHall, returnFromHall, "LowerHall", center+shift, -30, 120, 68);
     }
     static void Lobby()
     {
@@ -188,6 +191,8 @@ partial class Program
         Flag(ashRequest,0);
         Flag(leaveCourt,0);
         Flag(courtReturn,0);
+        Flag(trial,0);
+        Flag(trialWon,0);
         ShowGuides();
         I(2005, 3, balconyBarrier, B(1));
         I(2004, 29, balconyGuard, B(0));
@@ -238,6 +243,9 @@ partial class Program
         // Only the host executes this path in co-op. Check the world unlock again
         // even if a stale menu or a guest requested an unavailable destination.
         Flag(singleArena, 0);
+        Flag(emptyCourt,0);
+        SkipOff(heraldSlain,1);
+        Flag(emptyCourt);
         Flag(ashRun,0);
         SkipOff(ashRequest,1);
         Flag(ashRun);

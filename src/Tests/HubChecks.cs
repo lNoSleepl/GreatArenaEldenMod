@@ -38,10 +38,15 @@ partial class Program
         Check(Inside(balconyLanding,balcony.Position) && !Inside(balconyLanding,spawn.Position)
             && !Inside(balconyLanding,center) && !Inside(lowerHall,spawn.Position) && !Inside(lowerHall,balcony.Position),"Hub recovery overlap");
         var pickup=map.Parts.Assets.Single(a=>a.Name=="AEG099_600_9000");
-        Check(!map.Events.Treasures.Any(t=>t.ItemLotID==11100000 || t.TreasurePartName==pickup.Name),"Free Cipher Pata");
-        Check(Inside(lowerHall,pickup.Position) && Inside(lowerHall,new(balcony.Position.X,-32.61f,balcony.Position.Z))
-            && map.Parts.Assets.Where(x=>x.EntityID is 11101670 or 11101671 or 11101620).All(x=>Inside(lowerHall,x.Position)),
-            "Lower hall and side room coverage");
+        Check(!map.Events.Treasures.Any(t=>t.ItemLotID==11100000) &&
+            map.Events.Treasures.Single(t=>t.TreasurePartName==pickup.Name).ItemLotID==doomedLot,"Secret pickup");
+        var seal=map.Parts.Assets.Single(a=>a.EntityID==11101570);
+        Check(!Inside(lowerHall,pickup.Position) && !Inside(balconyLanding,pickup.Position)
+            && Vector3.Distance(pickup.Position,seal.Position) is >2 and <3 && pickup.Position.Y>seal.Position.Y
+            && !Inside(lowerHall,seal.Position) && Inside(lowerHall,new(-315.052f,-31.579f,-262.887f))
+            && Inside(lowerHall,new(balcony.Position.X,-32.61f,balcony.Position.Z))
+            && Inside(lowerHall,map.Parts.Assets.Single(x=>x.EntityID==11101620).Position),
+            "Staircase and lower hall separation");
         foreach(var (id,area) in new[]{(returnFromLanding,balconyLanding),(returnFromHall,lowerHall)})
         {
             var index=map.Regions.Others.Single(r=>r.EntityID==area).RegionID;
@@ -237,7 +242,14 @@ partial class Program
                     }
                 }
                 var field=ESD.Read(BND4.Read(target+fieldArchive).Files.Single(f=>f.Name.EndsWith("t"+fieldTalk+".esd")).Bytes).StateGroups[2147483644];
-                var step=field[field[8].Conditions.Single().TargetState.Value];
+                var paths=field[8].Conditions;
+                Check(paths.Count==2 && paths[0].Evaluator.SequenceEqual((byte[])[0x4F,0x82,..BitConverter.GetBytes(trial),0x85,0x41,0x95,0xA1])
+                    && paths[1].Evaluator.SequenceEqual(new byte[]{0x41,0xA1}),"Herald dialogue branch");
+                var darkSpeech=field[paths[0].TargetState.Value];
+                Check(Int(darkSpeech.EntryCommands.Single().Arguments[1],1)==darkLine
+                    && darkSpeech.Conditions.Single().TargetState==33
+                    && darkSpeech.Conditions.Single().Evaluator.SequenceEqual(Convert.FromHexString(dialogClosed)),"Dark dialogue before fight");
+                var step=field[paths[1].TargetState.Value];
                 for(int i=0;i<victoryLines.Length;i++){
                     var line=step.EntryCommands.Single();
                     Check(line.CommandID==17 && Int(line.Arguments[1],1)==msg+74+i && step.Conditions.Single().Evaluator.SequenceEqual(Convert.FromHexString(dialogClosed)),"Court dialogue");

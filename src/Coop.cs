@@ -248,8 +248,18 @@ partial class Program
         });
         for (int w = 1; w <= 15; w++)
             CoopPositions(s, d, t, w, teams[w - 1]);
+        // Only the encounter is shared. The decision belongs to the player who landed the hit.
+        Rebuild(s,d.Base+ArenaOffset.BladeWatcher);
+        BladeWatcher(t,true);
         if(t==0)
         {
+            // The host starts this observer only after combat is live. Guests
+            // wait for its receipt, even when their own actor has streamed out.
+            New(s,d.Base+ArenaOffset.HeraldDeath,false);
+            HostOnly();
+            I(4,0,(sbyte)0,heraldEnemy,B(1),(sbyte)0,1f);
+            Net(trialWon);
+            Stop();
             // A surviving member can speak when the host is spectating.
             int insert=zero.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base + ArenaOffset.Battle);
             zero.Instructions.Insert(insert,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Relay,0}));
@@ -283,6 +293,20 @@ partial class Program
                 IfFlag(courtReturn);
                 continue;
             }
+            if(t==0 && i.Bank==2004 && i.ID==63 && Int(arg)==heraldEnemy)
+            {
+                I(2004,70,heraldEnemy,B(0));
+                I(1003,5,B(1),(sbyte)1);
+                I(2004,28,heraldEnemy,8192);
+                I(2004,73,heraldEnemy,B(0));
+            }
+            if(t==0 && i.Bank==4 && i.ID==0 && Int(arg,4)==heraldEnemy)
+            {
+                Init(d.Base+ArenaOffset.HeraldDeath);
+                IfFlag(trialWon);
+                continue;
+            }
+            if(t==0 && i.Bank==2003 && i.ID==66 && Int(arg,4)==trialWon) continue;
             if (inCombat)
             {
                 if (!(i.Bank == 2003 && i.ID == 66 && Int(arg, 4) >= cleared && Int(arg, 4) < cleared + 15))
@@ -315,7 +339,7 @@ partial class Program
                     SnapshotParty();
                     Net(death, 0);
                 }
-                if (flag < spawnSignal || flag >= spawnSignal + 15)
+                if (flag!=heraldSlain && (flag < spawnSignal || flag >= spawnSignal + 15))
                     Share(i);
             }
             if (i.Bank == 2003 && i.ID == 22)

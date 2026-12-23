@@ -149,7 +149,9 @@ internal static class ArenaOffset
     public const int Timeout = 2428;
     public const int Cancel = 2429;
     public const int Position = 2430;
+    public const int BladeWatcher = 2485;
     public const int Relay = 2486;
+    public const int HeraldDeath = 2488;
     public const int Trace = 2489;
     public const int Monitor = 2490;
     public const int Actors = 4600;

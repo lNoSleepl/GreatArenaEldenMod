@@ -79,7 +79,7 @@ partial class Program
                 foreach(int offset in Enumerable.Range(ArenaOffset.Battle,10)
                     .Concat(Enumerable.Range(ArenaOffset.Position+1,a.Waves.Length))
                     .Concat(Enumerable.Range(2471,15))
-                    .Concat(new[]{ArenaOffset.Relay,ArenaOffset.Trace,ArenaOffset.Monitor}))
+                    .Concat(new[]{ArenaOffset.Relay,ArenaOffset.HeraldDeath,ArenaOffset.Trace,ArenaOffset.Monitor}))
                     Check(!occupied.Contains(a.Base+offset),"Event conflict "+(a.Base+offset));
                 var ids=map.Parts.GetEntries().Select(p=>(int)p.EntityID)
                     .Concat(map.Regions.GetEntries().Select(p=>(int)p.EntityID)).ToHashSet();
@@ -89,6 +89,7 @@ partial class Program
                     .Append(a.Base+ArenaOffset.PlayerEntry).Append(ArrivalZone(a));
                 var variants = Enumerable.Range(1,a.Waves.Length).Where(w=>a.Variants[w-1]!=null)
                     .SelectMany(w=>Enumerable.Range(Alternative(a,w,1),8));
+                if(t==0) Check(!ids.Contains(courtHerald) && !ids.Contains(heraldEnemy),"Court actors");
                 foreach(var id in created.Concat(variants)) Check(!ids.Contains(id),"Map ID conflict "+id);
             });
         foreach(var (key,item) in catalog.Items)
@@ -107,6 +108,19 @@ partial class Program
             foreach(int id in new[]{320810,320811,320812,320814,320815,320816,330010,312310,340900,320200,321800,330500})
                 Row("SpEffectParam",id);
             foreach(var relic in relics) Row(relic.TableName,relic.Source);
+        });
+        report.Inspect("Katana and court encounter",()=>{
+            Check(bladeTaken==11100510 && trialWon==11100498 &&
+                Enumerable.Range(bladeTaken,6).Append(trialWon).All(FlagRegistry.Additional.Contains),"Doomed save flags");
+            foreach(int id in new[]{9000000,9030000}) Row("EquipParamWeapon",id);
+            Row("SpEffectParam",5121800);
+            Row("NpcParam",543850079);
+            Row("NpcThinkParam",543850000);
+            Row("CharaInitParam",23180);
+            var roundtable=Map(hub);
+            Check(roundtable.Events.Treasures.Count(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000")==1 &&
+                roundtable.Parts.Assets.Count(a=>a.EntityID==11101570)==1,"Lower corridor pickup");
+            Check(!Script(hub).Events.Any(e=>e.ID==warningEvent),"Blade warning event collision");
         });
         report.Inspect("Roundtable and prologue",()=>{
             var roundtable=Map(hub);

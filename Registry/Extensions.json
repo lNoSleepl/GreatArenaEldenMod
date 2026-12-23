@@ -2,5 +2,13 @@
   "rewards.ash": {
     "start": 11100491,
     "count": 7
+  },
+  "story.doomed": {
+    "start": 11100510,
+    "count": 6
+  },
+  "story.herald.win": {
+    "start": 11100498,
+    "count": 1
   }
 }

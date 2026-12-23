@@ -122,7 +122,11 @@ partial class Program
                 Enable(id, 0);
                 Brain(id, 0);
             }
-            if(t==0) { Enable(courtHerald,0); I(2004,29,courtHerald,B(1)); }
+            if(t==0)
+            {
+                Enable(courtHerald,0); I(2004,29,courtHerald,B(1));
+                Enable(heraldEnemy,0); Brain(heraldEnemy,0); I(2004,29,heraldEnemy,B(1));
+            }
             Goto(19, active + t, 0);
             foreach (int id in oldEnemies.Distinct())
             {
@@ -132,6 +136,7 @@ partial class Program
             Reset(spawnSignal, spawnSignal + 14);
             for (int w = 1; w <= 15; w++)
                 Init(d.Base + ArenaOffset.Position + w);
+            Init(d.Base+ArenaOffset.BladeWatcher);
             Init(combat);
             Init(watch);
             Stop();
@@ -139,6 +144,8 @@ partial class Program
         });
         for (int w = 1; w <= 15; w++)
             PositionWave(s, d, w, groups[w - 1]);
+        New(s,d.Base+ArenaOffset.BladeWatcher,false);
+        BladeWatcher(t,false);
         New(s, watch, false);
         Goto(0, death);
         I(4, 0, (sbyte)0, 10000, B(1), (sbyte)0, 1f);
@@ -208,15 +215,7 @@ partial class Program
                 Wait(1f);
             Label(w);
         }
-        if(t==0)
-        {
-            I(2004,29,courtHerald,B(0));
-            Enable(courtHerald,1);
-            I(2004,15,courtHerald,B(1));
-            Msg(msg+77);
-            IfFlag(leaveCourt);
-            Wait(0.65f);
-        }
+        if(t==0) CourtEnding();
         else
         {
             Flag(Access(t+1,d.AshTier>0));

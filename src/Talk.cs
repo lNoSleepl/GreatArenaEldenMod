@@ -52,7 +52,12 @@ partial class Program
         var e=ESD.Read(source.Bytes);
         e.Name="t"+fieldTalk;
         var m=e.StateGroups[2147483644];
-        m[8].Conditions=[new ESD.Condition(30,[0x41,0xA1])];
+        byte[] cursed=[0x4F,0x82,..BitConverter.GetBytes(trial),0x85,0x41,0x95,0xA1];
+        m[8].Conditions=[new ESD.Condition(34,cursed),new ESD.Condition(30,[0x41,0xA1])];
+        m.Add(34,new ESD.State {
+            EntryCommands=[new ESD.CommandCall(1,17,Number(7),Number(darkLine),Number(1),Number(0),Number(1))],
+            Conditions=[new ESD.Condition(33,Convert.FromHexString(dialogClosed))]
+        });
         for(int i=0;i<victoryLines.Length;i++)
             m.Add(30+i,new ESD.State {
                 EntryCommands=[new ESD.CommandCall(1,17,Number(7),Number(msg+74+i),Number(1),Number(0),Number(1))],
@@ -188,7 +193,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.30";
+    const string titleVersion = "Great Battle 0.31";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
@@ -208,7 +213,7 @@ partial class Program
             }
             if (suffix != "")
                 WriteLine(path + " " + string.Join(", ", b.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Select(x => x.ID + ":" + Path.GetFileName(x.Name))));
-            foreach (int id in file == "menu" ? new[] { 32, 33, 34 } : new[] { 18 })
+            foreach (int id in file == "menu" ? new[] { 32, 33, 34 } : new[] { 11, 18, 21, 25 })
             {
                 var f = b.Files.Single(x => x.ID == id);
                 var fm = FMG.Read(f.Bytes);
@@ -218,6 +223,12 @@ partial class Program
                         throw new Exception("Duplicate message " + key);
                     fm.Entries.Add(new FMG.Entry(fm, key, value));
                 }
+                if(id==11) Add(doomedKatana,Text("doomedKatana",ru));
+                if(id==21) Add(doomedKatana,Text("doomedInfo",ru));
+                if(id==25) Add(doomedKatana,Text("doomedLore",ru));
+                if(id==18) Add(heraldBossName,Text("heraldBoss",ru));
+                if(id==33) Add(darkLine,Text("darkPath",ru));
+                if(id==34) Add(bladeWarning,Text("bladeWarning",ru));
                 if (id == 32)
                 {
                     Add(msg, Text("herald",ru));
@@ -299,7 +310,7 @@ partial class Program
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
             }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 660));
-            if (count != (file == "menu" ? 283 + heraldLines.Length + 3 + victoryLines.Length + lastStage * 16 : 24))
+            if (count != (file == "menu" ? 283 + heraldLines.Length + 5 + victoryLines.Length + lastStage * 16 : 25))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

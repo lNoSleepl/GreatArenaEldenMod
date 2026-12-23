@@ -115,6 +115,30 @@
     "ru": "Арена пройдена. Следующая арена открыта!",
     "en": "Arena cleared. Next arena unlocked!"
   },
+  "doomedKatana": {
+    "ru": "Катана обречённого",
+    "en": "Katana of the Doomed"
+  },
+  "doomedInfo": {
+    "ru": "Удар этим клинком лишает владельца человечности.",
+    "en": "Striking a foe with this blade costs the wielder their humanity."
+  },
+  "doomedLore": {
+    "ru": "Клинок павшего, который первым попытался покинуть Крепость Круглого стола.\n\nЕго тело давно обратилось в прах, но отчаяние навеки пропитало сталь.\n\nПервый удар по врагу лишает владельца человечности.",
+    "en": "Blade of the first fallen warrior to try to escape Roundtable Hold.\n\nHis body has long since turned to dust, yet his despair lingers in the steel.\n\nThe first blow struck against a foe costs the wielder their humanity."
+  },
+  "heraldBoss": {
+    "ru": "Глашатай",
+    "en": "The Herald"
+  },
+  "darkPath": {
+    "ru": "Ты встал на темный путь. Он приведет тебя во мрак",
+    "en": "You have set foot on a dark path. It will lead you into shadow."
+  },
+  "bladeWarning": {
+    "ru": "Использование этого оружия приведёт к потере человечности.\nПервый удар по врагу изменит твою судьбу.",
+    "en": "Using this weapon will cost you your humanity.\nThe first blow you land will change your fate."
+  },
   "noWaves": {
     "ru": "Ни одной волны не пройдено.",
     "en": "No waves cleared."

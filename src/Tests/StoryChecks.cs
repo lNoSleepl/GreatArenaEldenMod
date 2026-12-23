@@ -36,6 +36,7 @@ partial class Program
         var source=Table("CharaInitParam",SFUtil.DecryptERRegulation(game+"/regulation.bin"));
         var classes=Table("CharaInitParam",archive);
         var effects=Table("SpEffectParam",archive);
+        CheckDoomed(root,archive,hubScript,classes,effects);
         for(int c=0;c<10;c++)
         {
             var orig=source.Rows.Single(x=>x.ID==3000+c);

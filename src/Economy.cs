@@ -61,6 +61,7 @@ partial class Program
             Set(b, "allowAngle", 120);
         }
         StoryClasses();
+        DoomedWeapon();
     }
     static int EnemyStats(Arena d, int t, int w, string unit, int seq, string budget)
     {

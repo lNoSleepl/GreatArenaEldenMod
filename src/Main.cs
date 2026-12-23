@@ -43,6 +43,7 @@ partial class Program
         }
         Directory.CreateDirectory(target);
         Economy();
+        DoomedStyle();
         Opening();
         Lobby();
         Vendors();
