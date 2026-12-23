@@ -5,6 +5,8 @@ partial class Program
     // The two paths share reward tiers, never their travel unlocks.
     static void WarpPath(int t)
     {
+        SkipOff(heraldSlain,1);
+        I(2012,12,0f); // Clear the Hold's lighting on both host and guest departures.
         if(t>0)
         {
             SkipOff(ashRun,2);

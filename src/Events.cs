@@ -168,6 +168,7 @@ partial class Program
         // Preconstructor 50 only covers loading. Grace restores map actors and
         // clears temporary flags, so restart both ends of the travel handshake.
         SecureBalcony(a,s);
+        DarkGrace(a,s);
         FinishOpening(s);
         New(s, enterHub, restartOnRest: true);
         HideVanillaActors();

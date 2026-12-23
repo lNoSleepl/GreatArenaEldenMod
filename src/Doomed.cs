@@ -3,6 +3,7 @@ using System.Numerics;
 partial class Program
 {
     const int doomedKatana=9050000, doomedModel=9550, doomedIcon=63550;
+    const int doubleSlash=112;
     const int doomedHit=898120, doomedLot=8989300, warningEvent=11102615;
     const int heraldEnemy=1035500697, heraldStats=88009001, heraldKit=28991;
     const int heraldBossName=msg+90, darkLine=msg+91, bladeWarning=msg+92;
@@ -19,11 +20,12 @@ partial class Program
         // The meteorite katana supplies the sealed +10 somber upgrade path.
         var weapon=CopyRow("EquipParamWeapon",9030000,doomedKatana);
         var uchi=Tab("EquipParamWeapon").Rows.Single(r=>r.ID==9000000);
-        foreach(string key in new[]{"behaviorVariationId","spAtkcategory","weight","swordArtsParamId",
+        foreach(string key in new[]{"behaviorVariationId","spAtkcategory","weight",
             "correctStrength","correctAgility","properStrength","properAgility","spEffectBehaviorId0",
             "weakA_DamageRate","weakB_DamageRate","spEffectMsgId0"})
             weapon[key].Value=uchi[key].Value;
         for(int n=0;n<=10;n++) Set(weapon,n==0?"originEquipWep":"originEquipWep"+n,doomedKatana);
+        Set(weapon,"swordArtsParamId",doubleSlash);
         Set(weapon,"sortId",1805000);
         Set(weapon,"equipModelId",doomedModel);
         Set(weapon,"iconId",doomedIcon);

@@ -7,13 +7,15 @@ partial class Program
     {
         bool online=root==party || root==HardRoot(true);
         CheckDoomedFiles(root);
+        CheckDarkGrace(root,lobby,online);
         int V(PARAM.Row r,string f)=>Convert.ToInt32(r[f].Value);
         var weapons=Table("EquipParamWeapon",archive);
         var blade=weapons.Rows.Single(x=>x.ID==doomedKatana);
         var passive=effects.Rows.Single(x=>x.ID==doomedHit);
         Check(V(blade,"attackBasePhysics")==100 && V(blade,"attackBaseMagic")==65 &&
             V(blade,"properStrength")==11 && V(blade,"properAgility")==15 && V(blade,"properMagic")==12 &&
-            V(blade,"swordArtsParamId")==114 && V(blade,"reinforceTypeId")==2200 && V(blade,"materialSetId")==2200 &&
+            V(blade,"swordArtsParamId")==112 && V(weapons.Rows.Single(x=>x.ID==9000000),"swordArtsParamId")==114 &&
+            V(blade,"reinforceTypeId")==2200 && V(blade,"materialSetId")==2200 &&
             V(blade,"equipModelId")==doomedModel && V(blade,"iconId")==doomedIcon &&
             V(blade,"spEffectBehaviorId0")==6400 && V(effects.Rows.Single(x=>x.ID==6400),"bloodAttackPower")==45 &&
             Enumerable.Range(0,11).All(n=>V(blade,n==0?"originEquipWep":"originEquipWep"+n)==doomedKatana),"Katana stats and upgrades");

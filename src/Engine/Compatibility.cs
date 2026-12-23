@@ -113,6 +113,10 @@ partial class Program
             Check(bladeTaken==11100510 && trialWon==11100498 &&
                 Enumerable.Range(bladeTaken,6).Append(trialWon).All(FlagRegistry.Additional.Contains),"Doomed save flags");
             foreach(int id in new[]{9000000,9030000}) Row("EquipParamWeapon",id);
+            Row("SwordArtsParam",doubleSlash);
+            var slash=Table("EquipParamGem",reg).Rows.Single(r=>r.ID==11200);
+            Check(Convert.ToInt32(slash["swordArtsParamId"].Value)==doubleSlash &&
+                Convert.ToInt32(slash["canMountWep_katana"].Value)==1,"Double Slash katana compatibility");
             Row("SpEffectParam",5121800);
             Row("NpcParam",543850079);
             Row("NpcThinkParam",543850000);
@@ -121,6 +125,14 @@ partial class Program
             Check(roundtable.Events.Treasures.Count(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000")==1 &&
                 roundtable.Parts.Assets.Count(a=>a.EntityID==11101570)==1,"Lower corridor pickup");
             Check(!Script(hub).Events.Any(e=>e.ID==warningEvent),"Blade warning event collision");
+        });
+        report.Inspect("Roundtable glow and lighting",()=>{
+            float Exposure(string file)=>Convert.ToSingle(GPARAM.Read(Get($"param/drawparam/{file}.gparam.dcx")).Params
+                .Single(p=>p.Key=="Tone Map[Yebis]").Fields.Single(f=>f.Key=="GS Presents - ToneMap-Exposure").Values.First().Value);
+            Check(Exposure("m00_00_0001_commonevent")<Exposure("m11_10_0000"),"Expected lower exposure in the alternate Hold");
+            Check(BND4.Read(Get(hubFxPath)).Files.Any(f=>f.Name.EndsWith("f000811100.fxr")) &&
+                File.Exists(sb+"FXR/fxr_schema.json"),"Table effect and FXR schema");
+            Check(!Script(hub).Events.Any(e=>e.ID==darkGraceEvent),"Black grace event collision");
         });
         report.Inspect("Roundtable and prologue",()=>{
             var roundtable=Map(hub);
