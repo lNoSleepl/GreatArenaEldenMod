@@ -6,7 +6,8 @@ partial class Program
         int V(PARAM.Row row,string key)=>Convert.ToInt32(row[key].Value);
         var effects=Table("SpEffectParam",archive).Rows.ToDictionary(x=>x.ID);
         var items=relics.Select(r=>r.TableName).Distinct().ToDictionary(name=>name,name=>Table(name,archive));
-        Check(relics.Select(r=>r.Tier).SequenceEqual(Enumerable.Range(1,stageCount-1)),"Hardcore trophy coverage");
+        Check(relics.Select(r=>r.LotId).Prepend(pumpkinLot).SequenceEqual(Enumerable.Range(0,15).Select(i=>8989100+10*i))
+            && relics.Select(r=>r.Claim).Prepend(pumpkinClaim).Distinct().Count()==15,"Hardcore trophy coverage");
         void Bound(PARAM.Row row)=>Check(V(row,"rarity")==3 && V(row,"sellValue")==-1 && V(row,"isDrop")==0
             && V(row,"isDiscard")==0 && V(row,"disableMultiDropShare")==1,"Trophy binding "+row.ID);
         Bound(items["EquipParamProtector"].Rows.Single(x=>x.ID==pumpkinHelm));
@@ -15,7 +16,20 @@ partial class Program
             var row=items[r.TableName].Rows.Single(x=>x.ID==r.Item);
             Bound(row);
             Check(V(row,r.Charm?"refId":"residentSpEffectId")==r.Effect && effects.ContainsKey(r.Effect),"Trophy passive");
-            int id=TrophyLot(r.Tier);
+            if(r.Ash && r.Charm)
+            {
+                int group=V(row,"accessoryGroup");
+                Check(group>0 && items[r.TableName].Rows.Count(x=>V(x,"accessoryGroup")==group)==1
+                    && V(row,"compTrophySedId")==-1 && Enumerable.Range(1,4).All(i=>V(row,"residentSpEffectId"+i)==0),
+                    "Ash talisman slots "+r.Item);
+            }
+            if(r.Ash && !r.Charm)
+            {
+                int slot=r.Tier switch {1=>0,3=>2,4=>1,6=>3,_=>-1};
+                Check(V(row,"protectorCategory")==slot && V(row,"residentSpEffectId2")== (slot==0?898031:-1)
+                    && V(row,"residentSpEffectId3")== (slot==0?898032:-1),"Ash armor slots "+r.Item);
+            }
+            int id=r.LotId;
             var lot=lots[id];
             Check(V(lot,"lotItemId01")==r.Item && V(lot,"lotItemCategory01")== (r.Charm?4:3)
                 && V(lot,"lotItemNum01")==1 && V(lot,"lotItemBasePoint01")==1000
@@ -23,6 +37,58 @@ partial class Program
             Check(settlement.Instructions.Count(i=>i.Bank==2003 && i.ID==(online?36:4) && Int(i.ArgData)==id)==1,"Trophy recipients "+id);
         }
         void Stat(int id,string field,float expected)=>Check(Math.Abs(Convert.ToSingle(effects[id][field].Value)-expected)<0.0001f,"Trophy "+id+" "+field);
+        // Run both routes in both orders, with a returning character and a
+        // fresh recipient using the same award instruction in party mode.
+        foreach(bool ashFirst in new[]{true,false})
+        for(int t=1;t<=lastStage;t++)
+        {
+            var returning=new HashSet<int>{11100570+t};
+            var fresh=new HashSet<int>();
+            foreach(bool ash in new[]{ashFirst,!ashFirst,ashFirst,!ashFirst})
+            {
+                var flags=new HashSet<int>(returning){attempt,firstTier+t,lastTier+t,lastWave+14,60000,singleArena,finalClear};
+                if(ash) flags.Add(ashRun);
+                int lotId=Collect(settlement,flags).Single(id=>id>=8989100 && id<=8989240);
+                int claim=V(lots[lotId],"getItemFlagId");
+                Check(claim==(ash?11100490+t:11100570+t) && returning.IsSubsetOf(flags),"Wrong trophy route or save reset");
+                returning.Add(claim);
+                fresh.Add(claim);
+            }
+            Check(fresh.Count==2 && fresh.SetEquals(returning),"Cross-path claims");
+        }
+        float[] combo={1.10f,1.17f,1.25f};
+        for(int i=0;i<3;i++)
+        {
+            Stat(898030+i,"stateInfo",303);
+            Stat(898030+i,"accumuOverVal",new[]{17,30,45}[i]);
+            Stat(898030+i,"accumuOverFireId",898033+i);
+            Stat(898033+i,"effectEndurance",1.5f);
+            Stat(898033+i,"spCategory",120);
+        }
+        Stat(898036,"magParamChange",1);
+        Stat(898036,"miracleParamChange",0);
+        Stat(898037,"magicSubCategoryChange1",112);
+        Stat(898037,"magicSubCategoryChange2",111);
+        Stat(898038,"conditionHpRate",100);
+        Stat(898040,"magicSubCategoryChange1",102);
+        Stat(898041,"magParamChange",0);
+        Stat(898041,"miracleParamChange",1);
+        foreach(string kind in new[]{"Physics","Magic","Fire","Thunder","Dark"})
+        {
+            string attack=kind.ToLowerInvariant()+"AttackRate";
+            Stat(898036,attack,1.20f);
+            Stat(898037,attack,1.25f);
+            Stat(898041,attack,1.30f);
+            foreach(string who in new[]{"Player","Enemy"})
+            {
+                string field=who+"DmgCorrectRate_"+kind;
+                for(int i=0;i<3;i++) Stat(898033+i,"atk"+field,combo[i]);
+                Stat(898038,"def"+field,0.50f);
+                Stat(898039,"def"+field,1f);
+                Stat(898039,"atk"+field,kind=="Fire"?1.30f:1f);
+                Stat(898040,"atk"+field,1.30f);
+            }
+        }
         Stat(898010,"maxStaminaRate",1.15f);
         Stat(898010,"staminaRecoverChangeSpeed",9);
         Stat(898010,"addDexterityStatus",5);
@@ -44,7 +110,7 @@ partial class Program
         Stat(898020,"changeMpPoint",-2);
         Stat(waveHeal,"changeHpRate",-10);
         Stat(rescueHeal,"changeHpRate",-35);
-        Console.WriteLine("VERIFIED 8 bound hardcore trophies, separate claims and effects, online="+online);
+        Console.WriteLine("VERIFIED 15 bound hardcore trophies, separate claims and effects, online="+online);
     }
     static void CheckRelicEvents(EMEVD arena,int start)
     {

@@ -1,6 +1,7 @@
 [
   {
     "tier": 1,
+    "charm": false,
     "source": 860300,
     "item": 8845300,
     "effect": 898010,
@@ -13,6 +14,7 @@
   },
   {
     "tier": 2,
+    "charm": false,
     "source": 270100,
     "item": 8846100,
     "effect": 898011,
@@ -25,6 +27,7 @@
   },
   {
     "tier": 3,
+    "charm": false,
     "source": 210200,
     "item": 8847200,
     "effect": 898012,
@@ -37,6 +40,7 @@
   },
   {
     "tier": 4,
+    "charm": true,
     "source": 1190,
     "item": 88001,
     "effect": 898015,
@@ -49,6 +53,7 @@
   },
   {
     "tier": 5,
+    "charm": true,
     "source": 3001,
     "item": 88002,
     "effect": 898017,
@@ -61,6 +66,7 @@
   },
   {
     "tier": 6,
+    "charm": true,
     "source": 4080,
     "item": 88003,
     "effect": 898018,
@@ -73,6 +79,7 @@
   },
   {
     "tier": 7,
+    "charm": false,
     "source": 510000,
     "item": 8848000,
     "effect": 898019,

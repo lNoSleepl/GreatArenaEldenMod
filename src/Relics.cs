@@ -1,14 +1,18 @@
 using SoulsFormats;
 partial class Program
 {
-    record Relic(int Tier,int Source,int Item,int Effect,string Ru,string En,string Bonus,string Stats,string Lore,string Story)
+    record Relic(int Tier,bool Charm,int Source,int Item,int Effect,string Ru,string En,string Bonus,string Stats,string Lore,string Story)
     {
-        public bool Charm => Tier is 4 or 5 or 6;
+        public bool Ash { get; init; }
+        public int LotId => TrophyLot(Tier,Ash);
         public string TableName => Charm?"EquipParamAccessory":"EquipParamProtector";
-        public int Claim => claimBase+Tier;
+        public int Claim => Ash ? FlagRegistry.Start("rewards.ash")+Tier-1 : claimBase+Tier;
     }
-    static int TrophyLot(int t)=>pumpkinLot+10*t;
-    static readonly Relic[] relics=Content.Read<Relic[]>("Content/Rewards/Relics").OrderBy(r=>r.Tier).ToArray();
+    // Preserve the released lot numbers even if another path is added.
+    static int TrophyLot(int t,bool ash)=>pumpkinLot+10*((ash?7:0)+t);
+    static readonly Relic[] relics=Content.Read<Relic[]>("Content/Rewards/Relics")
+        .Concat(Content.Read<Relic[]>("Content/Rewards/AshRelics").Select(r=>r with { Ash=true }))
+        .OrderBy(r=>r.Ash).ThenBy(r=>r.Tier).ToArray();
     static void RelicText(bool ru,Action<int,int,string> change)
     {
         foreach(var r in relics)
@@ -28,6 +32,63 @@ partial class Program
         Set(item,"isDiscard",0);
         Set(item,"disableMultiDropShare",1);
     }
+    static void Damage(PARAM.Row row,float scale)
+    {
+        foreach(var type in new[]{"physics","magic","fire","thunder","dark"})
+            row[type+"AttackRate"].Value=scale;
+    }
+    static void AddAshPassive(Relic r,PARAM.Row item)
+    {
+        if(r.Charm)
+        {
+            Set(item,"accessoryGroup",r.Item-80000);
+            Set(item,"compTrophySedId",-1);
+            for(int i=1;i<=4;i++) Set(item,"residentSpEffectId"+i,0);
+        }
+        else
+        {
+            Set(item,"residentSpEffectId2",-1);
+            Set(item,"residentSpEffectId3",-1);
+        }
+        // Keep the native attack filters, timing and HP condition on private copies.
+        PARAM.Row Effect(int source,int offset=0)=>CopyRow("SpEffectParam",source,r.Effect+offset);
+        void Scale(PARAM.Row p,string prefix,float rate)
+        {
+            foreach(string who in new[]{"Player","Enemy"})
+            foreach(string kind in new[]{"Physics","Magic","Fire","Thunder","Dark"})
+                p[prefix+who+"DmgCorrectRate_"+kind].Value=rate;
+        }
+        switch(r.Tier)
+        {
+            case 1:
+                // A helm has three slots. Use the three timed stages of the winged
+                // insignia, omitting its fourth, zero-duration refresh effect.
+                float[] rates={1.10f,1.17f,1.25f};
+                for(int i=0;i<rates.Length;i++)
+                {
+                    if(i>0) Set(item,"residentSpEffectId"+(i+1),r.Effect+i);
+                    var trigger=Effect(320810+i,i);
+                    var buff=Effect(320814+i,3+i);
+                    Set(trigger,"accumuOverFireId",buff.ID);
+                    Scale(buff,"atk",rates[i]);
+                }
+                break;
+            case 2: Damage(Effect(330010),1.20f); break;
+            case 3: Damage(Effect(312310),1.25f); break;
+            case 4: Scale(Effect(340900),"def",0.50f); break;
+            case 5:
+                var fire=Effect(320200);
+                foreach(string who in new[]{"Player","Enemy"})
+                {
+                    fire["def"+who+"DmgCorrectRate_Physics"].Value=1f;
+                    fire["atk"+who+"DmgCorrectRate_Fire"].Value=1.30f;
+                }
+                break;
+            case 6: Scale(Effect(321800),"atk",1.30f); break;
+            case 7: Damage(Effect(330500),1.30f); break;
+            default: throw new InvalidDataException("Unknown Ash trophy "+r.Tier);
+        }
+    }
     static void AddRelics()
     {
         PARAM.Row Passive(int id,int source=310000)
@@ -36,11 +97,6 @@ partial class Program
             row["maxHpRate"].Value=1f;
             Set(row,"iconId",-1);
             return row;
-        }
-        void Damage(PARAM.Row row,float scale)
-        {
-            foreach(var type in new[]{"physics","magic","fire","thunder","dark"})
-                row[type+"AttackRate"].Value=scale;
         }
         void Heal(int id,int percent)
         {
@@ -56,6 +112,13 @@ partial class Program
             BindTrophy(item);
             Set(item,"sortId",Convert.ToInt32(item["sortId"].Value)+1);
             Set(item,r.Charm?"refId":"residentSpEffectId",r.Effect);
+            Lot(r.LotId,r.Item,1,r.Charm?4:3);
+            Set(Tab("ItemLotParam_map").Rows.Single(x=>x.ID==r.LotId),"getItemFlagId",r.Claim);
+            if(r.Ash)
+            {
+                AddAshPassive(r,item);
+                continue;
+            }
             var p=Passive(r.Effect);
             switch(r.Tier)
             {
@@ -105,8 +168,6 @@ partial class Program
                     Set(regen,"changeMpPoint",-2);
                     break;
             }
-            Lot(TrophyLot(r.Tier),r.Item,1,r.Charm?4:3);
-            Set(Tab("ItemLotParam_map").Rows.Single(x=>x.ID==TrophyLot(r.Tier)),"getItemFlagId",r.Claim);
         }
     }
 }

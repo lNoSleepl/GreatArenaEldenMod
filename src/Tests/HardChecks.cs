@@ -85,7 +85,13 @@ partial class Program
             foreach(string suffix in new[]{"","_dlc01","_dlc02"})
             {
                 var bundle=BND4.Read(root+"msg/"+lang+"/item"+suffix+".msgbnd.dcx");
-                string Text(int file,int key)=>FMG.Read(bundle.Files.Single(f=>f.ID==file).Bytes).Entries.Single(e=>e.ID==key).Text;
+                var cache=new Dictionary<int,FMG>();
+                string Text(int file,int key)
+                {
+                    if(!cache.TryGetValue(file,out var fmg))
+                        cache[file]=fmg=FMG.Read(bundle.Files.Single(f=>f.ID==file).Bytes);
+                    return fmg.Entries.Single(e=>e.ID==key).Text;
+                }
                 RelicText(lang=="rusru",(file,key,value)=>Check(Text(file,key)==value,"Relic text "+key));
                 Check(Text(12,pumpkinHelm)==(lang=="rusru"?pumpkin.Name.Ru:pumpkin.Name.En)
                     && Text(22,pumpkinHelm).Contains(pumpkin.HpPercent+"%") && Text(26,pumpkinHelm).Contains(pumpkin.HpPercent+"%"),"Trophy text");
@@ -117,6 +123,7 @@ partial class Program
                     for(int w=0;w<=15;w++)
                     {
                         var flags=new HashSet<int>{attempt,firstTier+t,60000,singleArena};
+                        if(d.AshTier>0)flags.Add(ashRun);
                         if(w>0){flags.Add(lastTier+t);flags.Add(lastWave+w-1);}
                         if(w==15){flags.Add(finalClear);flags.Add(lastStand);}
                         else {flags.Add(retreat);if(paid) flags.Add(insured);}
@@ -139,7 +146,7 @@ partial class Program
                         }
                         foreach(int fatal in new[]{wiped,retired,death})
                             Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
-                        var expected=w==15?new[]{extra,PartialLot(t,w),TrophyLot(t)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
+                        var expected=w==15?new[]{extra,PartialLot(t,w),TrophyLot(t,d.AshTier>0)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
                         Check(Collect(settlement,flags).SequenceEqual(expected) && Collect(settlement,flags).Count==0 && !flags.Contains(retreat),"Exit payout");
                         if(w>0 && w<15)
                         {

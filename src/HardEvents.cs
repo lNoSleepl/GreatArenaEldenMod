@@ -159,13 +159,16 @@ partial class Program
         int endOfRun=body.FindIndex(i=>i.Bank==1014 && i.ID==18);
         Check(endOfRun>0,"Missing settlement cleanup");
         ev.Instructions.AddRange(body.Take(endOfRun));
-        for(int t=0;t<stageCount;t++)
+        foreach(var (t,arena) in Battles())
         {
-            SkipOff(finalClear,4);
-            SkipOff(firstTier+t,3);
-            SkipOff(lastTier+t,2);
-            SkipOff(lastWave+14,1);
-            Give(TrophyLot(t));
+            bool ash=arena.AshTier>0;
+            int branch=t==0?0:1;
+            SkipOff(finalClear,4+branch);
+            SkipOff(firstTier+t,3+branch);
+            SkipOff(lastTier+t,2+branch);
+            SkipOff(lastWave+14,1+branch);
+            if(t!=0) I(1003,1,B(1),B(ash?0:1),B(0),ashRun);
+            Give(TrophyLot(t,ash));
         }
         ev.Instructions.AddRange(body.Skip(endOfRun));
         int cleanup=ev.Instructions.FindIndex(i=>i.Bank==1014 && i.ID==18)+1;

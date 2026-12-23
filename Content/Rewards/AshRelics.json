@@ -1,0 +1,93 @@
+[
+  {
+    "tier": 1,
+    "charm": false,
+    "source": 300000,
+    "item": 8849000,
+    "effect": 898030,
+    "ru": "Венец ярости",
+    "en": "Crown of Fury",
+    "bonus": "Последовательные атаки повышают урон до +25%.",
+    "stats": "Successive attacks raise damage by up to 25%.",
+    "lore": "Когда королева полулюдей срывалась на вой, её подданные бились даже с переломанными клинками.",
+    "story": "When the demi-human queen howled, her subjects fought on even with broken blades."
+  },
+  {
+    "tier": 2,
+    "charm": true,
+    "source": 1140,
+    "item": 88004,
+    "effect": 898036,
+    "ru": "Осколок полной луны",
+    "en": "Full Moon Shard",
+    "bonus": "Урон чар +20%.",
+    "stats": "Sorcery damage +20%.",
+    "lore": "Луна над озером осталась целой. Раскололось лишь её отражение.",
+    "story": "The moon above the lake remained whole. Only its reflection shattered."
+  },
+  {
+    "tier": 3,
+    "charm": false,
+    "source": 690200,
+    "item": 8850200,
+    "effect": 898037,
+    "ru": "Длани сотни павших",
+    "en": "Hands of a Hundred Fallen",
+    "bonus": "Урон навыков оружия +25%.",
+    "stats": "Weapon skill damage +25%.",
+    "lore": "В этих перчатках пальцы сами находят хват давно погибшего мастера.",
+    "story": "In these gauntlets, the fingers slip into the grip of a master long dead."
+  },
+  {
+    "tier": 4,
+    "charm": false,
+    "source": 170100,
+    "item": 8851100,
+    "effect": 898038,
+    "ru": "Шкура древнего зверя",
+    "en": "Hide of the Ancient Beast",
+    "bonus": "При полных ОЗ получаемый урон снижен на 50%.",
+    "stats": "Reduces damage taken by 50% at full HP.",
+    "lore": "Охотники верили, что зверя хранит дух предка, пока на снег не упадёт первая капля крови.",
+    "story": "The hunters believed an ancestral spirit guarded the beast until the first drop of blood fell on the snow."
+  },
+  {
+    "tier": 5,
+    "charm": true,
+    "source": 2020,
+    "item": 88005,
+    "effect": 898039,
+    "ru": "Сердце магмового змея",
+    "en": "Magma Wyrm’s Heart",
+    "bonus": "Урон от огня +30%.",
+    "stats": "Fire damage +30%.",
+    "lore": "Каменная корка давно остыла, но в трещинах ещё бьётся огонь.",
+    "story": "The stone crust has long since cooled, yet fire still pulses in the cracks."
+  },
+  {
+    "tier": 6,
+    "charm": false,
+    "source": 720300,
+    "item": 8852300,
+    "effect": 898040,
+    "ru": "Каменные крылья",
+    "en": "Stone Wings",
+    "bonus": "Урон атак в прыжке +30%.",
+    "stats": "Jump attack damage +30%.",
+    "lore": "У подножия трона нашли два обломка крыла. Земля под ними пошла трещинами.",
+    "story": "Two fragments of a wing lay at the foot of the throne. The ground beneath them had split."
+  },
+  {
+    "tier": 7,
+    "charm": true,
+    "source": 3050,
+    "item": 88006,
+    "effect": 898041,
+    "ru": "Печать первородного зверя",
+    "en": "Seal of the First Beast",
+    "bonus": "Урон молитв +30%.",
+    "stats": "Incantation damage +30%.",
+    "lore": "На печати видны следы когтей. Так звери записывали первые молитвы.",
+    "story": "Claw marks score the seal. Thus did the beasts write their first prayers."
+  }
+]

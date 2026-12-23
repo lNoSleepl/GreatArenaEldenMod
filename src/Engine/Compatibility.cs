@@ -100,7 +100,12 @@ partial class Program
         report.Inspect("Hardcore trophies and retreat",()=>{
             Row("EquipParamGoods",memoryOfGrace);
             Row("EquipParamProtector",pumpkinBase);
-            Check(relics.Select(r=>r.Tier).SequenceEqual(Enumerable.Range(1,lastStage)),"Missing relic tier");
+            foreach(bool ash in new[]{false,true})
+                Check(relics.Where(r=>r.Ash==ash).Select(r=>r.Tier).SequenceEqual(Enumerable.Range(1,lastStage)),"Missing relic tier");
+            Check(relics.Where(r=>r.Ash).Select(r=>r.Claim).SequenceEqual(Enumerable.Range(11100491,7))
+                && relics.Where(r=>r.Ash).All(r=>FlagRegistry.Additional.Contains(r.Claim)),"Ash trophy save flags");
+            foreach(int id in new[]{320810,320811,320812,320814,320815,320816,330010,312310,340900,320200,321800,330500})
+                Row("SpEffectParam",id);
             foreach(var relic in relics) Row(relic.TableName,relic.Source);
         });
         report.Inspect("Roundtable and prologue",()=>{

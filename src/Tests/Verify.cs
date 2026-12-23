@@ -54,6 +54,7 @@ partial class Program
         VerifyStory(target,param);
         var npc = Table("NpcParam", param).Rows.ToDictionary(x => x.ID);
         var items = Table("ItemLotParam_map", param).Rows.ToDictionary(x => x.ID);
+        Check(!items.ContainsKey(pumpkinLot) && relics.All(r=>!items.ContainsKey(r.LotId)),"Hardcore trophy in normal loot");
         var mobs = 0;
         var bcount = 0;
         int scenarios = 0;
