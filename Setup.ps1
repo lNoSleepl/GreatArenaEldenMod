@@ -18,6 +18,27 @@ $env:DOTNET_NOLOGO = 'true'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 . (Join-Path $root 'Install-Profiles.ps1')
 
+function Install-BattleNativeModules([string]$source,[string]$destination) {
+    $expected = @{
+        'TitleBridge.dll' = '890E883903716BEFF7EF25BBFD885313202EDEB5893CEBDE71A52F08302A41D1'
+        'CoopLog.dll' = '65C13D0F78A35A25F6D2C53BA301D067FAB13A5705076578784AD9B474817C9D'
+    }
+    foreach ($name in $expected.Keys) {
+        $path = Join-Path $source $name
+        if (!(Test-Path -LiteralPath $path -PathType Leaf) -or (Get-BattleDigest $path) -ne $expected[$name]) {
+            throw "Missing or modified native module $name. Extract the full Great Battle archive including its native folder."
+        }
+    }
+    if (!$destination) { return }
+    Write-Host 'Installing verified Great Battle modules. No Zig download required.'
+    foreach ($name in $expected.Keys) {
+        $target = Join-Path $destination $name
+        Copy-Item -LiteralPath (Join-Path $source $name) -Destination $target -Force
+        if ((Get-BattleDigest $target) -ne $expected[$name]) {throw "Copy verification failed for $name"}
+    }
+}
+$nativeDir = Join-Path $root 'native'
+Install-BattleNativeModules $nativeDir $null
 function Find-BattleGame {
     $steam = (Get-ItemProperty -Path 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
     if (-not $steam) {return}
@@ -149,12 +170,7 @@ try {
     } else {
         & $dotnet (Join-Path $build 'battle.dll')
         if ($LASTEXITCODE -ne 0) {throw 'Generation failed.'}
-        $zig = Get-BattleTool 'zig-0.14.1' 'https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip' '554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c' 'zig-x86_64-windows-0.14.1\zig.exe'
-        $env:ZIG_GLOBAL_CACHE_DIR = Join-Path $work 'zig-cache'
-        & (Join-Path $zig 'zig-x86_64-windows-0.14.1\zig.exe') cc -shared -target x86_64-windows-gnu -Os -s -o (Join-Path $outDir 'TitleBridge.dll') (Join-Path $root 'TitleBridge.c')
-        if ($LASTEXITCODE -ne 0) {throw 'Hardcore title bridge compilation failed.'}
-        & (Join-Path $zig 'zig-x86_64-windows-0.14.1\zig.exe') cc -shared -target x86_64-windows-gnu -Os -s -o (Join-Path $outDir 'CoopLog.dll') (Join-Path $root 'src\CoopLog.c') -lversion
-        if ($LASTEXITCODE -ne 0) {throw 'Co-op logger compilation failed.'}
+        Install-BattleNativeModules $nativeDir $outDir
         Install-BattleProfiles $outDir $me3 (Join-Path $ersc 'SeamlessCoop')
         Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $outDir -Force
         if ($env:GREAT_BATTLE_REPORTS) {

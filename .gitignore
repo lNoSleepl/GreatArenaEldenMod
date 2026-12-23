@@ -5,6 +5,8 @@
 *.ini
 *.log
 *.dll
+!/native/TitleBridge.dll
+!/native/CoopLog.dll
 *.exe
 *.sl2*
 *.co2*
