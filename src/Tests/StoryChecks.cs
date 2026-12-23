@@ -37,25 +37,70 @@ partial class Program
         var classes=Table("CharaInitParam",archive);
         var effects=Table("SpEffectParam",archive);
         CheckDoomed(root,archive,hubScript,classes,effects);
+        int V(PARAM.Row r,string name)=>Convert.ToInt32(r[name].Value);
+        var weapons=Table("EquipParamWeapon",archive).Rows.ToDictionary(w=>w.ID);
+        var dull=weapons[dullBlade];
+        Check(V(dull,"attackBasePhysics")==70 && V(weapons[2000000],"attackBasePhysics")==110 &&
+            V(dull,"equipModelId")==V(weapons[2000000],"equipModelId") && V(dull,"wepType")==3 &&
+            V(dull,"properStrength")==8 && V(dull,"properAgility")==8 &&
+            V(dull,"correctStrength")==25 && V(dull,"correctAgility")==15 &&
+            Enumerable.Range(0,26).All(n=>V(dull,n==0?"originEquipWep":"originEquipWep"+n)==dullBlade),
+            "Independent, usable Dulled Blade");
+        var award=Table("ItemLotParam_map",archive).Rows.Single(x=>x.ID==legacyBladeLot);
+        Check(V(award,"lotItemId01")==dullBlade && V(award,"lotItemCategory01")==2 && V(award,"lotItemNum01")==1 &&
+            V(award,"lotItemBasePoint01")==1000,"Legacy blade award");
+        var marker=intro.FindIndex(i=>i.Bank==3 && i.ID==16 && Int(i.ArgData,4)==dullBlade);
+        Check(marker>0 && intro[marker+1].Bank==1000 && intro[marker+1].ID==1 && intro[marker+1].ArgData[1]==0 &&
+            intro[marker+2].Bank==2003 && intro[marker+2].ID==66 && Int(intro[marker+2].ArgData,4)==armedKit,
+            "Bind blade ownership before prologue");
+        foreach(var i in cleanup.Concat(intro))
+            Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var lengths) && lengths.Contains(i.ArgData.Length),
+                "Prologue layout "+i.Bank+"/"+i.ID);
         for(int c=0;c<10;c++)
         {
             var orig=source.Rows.Single(x=>x.ID==3000+c);
             var current=classes.Rows.Single(x=>x.ID==3000+c);
             var bonus=effects.Rows.Single(x=>x.ID==classBuff+c);
             var kit=Kit(orig);
-            Check(kit.SequenceEqual(Kit(current)) && kit.Length>0,"Class gear "+c);
+            var equipped=Kit(current);
+            Check(V(current,"soulLv")==1 && equipped.Single(x=>x.id==dullBlade)==(0,dullBlade,1) &&
+                (V(current,"equip_Subwep_Right")==dullBlade || V(current,"equip_Subwep_Right3")==dullBlade),
+                "One permanent sword in a spare right-hand slot "+c);
+            var expected=kit.Select(x=>x.type==0 && x.id<50000000 && V(weapons[x.id],"weaponCategory")!=12
+                ? (x.type,x.id+10,x.count) : x).ToArray();
+            Check(equipped.Where(x=>x.id!=dullBlade).SequenceEqual(expected),"Upgrade weapons only "+c);
+            int primary=V(orig,"equip_Wep_Right");
+            Check(V(current,"equip_Wep_Right")==primary+10 &&
+                intro.Where(i=>i.Bank==3 && i.ID==4 && (sbyte)i.ArgData[0]==-1-c)
+                    .Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{primary+10,primary}),"Class recognition "+c);
             for(int j=0;j<8;j++)
-                Check(Convert.ToInt32(current["base"+baseAttributes[j]].Value)==10 &&
-                    Convert.ToInt32(orig["base"+baseAttributes[j]].Value)==10+Convert.ToInt32(bonus["add"+modifiers[j]+"Status"].Value),"Class stat "+c);
-            var removed=new List<(int,int,int)>();
-            for(int j=0;j<cleanup.Count;j++)
+                Check(V(current,"base"+baseAttributes[j])==10 &&
+                    3*V(orig,"base"+baseAttributes[j])==10+V(bonus,"add"+modifiers[j]+"Status"),"Triple class stat "+c);
+            Check(main.Count(i=>i.Bank==2004 && i.ID==8 && Int(i.ArgData,4)==classBuff+c)==1,"Duel bonus "+c);
+            foreach(bool armed in new[]{false,true})
             {
-                var i=cleanup[j];
-                if(i.Bank==1003 && i.ID==1 && Int(i.ArgData,4)!=originFlag+c) j+=i.ArgData[0];
-                if(i.Bank==2003 && i.ID==24) removed.Add((i.ArgData[0],Int(i.ArgData,4),Int(i.ArgData,8)));
+                var removed=new List<(int,int,int)>();
+                var stripped=new List<int>();
+                var gifts=new List<int>();
+                for(int j=0;j<cleanup.Count;j++)
+                {
+                    var i=cleanup[j];
+                    if((i.Bank==1003 && i.ID==101 && Int(i.ArgData,4)==armedKit && armed==(i.ArgData[1]==1)) ||
+                        (i.Bank==1000 && i.ID==103))
+                    {
+                        j=cleanup.FindIndex(j+1,x=>x.Bank==1014 && x.ID==i.ArgData[0]);
+                        Check(j>=0,"Missing cleanup label");
+                    }
+                    if(i.Bank==1003 && i.ID==1 && Int(i.ArgData,4)!=originFlag+c) j+=i.ArgData[0];
+                    if(i.Bank==2004 && i.ID==21) stripped.Add(Int(i.ArgData,4));
+                    if(i.Bank==2003 && i.ID==24) removed.Add((i.ArgData[0],Int(i.ArgData,4),Int(i.ArgData,8)));
+                    if(i.Bank==2003 && i.ID==4) gifts.Add(Int(i.ArgData));
+                }
+                Check((armed?expected:kit).SequenceEqual(removed) && stripped.SequenceEqual(new[]{classBuff+c}) &&
+                    gifts.SequenceEqual(armed?Array.Empty<int>():new[]{legacyBladeLot}),"Prologue cleanup "+c+" armed="+armed);
             }
-            Check(kit.SequenceEqual(removed),"Remove only the selected kit "+c);
         }
+        Console.WriteLine("VERIFIED 10 classes, triple attributes, +10 weapons, one Dulled Blade and legacy cleanup "+root);
         Console.WriteLine("VERIFIED sea prologue, two phases, 10 class kits, reset, protected death and credits "+root);
     }
 }

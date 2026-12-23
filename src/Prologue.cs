@@ -3,7 +3,25 @@ partial class Program
 {
     static readonly string[] baseAttributes={"Vit","Wil","End","Str","Dex","Mag","Fai","Luc"};
     static readonly string[] modifiers={"LifeForce","Willpower","Endure","Strength","Dexterity","Magic","Faith","Luck"};
-    static readonly List<(int type,int id,int count)[]> kits=new();
+    const int dullBlade=2290000, legacyBladeLot=8989400;
+    static int armedKit=>FlagRegistry.Start("story.armed");
+    static readonly List<(int type,int id,int count)[]> kits=new(), legacyKits=new();
+
+    static void DullBlade()
+    {
+        var sword=CopyRow("EquipParamWeapon",2000000,dullBlade);
+        Set(sword,"attackBasePhysics",70);
+        Set(sword,"correctStrength",25);
+        Set(sword,"correctAgility",15);
+        Set(sword,"properStrength",8);
+        Set(sword,"properAgility",8);
+        Set(sword,"sellValue",10);
+        sword["weight"].Value=2f;
+        // This is a separate standard weapon. Never upgrade into a full longsword.
+        for(int n=0;n<=25;n++) Set(sword,n==0?"originEquipWep":"originEquipWep"+n,dullBlade);
+        Lot(legacyBladeLot,dullBlade,1,2);
+    }
+
     static (int type,int id,int count)[] Kit(PARAM.Row r)
     {
         var items=new List<(int type,int id,int count)>();
@@ -29,13 +47,34 @@ partial class Program
     }
     static void StoryClasses()
     {
+        DullBlade();
         kits.Clear();
+        legacyKits.Clear();
+        var weapons=Tab("EquipParamWeapon").Rows.ToDictionary(x=>x.ID);
+        var upgrades=Table("ReinforceParamWeapon",reg).Rows.Select(x=>x.ID).ToHashSet();
         for(int i=0;i<10;i++)
         {
             var r=Tab("CharaInitParam").Rows.Single(x=>x.ID==3000+i);
+            legacyKits.Add(Kit(r));
+            foreach(var cell in r.Cells.Where(c=>c.Def.InternalName.StartsWith("equip_") &&
+                c.Def.InternalName.Contains("wep",StringComparison.OrdinalIgnoreCase)))
+            {
+                int id=Convert.ToInt32(cell.Value);
+                if(id<0) continue;
+                var weapon=weapons[id];
+                if(Convert.ToInt32(weapon["weaponCategory"].Value)==12) continue; // shields
+                Check(id%100==0 && upgrades.Contains(Convert.ToInt32(weapon["reinforceTypeId"].Value)+10),
+                    "Unsupported prologue weapon "+id);
+                Set(r,cell.Def.InternalName,id+10);
+            }
+            // Record only the temporary equipment, then equip the permanent blade
+            // in the first spare right-hand slot. Keep the selected class weapon active.
             kits.Add(Kit(r));
-            // Permanent level/attributes stay at the arena baseline. The class
-            // offsets only exist during the duel, including negative offsets.
+            string spare=Convert.ToInt32(r["equip_Subwep_Right"].Value)<0?"equip_Subwep_Right":"equip_Subwep_Right3";
+            Check(Convert.ToInt32(r[spare].Value)<0,"No free right hand slot");
+            Set(r,spare,dullBlade);
+            // Triple the original class stats only in the duel. Keep level 1 and
+            // the permanent 10-point baseline on creation and after either ending.
             var buff=CopyRow("SpEffectParam",310000,classBuff+i);
             buff["maxHpRate"].Value=1f;
             Set(buff,"iconId",-1);
@@ -44,7 +83,7 @@ partial class Program
             for(int j=0;j<8;j++)
             {
                 string key="base"+baseAttributes[j];
-                Set(buff,"add"+modifiers[j]+"Status",Convert.ToInt32(r[key].Value)-10);
+                Set(buff,"add"+modifiers[j]+"Status",3*Convert.ToInt32(r[key].Value)-10);
                 Set(r,key,10);
             }
         }
@@ -65,12 +104,18 @@ partial class Program
         // The vanilla 104 handshake goes directly to the Roundtable. Instead,
         // bind the new hero to a kit before warping, even if it is later dropped.
         Goto(10,duel);
+        // Saves already in the chapel or at sea may still have the pre-0.32 kit.
+        I(3,16,(sbyte)11,B(0),dullBlade,B(1));
+        I(1000,1,B(1),B(0),(sbyte)11);
+        Flag(armedKit);
         for(int i=0;i<10;i++)
         {
             int weapon=Convert.ToInt32(Tab("CharaInitParam").Rows.Single(x=>x.ID==3000+i)["equip_Wep_Right"].Value);
             Check(kits.Count(k=>k.Any(x=>x.type==0 && x.id==weapon))==1,"Ambiguous class weapon");
-            I(3,4,(sbyte)(i+1),B(0),weapon,B(1));
-            I(1000,101,B(i),B(1),(sbyte)(i+1));
+            sbyte either=(sbyte)(-1-i);
+            I(3,4,either,B(0),weapon,B(1));
+            I(3,4,either,B(0),weapon-10,B(1));
+            I(1000,101,B(i),B(1),either);
         }
         // No known kit (e.g. an old unarmed character still in the chapel).
         Flag(104);
@@ -98,12 +143,23 @@ partial class Program
         EndIf(duel,0);
         // Remove only the initial loadout, never gifts, keepsakes, co-op items
         // or equipment acquired on later visits. A second copy can be equipped.
-        for(int i=0;i<10;i++)
+        void RemoveKit(List<(int type,int id,int count)[]> loadouts)
         {
-            SkipOff(originFlag+i,kits[i].Length+1);
-            I(2004,21,10000,classBuff+i);
-            foreach(var x in kits[i]) I(2003,24,B(x.type),x.id,x.count);
+            for(int i=0;i<10;i++)
+            {
+                SkipOff(originFlag+i,loadouts[i].Length+1);
+                I(2004,21,10000,classBuff+i);
+                foreach(var x in loadouts[i]) I(2003,24,B(x.type),x.id,x.count);
+            }
         }
+        Goto(0,armedKit,0);
+        RemoveKit(kits);
+        Jump(1);
+        Label(0);
+        RemoveKit(legacyKits);
+        Give(legacyBladeLot);
+        Label(1);
+        Flag(armedKit,0);
         Reset(originFlag,originFlag+9);
         Flag(duel,0);
         Save();

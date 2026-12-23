@@ -193,7 +193,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.31";
+    const string titleVersion = "Great Battle 0.32";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
@@ -223,6 +223,9 @@ partial class Program
                         throw new Exception("Duplicate message " + key);
                     fm.Entries.Add(new FMG.Entry(fm, key, value));
                 }
+                if(id==11) Add(dullBlade,Text("dullBlade",ru));
+                if(id==21) Add(dullBlade,Text("dullInfo",ru));
+                if(id==25) Add(dullBlade,Text("dullLore",ru));
                 if(id==11) Add(doomedKatana,Text("doomedKatana",ru));
                 if(id==21) Add(doomedKatana,Text("doomedInfo",ru));
                 if(id==25) Add(doomedKatana,Text("doomedLore",ru));

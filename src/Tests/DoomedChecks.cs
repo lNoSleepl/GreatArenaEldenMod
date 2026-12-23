@@ -133,6 +133,7 @@ partial class Program
                         "Doomed localization "+key);
             }
             Read("menu",(33,darkLine,"darkPath"),(34,bladeWarning,"bladeWarning"));
+            Read("item",(11,dullBlade,"dullBlade"),(21,dullBlade,"dullInfo"),(25,dullBlade,"dullLore"));
             Read("item",(11,doomedKatana,"doomedKatana"),(21,doomedKatana,"doomedInfo"),(25,doomedKatana,"doomedLore"),(18,heraldBossName,"heraldBoss"));
         }
     }

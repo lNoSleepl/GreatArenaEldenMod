@@ -10,5 +10,9 @@
   "story.herald.win": {
     "start": 11100498,
     "count": 1
+  },
+  "story.armed": {
+    "start": 11100499,
+    "count": 1
   }
 }

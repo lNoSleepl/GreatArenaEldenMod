@@ -134,6 +134,14 @@ partial class Program
                 File.Exists(sb+"FXR/fxr_schema.json"),"Table effect and FXR schema");
             Check(!Script(hub).Events.Any(e=>e.ID==darkGraceEvent),"Black grace event collision");
         });
+        report.Inspect("Starting weapons and class attributes",()=>{
+            Row("EquipParamWeapon",2000000);
+            Row("SpEffectParam",310000);
+            for(int c=0;c<10;c++) Row("CharaInitParam",3000+c);
+            Check(!indexed["EquipParamWeapon"].Any(id=>id>=dullBlade && id<dullBlade+10000),"Dulled Blade ID range");
+            Check(!Table("ItemLotParam_map",reg).Rows.Any(x=>x.ID==legacyBladeLot),"Legacy blade award");
+            Check(FlagRegistry.Additional.Contains(armedKit) && armedKit==11100499,"Armed kit save flag");
+        });
         report.Inspect("Roundtable and prologue",()=>{
             var roundtable=Map(hub);
             foreach(var actor in Enumerable.Range(0,guardSlot+1).Select(Actor))

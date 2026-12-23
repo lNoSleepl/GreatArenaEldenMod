@@ -115,6 +115,18 @@
     "ru": "Арена пройдена. Следующая арена открыта!",
     "en": "Arena cleared. Next arena unlocked!"
   },
+  "dullBlade": {
+    "ru": "Затупленный клинок",
+    "en": "Dulled Blade"
+  },
+  "dullInfo": {
+    "ru": "Старый прямой меч с затупленной кромкой.",
+    "en": "An old straight sword with a dulled edge."
+  },
+  "dullLore": {
+    "ru": "На лезвии не осталось ни пяди без зазубрин.\n\nКто-то обмотал рукоять свежей кожей. Видно, верил, что меч ещё послужит.",
+    "en": "Not an inch of the blade is free of nicks.\n\nSomeone has wound fresh leather around the grip. They must have thought the sword had a few battles left in it."
+  },
   "doomedKatana": {
     "ru": "Катана обречённого",
     "en": "Katana of the Doomed"
