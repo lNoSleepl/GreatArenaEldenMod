@@ -1,41 +1,67 @@
 using SoulsFormats;
+using System.Numerics;
 using static System.Console;
 partial class Program
 {
     static void CheckBalcony(EMEVD script,MSBE map)
     {
-        var hall=map.Regions.Others.Single(x=>x.EntityID==lowerHall);
-        var box=(MSB.Shape.Box)hall.Shape;
-        bool Inside(System.Numerics.Vector3 p)
+        bool Inside(int id, Vector3 p)
         {
-            var d=p-hall.Position;
+            var r = map.Regions.Others.Single(x => x.EntityID == id);
+            var box = (MSB.Shape.Box)r.Shape;
+            var d = Vector3.Transform(p-r.Position, Matrix4x4.CreateRotationY(-r.Rotation.Y*MathF.PI/180));
             return Math.Abs(d.X)<=box.Width/2 && Math.Abs(d.Z)<=box.Depth/2 && d.Y>=0 && d.Y<=box.Height;
         }
+        var entry = script.Events.Single(e => e.ID == enterHub).Instructions;
+        var gate = map.Parts.Assets.Single(a => a.EntityID == balconyBarrier);
+        var guard = map.Parts.Enemies.Single(n => n.EntityID == balconyGuard);
+        var center = map.Parts.Assets.Single(a => a.EntityID == graceAsset).Position;
+        var spawn = map.Regions.GetEntries().Single(x => x.EntityID == tableSpawn);
+        var balcony = map.Regions.GetEntries().Single(x => x.EntityID == 11102620);
+        var outward = Vector3.Normalize(gate.Position-center);
+        var across = Vector3.Cross(Vector3.UnitY,outward);
+        Check(gate.ModelName=="AEG099_235" && (gate.MapStudioLayer & guard.MapStudioLayer & 1)!=0 && entry.Any(i=>i.Bank==2005 && i.ID==3 &&
+            Int(i.ArgData)==balconyBarrier && i.ArgData[4]==1),"Balcony barrier");
+        Check(Vector3.Dot(gate.Position-guard.Position,outward) is >.7f and <1.5f &&
+            Math.Abs(Vector3.Dot(guard.Position-center,across)) < .2f &&
+            entry.Any(i=>i.Bank==2004 && i.ID==15 && Int(i.ArgData)==balconyGuard && i.ArgData[4]==1),"Guard at entrance");
+        foreach (var actor in map.Parts.Enemies.Where(n=>n.EntityID>=balconyGuard && n.EntityID<=guide+1))
+        {
+            var forward = Vector3.Transform(-Vector3.UnitZ, Matrix4x4.CreateRotationY(actor.Rotation.Y*MathF.PI/180));
+            Check(Vector3.Dot(forward,Vector3.Normalize(center-actor.Position))>.999f &&
+                actor.CollisionPartName==guard.CollisionPartName, "Hub facing and floor "+actor.EntityID);
+            Check(!Inside(balconyLanding,actor.Position) && !Inside(lowerHall,actor.Position),"NPC inside recovery area");
+        }
+        foreach (float side in new[]{-3f,0,3f})
+        foreach (float height in new[]{0f,2f,4f})
+            Check(Inside(balconyLanding,gate.Position+outward+across*side+Vector3.UnitY*height),"Doorway bypass");
+        Check(Inside(balconyLanding,balcony.Position) && !Inside(balconyLanding,spawn.Position)
+            && !Inside(balconyLanding,center) && !Inside(lowerHall,spawn.Position) && !Inside(lowerHall,balcony.Position),"Hub recovery overlap");
         var pickup=map.Parts.Assets.Single(a=>a.Name=="AEG099_600_9000");
         Check(!map.Events.Treasures.Any(t=>t.ItemLotID==11100000 || t.TreasurePartName==pickup.Name),"Free Cipher Pata");
-        var spawn=map.Regions.GetEntries().Single(x=>x.EntityID==tableSpawn);
-        var balcony=map.Regions.Others.Single(x=>x.EntityID==portal);
-        Check(Inside(pickup.Position) && Inside(new(balcony.Position.X,-32.61f,balcony.Position.Z))
-            && map.Parts.Assets.Where(x=>x.EntityID is 11101670 or 11101671 or 11101620).All(x=>Inside(x.Position)),
+        Check(Inside(lowerHall,pickup.Position) && Inside(lowerHall,new(balcony.Position.X,-32.61f,balcony.Position.Z))
+            && map.Parts.Assets.Where(x=>x.EntityID is 11101670 or 11101671 or 11101620).All(x=>Inside(lowerHall,x.Position)),
             "Lower hall and side room coverage");
-        Check(!Inside(spawn.Position) && !Inside(balcony.Position) &&
-            map.Parts.Enemies.Where(x=>x.EntityID==graceActor || x.EntityID>=herald && x.EntityID<=herald+vendorCount)
-                .All(x=>!Inside(x.Position)), "Upper floor blocked");
-        var rescue=script.Events.Single(x=>x.ID==returnFromHall);
-        var code=rescue.Instructions;
-        Check(script.Events.Single(e=>e.ID==0).Instructions.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==returnFromHall)==1 &&
-            rescue.RestBehavior==EMEVD.Event.RestBehaviorType.Restart &&
-            code.Select(i=>(i.Bank,i.ID)).SequenceEqual(new[]{(2000,2),(3,2),(2004,74),(1001,0),(1000,4)}) &&
-            code[0].ArgData[0]==0 && code[1].ArgData[1]==1 && Int(code[1].ArgData,4)==10000 && Int(code[1].ArgData,8)==lowerHall &&
-            code[2].ArgData.Length==24 && Int(code[2].ArgData)==10000 && Int(code[2].ArgData,8)==tableSpawn &&
-            Int(code[2].ArgData,16)==herald && code[4].ArgData[0]==1,"Local repeatable balcony return");
-        WriteLine("VERIFIED lower hall recovery, upper floor, local warp and removed pickup.");
+        foreach(var (id,area) in new[]{(returnFromLanding,balconyLanding),(returnFromHall,lowerHall)})
+        {
+            var index=map.Regions.Others.Single(r=>r.EntityID==area).RegionID;
+            Check(map.Regions.GetEntries().Count(r=>r.RegionID==index)==1,"Duplicate recovery region");
+            var code=script.Events.Single(x=>x.ID==id).Instructions;
+            Check(code.Select(i=>(i.Bank,i.ID)).SequenceEqual(new[]{(2000,2),(3,2),(2004,42),(1001,0),(1000,4)}) &&
+                code[0].ArgData[0]==0 && code[1].ArgData[1]==1 && Int(code[1].ArgData,4)==10000 && Int(code[1].ArgData,8)==area &&
+                Int(code[2].ArgData)==10000 && code[2].ArgData[4]==1 && Int(code[2].ArgData,8)==tableSpawn &&
+                Int(code[2].ArgData,16)==balconyGuard && code[4].ArgData[0]==1,"Local recovery "+id);
+        }
+        Check(!script.Events.Any(e=>e.ID==11102492) && !map.Regions.GetEntries().Any(r=>r.EntityID==11102497)
+            && !script.Events.SelectMany(e=>e.Instructions).Any(i=>i.Bank==2003 && i.ID is 66 or 69 &&
+                Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Arena request outside dialogue");
+        WriteLine("VERIFIED table-facing NPCs, guard, balcony barrier and local recovery on both floors.");
     }
     static void CheckAfterRest(EMEVD script, MSBE map)
     {
         CheckBalcony(script,map);
         EMEVD.Event EventAt(long id) => script.Events.Single(e=>e.ID==id);
-        foreach(int id in new[]{enterHub,launchArena,balconyPortal,settleRun})
+        foreach(int id in new[]{enterHub,launchArena,returnFromHall,returnFromLanding,settleRun})
         {
             Check(EventAt(id).RestBehavior==EMEVD.Event.RestBehaviorType.Restart, "Rest handler "+id);
             Check(EventAt(0).Instructions.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==id)==1, "Hub initialization "+id);
@@ -44,7 +70,6 @@ partial class Program
         var route=EventAt(launchArena).Instructions;
         var hidden=map.Parts.Enemies.Where(n=>n.NPCParamID is >=88100000 and <88110000).Select(n=>(int)n.EntityID).ToArray();
         Check(hidden.Length==25 && route.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==hubReady),"Rest route");
-        Check(EventAt(balconyPortal).Instructions.Any(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Balcony confirmation");
         foreach(bool after in new[]{false,true})
         for(int mask=0;mask<8;mask++)
         {
@@ -71,6 +96,7 @@ partial class Program
                     if(op.Bank==2004 && op.ID==29)disabled[Int(a)]=a[4]==1;
                 }
                 Check(hidden.All(id=>!enabled[id] && disabled[id]),"Vanilla NPC after rest");
+                Check(enabled[balconyGuard] && !disabled[balconyGuard],"Missing guard after rest");
                 Check(enabled[herald]!=after && disabled[herald]==after && enabled[graceActor],"Herald or table after rest");
                 foreach(var id in new[]{guide,guide+1})
                     Check(enabled[id]==after && disabled[id]!=after,"Guide after rest");
@@ -138,6 +164,16 @@ partial class Program
                 && (float)row["baseHeightOffset"].Value == -0.5f && (int)row["allowAngle"].Value == 135,
                 "Roundtable prompt dimensions");
         }
+        var guard = a.Parts.Enemies.Single(x=>x.EntityID==balconyGuard);
+        var talkGuard = ESD.Read(es.Files.Single(x=>x.Name.EndsWith("t"+guard.TalkID+".esd")).Bytes);
+        var statesGuard = talkGuard.StateGroups[2147483644];
+        var warning = statesGuard[statesGuard[8].Conditions.Single().TargetState.Value];
+        var showWarning = warning.EntryCommands.Single();
+        Check(statesGuard[0].Conditions.Single().TargetState==8 && showWarning.CommandID==17 &&
+            Int(showWarning.Arguments[1],1)==msg+78 && warning.Conditions.Single().TargetState==24 &&
+            warning.Conditions.Single().Evaluator.SequenceEqual(Convert.FromHexString(dialogClosed)) &&
+            Int(talkGuard.StateGroups[2147483647][2].EntryCommands[0].Arguments[0],1)==button+guardSlot &&
+            (int)buttons.Rows.Single(r=>r.ID==button+guardSlot)["textId"].Value==msg+49,"Guard dialogue and prompt");
         var stock = Table("ShopLineupParam", reg2).Rows.Where(x => x.ID >= merchant && x.ID < merchant + vendorCount * shopRange).ToList();
         var traders = a.Parts.Enemies.Where(x => x.EntityID >= herald && x.EntityID <= herald + vendorCount).ToList();
         Check(traders.Select(x => x.CharaInitID).Distinct().Count() == 7 && traders.Select(x => x.TalkID).Distinct().Count() == 7, "Unique merchants");
@@ -148,8 +184,6 @@ partial class Program
             var delta = center - x.Position;
             Check(delta.Length() is >= 8f and <= 9.25f && MathF.Abs(delta.Y) < 0.1f, "Roundtable perimeter");
             Check(System.Numerics.Vector3.Distance(x.Position, arrival) >= 2f, "Blocked hub arrival");
-            float angle = x.Rotation.Y * MathF.PI / 180;
-            Check((MathF.Sin(angle) * delta.X + MathF.Cos(angle) * delta.Z) / delta.Length() > .99f, "NPC facing away from table");
         }
         foreach (var x in traders)
         foreach (var y in traders.Where(y => y.EntityID > x.EntityID))
@@ -248,7 +282,7 @@ partial class Program
         for(int other=1;other<stageCount;other++)
         for (int tier = 0; tier < stageCount; tier++)
         for (int w = 0; w <= 15; w++)
-        // -2 cancels, -1 simulates the old balcony shortcut.
+        // -2 cancels, -1 is an orphan confirmation without any NPC choice.
         for (int action = -2; action < stageCount; action++)
         {
             var flags = Enumerable.Range(unlocked, tier + 1).ToHashSet();
@@ -292,7 +326,7 @@ partial class Program
                 if (i.Bank == 2003 && i.ID == 14)
                     destination = Int(arg, 4);
             }
-            int selected = action == -1 && tier==0 ? 0 : action;
+            int selected = action;
             bool launch = selected >= 0 && selected <= tier;
             Check(flags.Contains(attempt) == launch && flags.Contains(singleArena) == launch, $"Mode choice={action} tier={tier} other={other} ash={ash}");
             Check(!flags.Any(x => x >= pickArena && x < singleArena) && !flags.Contains(yes), "Stale choice");
@@ -301,14 +335,13 @@ partial class Program
                 Check(flags.Contains(firstTier + selected) && flags.Contains(active + selected), "New run flags");
             Check(destination == (launch ? (ash && selected>0 ? ashPath[selected] : stages[selected]).Base + ArenaOffset.PlayerEntry : 0), "Dialog exit");
         }
-        Check(a.Regions.Others.Any(x => x.EntityID == portal), "Balcony");
         foreach (int flag in new[] { gear, smith, spiritsOpen })
         {
             Check(Built(stages[0].Map).Events.Single(x => x.ID == stages[0].Base + ArenaOffset.Battle).Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == flag), "Unlock");
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
         CheckMarket(stock);
-        WriteLine("VERIFIED 17920 hub paths, death reset, 9 NPCs, 6 shop ranges and spawn point.");
+        WriteLine("VERIFIED 17920 hub paths, death reset, 10 NPCs, 6 shop ranges and spawn point.");
     }
 
     static void CheckMarket(List<PARAM.Row> stock)

@@ -54,7 +54,7 @@ partial class Program
             prompt["baseHeightOffset"].Value = -0.5f;
             Set(prompt, "allowAngle", 135);
         }
-        for (int j = 0; j <= vendorCount + 2; j++)
+        for (int j = 0; j <= guardSlot; j++)
         {
             var b = CopyRow("ActionButtonParam", 6000, button + j);
             Set(b, "textId", msg + (j == 0 ? 0 : 40 + j));

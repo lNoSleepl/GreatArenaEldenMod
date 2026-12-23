@@ -69,7 +69,7 @@
       -21.96,
       -307.78
     ],
-    "rotation": 90
+    "rotation": null
   },
   "ash": {
     "source": 11100765,
@@ -78,6 +78,15 @@
       -21.96,
       -303.5
     ],
-    "rotation": 119
+    "rotation": null
+  },
+  "guard": {
+    "source": 11100780,
+    "position": [
+      -314.15,
+      -21.96,
+      -302.98
+    ],
+    "rotation": null
   }
 }

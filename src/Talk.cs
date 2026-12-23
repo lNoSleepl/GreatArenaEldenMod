@@ -114,13 +114,22 @@ partial class Program
         var source = archive.Files.Single(x => x.Name.Contains("600001110"));
         Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
         VictoryDialogue(source);
-        for (int j = -1; j < vendorCount+2; j++)
+        for (int j = -1; j < guardSlot; j++)
         {
             int tid = 690001110 + j * 1000000;
             var e = ESD.Read(source.Bytes);
             e.Name = "t" + tid;
             var machine = e.StateGroups[2147483644];
-            if (j == -1 || j>=vendorCount)
+            if (j + 1 == guardSlot)
+            {
+                // Native talk setup, one repeatable line, then close without a menu.
+                machine[8].Conditions = [new ESD.Condition(30, [0x41, 0xA1])];
+                machine.Add(30, new ESD.State {
+                    EntryCommands = [new ESD.CommandCall(1, 17, Number(7), Number(msg + 78), Number(1), Number(0), Number(1))],
+                    Conditions = [new ESD.Condition(24, Convert.FromHexString(dialogClosed))]
+                });
+            }
+            else if (j == -1 || j>=vendorCount)
                 GuideMenu(e,j==-1?-1:j-vendorCount);
             else
             {
@@ -137,7 +146,7 @@ partial class Program
         Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
         archive.Write(target + talkPath);
         var b = BND4.Read(target + talkPath);
-        foreach (var f in b.Files.TakeLast(vendorCount+2).Take(vendorCount))
+        foreach (var f in b.Files.TakeLast(guardSlot).Take(vendorCount))
         {
             var x = ESD.Read(f.Bytes).StateGroups[2147483644][9].EntryCommands.Single();
             if (x.CommandID != 22)
@@ -179,7 +188,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.29";
+    const string titleVersion = "Great Battle 0.29.1";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
@@ -220,6 +229,7 @@ partial class Program
                     Add(msg + 47, Text("memory",ru));
                     Add(msg + 48, Text("ash",ru));
                     Add(msg + 46, Text("merchant",ru));
+                    Add(msg + 49, Text("guard",ru));
                 }
                 if (id == 33)
                 {
@@ -229,6 +239,7 @@ partial class Program
                         Add(msg+74+i,ru? victoryLines[i].Ru : victoryLines[i].En);
                     for(int t=1;t<stageCount;t++)
                         Add(msg+80+t,ru?$"{t}. {ashPath[t].Ru} · 15 волн":$"{t}. {ashPath[t].En} · 15 waves");
+                    Add(msg + 78, Text("guardWarning",ru));
                     Add(msg + 40, Text("buy",ru));
                     Add(msg + 8, Text("highest",ru));
                 }
@@ -247,7 +258,6 @@ partial class Program
                     Add(msg + 64, Text("credits",ru));
                     Add(msg + 65, Text("end",ru));
                     Add(msg + 23, Text("clear",ru));
-                    Add(msg + 7, Text("depart",ru));
                     Add(msg + 20, Text("unlockBasic",ru));
                     Add(msg + 21, Text("unlockSmith",ru));
                     Add(msg + 22, Text("unlockAshes",ru));
@@ -283,11 +293,13 @@ partial class Program
             var check = BND4.Read(target + path);
             if (file == "menu")
             {
+                string ReadText(int fileId,int key) => FMG.Read(check.Files.Single(x=>x.ID==fileId).Bytes).Entries.Single(x=>x.ID==key).Text;
+                Check(ReadText(32,msg+49)==Text("guard",ru) && ReadText(33,msg+78)==Text("guardWarning",ru),"Guard localization "+path);
                 var lines = FMG.Read(check.Files.Single(x => x.ID == 200).Bytes).Entries;
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
             }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 660));
-            if (count != (file == "menu" ? 282 + heraldLines.Length + 3 + victoryLines.Length + lastStage * 16 : 24))
+            if (count != (file == "menu" ? 283 + heraldLines.Length + 3 + victoryLines.Length + lastStage * 16 : 24))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

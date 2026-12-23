@@ -105,8 +105,11 @@ partial class Program
         });
         report.Inspect("Roundtable and prologue",()=>{
             var roundtable=Map(hub);
-            foreach(var actor in Enumerable.Range(0,vendorCount+3).Select(Actor))
+            foreach(var actor in Enumerable.Range(0,guardSlot+1).Select(Actor))
                 Check(actor.Position.Length==3 && roundtable.Parts.Enemies.Count(e=>e.EntityID==actor.Source)==1,"Hub actor "+actor.Source);
+            Check(roundtable.Parts.Assets.Single(a=>a.EntityID==balconyBarrier).ModelName=="AEG099_235" &&
+                !roundtable.Parts.GetEntries().Any(p=>p.EntityID==balconyGuard) &&
+                !roundtable.Regions.GetEntries().Any(r=>r.EntityID is lowerHall or balconyLanding),"Balcony doorway and IDs");
             var water=Map(sea);
             Check(water.Parts.Enemies.Any(e=>e.EntityID==world.DuelAnchor) && water.Parts.Players.Any(e=>e.EntityID==world.DuelPlayer) &&
                 water.Regions.GetEntries().Any(e=>e.EntityID==world.DuelRegion),"Prologue spawn");

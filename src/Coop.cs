@@ -186,7 +186,6 @@ partial class Program
                 Share(i);
         }
         Prefix(settle, () => { HostOnly(); Wait(2.0f); });
-        Prefix(s.Events.Single(x => x.ID == balconyPortal), HostOnly);
         var lobby = s.Events.Single(x => x.ID == launchArena);
         foreach (var i in lobby.Instructions)
         {

@@ -15,25 +15,6 @@ partial class Program
         Stop();
     }
 
-    static void PlaceGuides(MSBE map)
-    {
-        for(int i=0;i<2;i++)
-        {
-            var npc=(MSBE.Part.Enemy)map.Parts.Enemies.Single(x=>x.EntityID==Actor(7+i).Source).DeepCopy();
-            var source=map.Parts.Enemies.Single(x=>x.EntityID==herald);
-            npc.EntityID=(uint)(guide+i);
-            npc.TalkID=696001110+i*1000000;
-            npc.Name="c0000_"+(9710+i);
-            npc.InstanceID=9710+i;
-            npc.Position=new Vector3(Actor(7+i).Position);
-            npc.Rotation=new(0,Actor(7+i).Rotation.Value,0);
-            npc.CollisionPartName=source.CollisionPartName;
-            npc.WalkRouteName=null;
-            npc.BackupEventAnimID=-1;
-            Array.Clear(npc.EntityGroupIDs);
-            map.Parts.Enemies.Add(npc);
-        }
-    }
     static void ShowGuides()
     {
         // Old saves visited only the first path. Never repeat this migration after an Ash clear.

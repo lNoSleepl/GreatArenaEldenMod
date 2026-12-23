@@ -16,7 +16,7 @@ internal static partial class HardcoreLauncher
 #else
     const string Mode = "Соло", FileName = "GBHC01.sl2", Profile = "Hardcore-Solo.me3", Package = "hardcore";
 #endif
-    const string Title = "Great Battle 0.29  |  ХАРДКОР  ·  " + Mode;
+    const string Title = "Great Battle 0.29.1  |  ХАРДКОР  ·  " + Mode;
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
     static int At(int index) { return 0x310 + index * (Slot + 16); }
     static void Require(bool ok, string reason) { if (!ok) throw new InvalidDataException(reason); }

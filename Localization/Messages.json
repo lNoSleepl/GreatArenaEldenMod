@@ -83,9 +83,13 @@
     "ru": "Арена пройдена. Возвращение в Круглый стол",
     "en": "Arena cleared. Returning to Roundtable Hold"
   },
-  "depart": {
-    "ru": "Переход через 3 секунды. Отойдите для отмены.",
-    "en": "Travel in 3 seconds. Step away to cancel."
+  "guard": {
+    "ru": "Страж балкона",
+    "en": "Balcony Guard"
+  },
+  "guardWarning": {
+    "ru": "Ты пока не готов к этому павший",
+    "en": "You are not ready for this yet, fallen one."
   },
   "unlockBasic": {
     "ru": "Открыты Оружейник, Наставник и Торговец",

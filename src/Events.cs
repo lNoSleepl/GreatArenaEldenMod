@@ -74,28 +74,38 @@ partial class Program
         if (back.Parts.Enemies.Count != a.Parts.Enemies.Count || !back.Parts.Enemies.Select(x => (x.EntityID, x.ModelName, x.NPCParamID, x.Position, x.CollisionPartName)).SequenceEqual(a.Parts.Enemies.Select(x => (x.EntityID, x.ModelName, x.NPCParamID, x.Position, x.CollisionPartName))))
             throw new Exception("Map " + m);
     }
-    // Native event selects the Roundtable prompt (6102/6103) instead of the small field grace.
-    static void BalconyReturn(MSBE map, EMEVD script)
+    static void SecureBalcony(MSBE map, EMEVD script)
     {
-        // The Cipher Pata pickup is a map treasure, independent of NPC drops.
+        // Keep the native invasion barrier in its doorway. Also recover players
+        // who loaded beyond it or downstairs in a save made before this patch.
         Check(map.Events.Treasures.RemoveAll(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000")==1,
             "Lower hall pickup");
-        var hall=(MSBE.Region.Other)map.Regions.Others.Single(r=>r.EntityID==regionTemplate).DeepCopy();
-        hall.Name="GreatBattle_LowerHall";
-        hall.EntityID=lowerHall;
-        hall.Position=new(-297f,-34f,-294f);
-        hall.Rotation=Vector3.Zero;
-        hall.Shape=new MSB.Shape.Box { Width=120f, Depth=120f, Height=8f };
-        map.Regions.Others.Add(hall);
+        var gate = map.Parts.Assets.Single(a => a.EntityID == balconyBarrier);
+        // Vanilla only loads this asset in the invasion layer (0x04).
+        gate.MapStudioLayer = map.Parts.Assets.Single(a => a.EntityID == graceAsset).MapStudioLayer;
+        void Recovery(int id, int eventId, string name, Vector3 position, float yaw, float width, float depth)
+        {
+            var area = (MSBE.Region.Other)map.Regions.Others.Single(r => r.EntityID == regionTemplate).DeepCopy();
+            area.Name = "GreatBattle_" + name;
+            area.EntityID = (uint)id;
+            area.RegionID = map.Regions.GetEntries().Max(r => r.RegionID) + 1;
+            area.Position = position;
+            area.Rotation = new(0, yaw, 0);
+            area.Shape = new MSB.Shape.Box { Width = width, Depth = depth, Height = 8f };
+            map.Regions.Others.Add(area);
 
-        // A local in-map warp also recovers a save loaded in a side room.
-        // Copy the herald's upper-floor collision without reloading the lobby.
-        New(script,returnFromHall,restartOnRest:true);
-        LocalEvent();
-        I(3,2,(sbyte)0,B(1),10000,lowerHall,1);
-        I(2004,74,10000,B(1),tableSpawn,-1,herald,B(0),B(1));
-        Wait(1.5f);
-        Stop(1);
+            New(script, eventId, restartOnRest: true);
+            LocalEvent();
+            I(3, 2, (sbyte)0, B(1), 10000, id, 1);
+            // Same in-map warp as native event 11100690. The guard is always
+            // on the table floor, including after the Herald leaves the hub.
+            I(2004, 42, 10000, B(1), tableSpawn, -1, balconyGuard);
+            Wait(1.0f);
+            Stop(1);
+        }
+        var outward = Vector3.Transform(Vector3.UnitZ, Matrix4x4.CreateRotationY(gate.Rotation.Y * MathF.PI / 180));
+        Recovery(balconyLanding, returnFromLanding, "Landing", gate.Position + outward * 7.25f - Vector3.UnitY * .5f, gate.Rotation.Y, 15, 14);
+        Recovery(lowerHall, returnFromHall, "LowerHall", new(-297f, -34f, -294f), 0, 120, 120);
     }
     static void Lobby()
     {
@@ -120,30 +130,26 @@ partial class Program
         HideVanillaActors();
         var hewg = s.Events.Single(x => x.ID == 11103700);
         Prefix(hewg, () => EndIf(smith, 0));
-        var back = (MSBE.Region.Other)a.Regions.Others.First(x => x.EntityID == regionTemplate).DeepCopy();
-        back.Name = "GreatBattle_Balcony";
-        back.EntityID = portal;
-        back.Position = new(-305.236f, -19.889f, -297.818f);
-        back.Shape = new MSB.Shape.Sphere(2.25f);
-        a.Regions.Others.Add(back);
-        // Keep the table, its chairs and the routes out of the hall clear.
         var table = a.Parts.Assets.Single(x => x.EntityID == graceAsset).Position;
-        for (int j = 0; j <= vendorCount; j++)
+        var floor = a.Parts.Enemies.Single(x => x.EntityID == graceActor).CollisionPartName;
+        for (int j = 0; j <= guardSlot; j++)
         {
-            var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == Actor(j).Source).DeepCopy();
-            npc.EntityID = (uint)(herald + j);
-            npc.Name = "c0000_" + (9700 + j);
-            npc.InstanceID = 9700 + j;
-            npc.Position = new Vector3(Actor(j).Position);
-            var inward = table - npc.Position;
-            npc.Rotation = new(0, MathF.Atan2(inward.X, inward.Z) * 180 / MathF.PI, 0);
+            var placement = Actor(j);
+            var npc = (MSBE.Part.Enemy)a.Parts.Enemies.Single(x => x.EntityID == placement.Source).DeepCopy();
+            npc.EntityID = (uint)(j == guardSlot ? balconyGuard : herald + j);
+            npc.InstanceID = (j <= vendorCount ? 9700 : 9703) + j;
+            npc.Name = "c0000_" + npc.InstanceID;
+            npc.Position = new Vector3(placement.Position);
+            // Characters face local -Z at yaw zero. Keep the arena convention separate.
+            var offset = npc.Position - table;
+            npc.Rotation = new(0, placement.Rotation ?? MathF.Atan2(offset.X, offset.Z) * 180 / MathF.PI, 0);
+            npc.CollisionPartName = floor;
             npc.TalkID = 689001110 + j * 1000000;
             npc.WalkRouteName = null;
             Array.Clear(npc.EntityGroupIDs);
             npc.BackupEventAnimID = -1;
             a.Parts.Enemies.Add(npc);
         }
-        PlaceGuides(a);
         foreach (var extra in inactive)
         {
             extra.TalkID = 0;
@@ -158,7 +164,7 @@ partial class Program
         }
         // Preconstructor 50 only covers loading. Grace restores map actors and
         // clears temporary flags, so restart both ends of the travel handshake.
-        BalconyReturn(a,s);
+        SecureBalcony(a,s);
         FinishOpening(s);
         New(s, enterHub, restartOnRest: true);
         HideVanillaActors();
@@ -183,6 +189,10 @@ partial class Program
         Flag(leaveCourt,0);
         Flag(courtReturn,0);
         ShowGuides();
+        I(2005, 3, balconyBarrier, B(1));
+        I(2004, 29, balconyGuard, B(0));
+        Enable(balconyGuard, 1);
+        I(2004, 15, balconyGuard, B(1));
         for (int j = 1; j <= vendorCount; j++)
         {
             int id = herald + j;
@@ -220,14 +230,6 @@ partial class Program
         New(s, settleRun, restartOnRest: true);
         Wait(1.1f);
         Settlement();
-        New(s, balconyPortal, restartOnRest: true);
-        I(3, 2, (sbyte)0, B(1), 10000, portal, 1);
-        EndIf(Top(1));
-        Msg(msg + 7);
-        Wait(3f);
-        I(1003, 201, B(1), B(0), 10000, portal, 1);
-        Flag(yes);
-        Stop();
         New(s, launchArena, restartOnRest: true);
         IfFlag(yes);
         IfFlag(hubReady);
@@ -251,9 +253,8 @@ partial class Program
             Flag(singleArena);
             Goto(t, pickArena + t);
         }
-        // The balcony only serves as a shortcut before the fork.
-        Goto(8,Top(1));
-        Flag(singleArena);
+        // A confirmation without an explicit menu selection cannot start a run.
+        Stop(1);
         for (int t = 0; t < stageCount; t++)
         {
             Label(t);

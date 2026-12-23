@@ -38,7 +38,8 @@ partial class Program
         var lobby = n.Events.Single(e => e.ID == launchArena);
         Inspect(lobby);
         Inspect(n.Events.Single(e => e.ID == settleRun));
-        Inspect(n.Events.Single(e => e.ID == balconyPortal));
+        Inspect(n.Events.Single(e => e.ID == returnFromLanding));
+        Inspect(n.Events.Single(e => e.ID == returnFromHall));
         Inspect(n.Events.Single(e => e.ID == enterHub));
         Inspect(Built(chapel).Events.Single(e => e.ID == 10012609));
         var param = SFUtil.DecryptERRegulation(target + "regulation.bin");

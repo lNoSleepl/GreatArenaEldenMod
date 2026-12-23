@@ -8,7 +8,7 @@ internal static class GamePaths
     internal static readonly World world=Content.Read<World>(Content.Game+"World");
     static readonly Dictionary<string,Placement> actors=Content.Read<Dictionary<string,Placement>>("Content/Story/Roundtable");
     internal static Placement Actor(int slot) => actors[slot switch {
-        0=>"herald", 7=>"memory", 8=>"ash", _=>catalog.Vendors[slot-1].Id
+        0=>"herald", 7=>"memory", 8=>"ash", 9=>"guard", _=>catalog.Vendors[slot-1].Id
     }];
     internal static string hub => world.Hub;
     internal static string sea => world.Sea;

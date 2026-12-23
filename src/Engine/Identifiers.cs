@@ -106,7 +106,11 @@ internal static class BattleIds
     public const int guide = 11100608;
     public const int tableGraceEvent = 11100790;
     public const int tableSpawn = 11102020;
-    public const int portal = 11102497;
+    public const int balconyGuard = 11100600;
+    public const int guardSlot = 9;
+    public const int balconyBarrier = 11101760;
+    public const int balconyLanding = 11102613;
+    public const int returnFromLanding = 11102614;
     public const int returnFromHall = 11102611;
     public const int lowerHall = 11102612;
     public const int tableGraceMode = 11102790;
@@ -122,7 +126,6 @@ internal static class BattleIds
     public const int traceHub = 11102487;
     public const int enterHub = 11102490;
     public const int launchArena = 11102491;
-    public const int balconyPortal = 11102492;
     public const int settleRun = 11102493;
     public const int hardWatch = 11102494;
     public const int lossWatch = 11102495;
