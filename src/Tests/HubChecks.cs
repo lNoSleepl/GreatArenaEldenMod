@@ -37,12 +37,22 @@ partial class Program
             Check(Inside(balconyLanding,gate.Position+outward+across*side+Vector3.UnitY*height),"Doorway bypass");
         Check(Inside(balconyLanding,balcony.Position) && !Inside(balconyLanding,spawn.Position)
             && !Inside(balconyLanding,center) && !Inside(lowerHall,spawn.Position) && !Inside(lowerHall,balcony.Position),"Hub recovery overlap");
-        var pickup=map.Parts.Assets.Single(a=>a.Name=="AEG099_600_9000");
-        Check(!map.Events.Treasures.Any(t=>t.ItemLotID==11100000) &&
-            map.Events.Treasures.Single(t=>t.TreasurePartName==pickup.Name).ItemLotID==doomedLot,"Secret pickup");
+        var treasure=map.Events.Treasures.Single(t=>t.ItemLotID==doomedLot);
+        var pickup=map.Parts.Assets.Single(a=>a.Name==treasure.TreasurePartName);
+        Check(!map.Events.Treasures.Any(t=>t.ItemLotID==11100000) && treasure.StartDisabled==0 &&
+            treasure.InChest==0 && treasure.ActionButtonID==-1 && pickup.ModelName=="AEG099_990" &&
+            pickup.GameEditionDisable==0 && pickup.MapStudioLayer==uint.MaxValue && pickup.EntityID==0 &&
+            pickup.PartNames.All(string.IsNullOrEmpty) && pickup.EntityGroupIDs.All(g=>g==0),"Unconditional floor pickup");
         var seal=map.Parts.Assets.Single(a=>a.EntityID==11101570);
+        var fog=map.Parts.Assets.Single(a=>a.EntityID==11101573);
+        // A clear rectangle inside the lower corridor's walkable polygon.
+        // Distance to the statue alone also admitted the wall on the hall side.
+        var local=Vector3.Transform(pickup.Position-seal.Position,Matrix4x4.CreateRotationY(MathF.PI/6));
+        var towardStairs=Vector3.Transform(Vector3.UnitZ,Matrix4x4.CreateRotationY(fog.Rotation.Y*MathF.PI/180));
+        Check(local.X is >=1.95f and <=2.50f && local.Z is >=-1.8f and <=-1.25f &&
+            pickup.Position.Y-fog.Position.Y is >0f and <.12f &&
+            Vector3.Dot(pickup.Position-fog.Position,towardStairs)>3f,"Katana on floor before closed first seal");
         Check(!Inside(lowerHall,pickup.Position) && !Inside(balconyLanding,pickup.Position)
-            && Vector3.Distance(pickup.Position,seal.Position) is >2 and <3 && pickup.Position.Y>seal.Position.Y
             && !Inside(lowerHall,seal.Position) && Inside(lowerHall,new(-315.052f,-31.579f,-262.887f))
             && Inside(lowerHall,new(balcony.Position.X,-32.61f,balcony.Position.Z))
             && Inside(lowerHall,map.Parts.Assets.Single(x=>x.EntityID==11101620).Position),
@@ -60,6 +70,7 @@ partial class Program
         Check(!script.Events.Any(e=>e.ID==11102492) && !map.Regions.GetEntries().Any(r=>r.EntityID==11102497)
             && !script.Events.SelectMany(e=>e.Instructions).Any(i=>i.Bank==2003 && i.ID is 66 or 69 &&
                 Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Arena request outside dialogue");
+        WriteLine("VERIFIED katana on the stair side of the first seal, no key required.");
         WriteLine("VERIFIED table-facing NPCs, guard, balcony barrier and local recovery on both floors.");
     }
     static void CheckAfterRest(EMEVD script, MSBE map)

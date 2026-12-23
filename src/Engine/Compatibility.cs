@@ -123,7 +123,14 @@ partial class Program
             Row("CharaInitParam",23180);
             var roundtable=Map(hub);
             Check(roundtable.Events.Treasures.Count(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000")==1 &&
-                roundtable.Parts.Assets.Count(a=>a.EntityID==11101570)==1,"Lower corridor pickup");
+                roundtable.Parts.Assets.Count(a=>a.EntityID==11101570)==1 &&
+                roundtable.Parts.Assets.Count(a=>a.EntityID==11101573)==1 &&
+                roundtable.Models.Assets.Any(m=>m.Name=="AEG099_990") &&
+                !roundtable.Parts.Assets.Any(a=>a.ModelName=="AEG099_990" && a.InstanceID==9700),"Lower corridor pickup");
+            var intro=Map(chapel);
+            Check(intro.Events.Treasures.Any(t=>t.TreasurePartName=="AEG099_990_9001" && t.ItemLotID==10010010) &&
+                intro.Parts.Assets.Any(a=>a.Name=="AEG099_990_9001" && a.ModelName=="AEG099_990" && a.EntityID==0),
+                "Floor pickup template");
             Check(!Script(hub).Events.Any(e=>e.ID==warningEvent),"Blade warning event collision");
         });
         report.Inspect("Roundtable glow and lighting",()=>{

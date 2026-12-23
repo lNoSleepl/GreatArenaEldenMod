@@ -46,12 +46,19 @@ partial class Program
 
     static void HideBlade(MSBE map,EMEVD script)
     {
-        // Reuse the pickup removed in 0.29.1 with an independent claim. The
-        // outer side of the first seal is accessible without a Stonesword Key.
+        // Keep the claim and warning on the original treasure. Use a floor
+        // marker with no corpse animation or dependency on the imp statue.
         var treasure=map.Events.Treasures.Single(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000");
-        var item=map.Parts.Assets.Single(x=>x.Name==treasure.TreasurePartName);
+        var item=(MSBE.Part.Asset)Map(chapel).Parts.Assets.Single(a=>a.Name=="AEG099_990_9001").DeepCopy();
+        item.InstanceID=9700;
+        item.Name="AEG099_990_9700";
+        item.EntityID=0;
         var seal=map.Parts.Assets.Single(x=>x.EntityID==11101570);
-        item.Position=seal.Position+Vector3.Transform(new Vector3(1.65f,.14f,2.05f),Matrix4x4.CreateRotationY(-MathF.PI/6));
+        // Centre of walkable face 57 in n11_10_00_00_017400, on the stairs side.
+        item.Position=seal.Position+Vector3.Transform(new Vector3(2.2f,.04f,-1.5f),Matrix4x4.CreateRotationY(-MathF.PI/6));
+        item.Rotation=new Vector3(0,-30,0);
+        map.Parts.Assets.Add(item);
+        treasure.TreasurePartName=item.Name;
         treasure.ItemLotID=doomedLot;
         New(script,warningEvent,restartOnRest:true);
         LocalEvent();
