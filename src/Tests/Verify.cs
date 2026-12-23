@@ -43,6 +43,8 @@ partial class Program
         Inspect(n.Events.Single(e => e.ID == enterHub));
         Inspect(Built(chapel).Events.Single(e => e.ID == 10012609));
         var param = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        Check(Table("TutorialParam",param).Rows.All(r=>Convert.ToInt32(r["triggerType"].Value)==0 &&
+            Convert.ToInt32(r["unlockEventFlagId"].Value)==FlagRegistry.Start("ui.tutorials")),"Base tutorial popups");
         var classes = Table("CharaInitParam", param).Rows.ToDictionary(x => x.ID);
         for (int id = 3000; id <= 3009; id++)
         {
@@ -55,6 +57,12 @@ partial class Program
         var npc = Table("NpcParam", param).Rows.ToDictionary(x => x.ID);
         var items = Table("ItemLotParam_map", param).Rows.ToDictionary(x => x.ID);
         Check(!items.ContainsKey(pumpkinLot) && relics.All(r=>!items.ContainsKey(r.LotId)),"Hardcore trophy in normal loot");
+        var repair=n.Events.Single(e=>e.ID==bellEvent);
+        Inspect(repair);
+        Check(Convert.ToInt32(items[lot+9001]["lotItemId01"].Value)==bellItem &&
+            repair.Instructions.Any(i=>i.Bank==3 && i.ID==16 && Int(i.ArgData,4)==bellItem) &&
+            Int(repair.Instructions.Single(i=>i.Bank==2003 && i.ID==4).ArgData)==lot+9001,"Missing bell repair");
+        var monuments=Table("BuddyStoneParam",param).Rows.ToDictionary(x=>x.ID);
         var mobs = 0;
         var bcount = 0;
         int scenarios = 0;
@@ -63,6 +71,15 @@ partial class Program
             var a = MSBE.Read(target + mapPath(d.Map));
             var s = Built(d.Map);
             var zero = s.Events.Single(e => e.ID == 0);
+            int stone=Stone(d), area=stone+2000;
+            int Binding(string key)=>Convert.ToInt32(monuments[stone][key].Value);
+            Check(Binding("talkChrEntityId")==stone && Binding("overwriteActivateRegionEntityId")==area &&
+                Binding("summonedEventFlagId")==area && Binding("eliminateTargetEntityId")==0 &&
+                a.Parts.Enemies.Single(x=>x.EntityID==stone).TalkID==2000 &&
+                a.Regions.Others.Single(x=>x.EntityID==area).Position==d.Start &&
+                !zero.Instructions.Any(i=>i.Bank==2004 && i.ID==5 && Int(i.ArgData)==stone && i.ArgData[4]==0) &&
+                n.Events.Single(e=>e.ID==enterHub).Instructions.Any(i=>i.Bank==2003 && i.ID==66 &&
+                    Int(i.ArgData,4)==area && i.ArgData[8]==0),"Spirit summon zone "+d.Id);
             Inspect(zero, zero.Instructions.FindIndex(i => i.Bank == 1014 && i.ID == 19) + 1);
             var e = s.Events.Single(x => x.ID == d.Base + ArenaOffset.Battle);
             Inspect(e);

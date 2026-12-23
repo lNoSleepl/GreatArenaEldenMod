@@ -290,6 +290,8 @@ partial class Program
         Label(8);
         Reset(pickArena, pickArena + lastStage);
         Stop(1);
+        SpiritBell(s);
+        SpiritReset(s);
         WriteMap(hub, a);
         WriteEvents(hub, s);
     }

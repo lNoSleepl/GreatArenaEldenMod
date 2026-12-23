@@ -19,3 +19,7 @@ optional = false
 [[natives]]
 path = "CoopLog.dll"
 optional = false
+
+[[natives]]
+path = "WaveDX.dll"
+optional = false

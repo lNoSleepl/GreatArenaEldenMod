@@ -234,7 +234,11 @@ partial class Program
         foreach (var id in allActors.Append(d.Base + ArenaOffset.PlayerEntry))
         if (all.Count(x => x == id) != 1)
             throw new Exception("Entity collision " + id);
+        // Add after vanilla suppression is calculated. Party maps inherit the same monument.
+        SpiritStone(a,d,Map(haligtree));
+        SpiritRow(d);
         WriteMap(d.Map, a);
+        AttachCounter(s,d,false);
         WriteEvents(d.Map, s);
     }
 }

@@ -20,6 +20,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 function Install-BattleNativeModules([string]$source,[string]$destination) {
     $expected = @{
+        'WaveDX.dll' = '9F9B2D21F1E8C44EBE6A760531A11FC5F8505C2FD036ABF607913BBFB952EDEF'
         'TitleBridge.dll' = '890E883903716BEFF7EF25BBFD885313202EDEB5893CEBDE71A52F08302A41D1'
         'CoopLog.dll' = '65C13D0F78A35A25F6D2C53BA301D067FAB13A5705076578784AD9B474817C9D'
     }

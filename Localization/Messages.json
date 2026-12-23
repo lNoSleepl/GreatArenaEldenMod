@@ -148,8 +148,8 @@
     "en": "You have set foot on a dark path. It will lead you into shadow."
   },
   "bladeWarning": {
-    "ru": "Использование этого оружия приведёт к потере человечности.\nПервый удар по врагу изменит твою судьбу.",
-    "en": "Using this weapon will cost you your humanity.\nThe first blow you land will change your fate."
+    "ru": "Первый удар этой катаной по врагу откроет тёмный путь.\nТы потеряешь человечность.",
+    "en": "Striking an enemy with this katana opens the dark path.\nYou will lose your humanity."
   },
   "noWaves": {
     "ru": "Ни одной волны не пройдено.",

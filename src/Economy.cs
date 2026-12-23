@@ -29,8 +29,19 @@ partial class Program
     }
     static Dictionary<int, Dictionary<int, string>> titles = new();
     static int[] counters = new int[vendorCount];
+    static void DisableBaseTutorials()
+    {
+        // This reserved flag is never enabled. Keep vanilla IDs and text intact.
+        int gate=FlagRegistry.Start("ui.tutorials");
+        foreach(var row in Tab("TutorialParam").Rows)
+        {
+            Set(row,"triggerType",0);
+            Set(row,"unlockEventFlagId",gate);
+        }
+    }
     static void Economy()
     {
+        DisableBaseTutorials();
         var it = BND4.Read(Get("msg/rusru/item.msgbnd.dcx"));
         foreach (var (typ, num) in new[] { (0, 11), (1, 12), (2, 13), (3, 10), (4, 35) })
         {

@@ -41,7 +41,10 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     $stamp = Join-Path $PSScriptRoot 'src\DeathCode.cs'
     $guard = Join-Path $PSScriptRoot 'BattleGuard.cs'
     $manifest = Join-Path $PSScriptRoot 'work\battle.files'
-    $files = @('CoopLog.dll','TitleBridge.dll','loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
+    $hud = Join-Path $OutDir 'WaveHud.exe'
+    & $csc /nologo /optimize+ /platform:x64 /target:winexe "/out:$hud" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll (Join-Path $PSScriptRoot 'src\Hud\WaveHud.cs')
+    if ($LASTEXITCODE -ne 0) {throw 'Wave HUD compilation failed'}
+    $files = @('WaveHud.exe','WaveDX.dll','CoopLog.dll','TitleBridge.dll','loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
         'GreatBattle.me3','GreatBattle-Coop.me3','Hardcore-Solo.me3','Hardcore-Party.me3')
     foreach ($folder in 'SeamlessCoop','HardcoreSeamless') {
         $files += "$folder\ersc.dll","$folder\crashpad\crashpad_handler.exe"

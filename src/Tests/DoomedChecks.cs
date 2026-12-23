@@ -13,7 +13,7 @@ partial class Program
         var blade=weapons.Rows.Single(x=>x.ID==doomedKatana);
         var passive=effects.Rows.Single(x=>x.ID==doomedHit);
         Check(V(blade,"attackBasePhysics")==100 && V(blade,"attackBaseMagic")==65 &&
-            V(blade,"properStrength")==11 && V(blade,"properAgility")==15 && V(blade,"properMagic")==12 &&
+            V(blade,"properStrength")==10 && V(blade,"properAgility")==10 && V(blade,"properMagic")==10 &&
             V(blade,"swordArtsParamId")==112 && V(weapons.Rows.Single(x=>x.ID==9000000),"swordArtsParamId")==114 &&
             V(blade,"reinforceTypeId")==2200 && V(blade,"materialSetId")==2200 &&
             V(blade,"equipModelId")==doomedModel && V(blade,"iconId")==doomedIcon &&
@@ -44,10 +44,11 @@ partial class Program
             }
             Check(enabled==(!clearedCourt && !owned),"Katana pickup availability");
         }
-        int index=warn.FindIndex(i=>i.Bank==2007 && i.ID==1 && Int(i.ArgData)==bladeWarning);
+        int index=warn.FindIndex(i=>i.Bank==2007 && i.ID==10 && Int(i.ArgData)==bladeWarning);
         Check(index>0 && warn.Take(index).Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==bladeTaken) &&
             warn.Take(index).Any(i=>i.Bank==1003 && i.ID==2 && Int(i.ArgData,4)==warned) &&
-            warn.Skip(index).Any(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==warned) &&
+            Int(warn[index].ArgData,4)==65537 && Int(warn[index].ArgData,16)==warned &&
+            warn.Skip(index).Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==warned) &&
             !lobby.Events.SelectMany(e=>e.Instructions).Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==darkPath),
             "Warning at pickup, no curse in hub");
         var court=stages[0];
@@ -63,7 +64,7 @@ partial class Program
             boss.ThinkParamID>=thinkBase && boss.CharaInitID==heraldKit && V(kit,"HpEstMax")==0 && V(kit,"equip_Wep_Right")==9000000 &&
             new[]{"npcPlayerFaceGenId","equip_Helm","equip_Armer","equip_Gaunt","equip_Leg"}.All(f=>V(kit,f)==V(speaker,f)) &&
             V(stats,"spEffectID3")==court.Scale && V(stats,"teamType")==6 && V(stats,"getSoul")==0 &&
-            V(stats,"hp")==V(rows.Single(r=>r.ID==last.NPCParamID),"hp"),"Hostile Herald identity and balance");
+            V(stats,"hp")==Math.Round(V(rows.Single(r=>r.ID==last.NPCParamID),"hp")*0.85m,MidpointRounding.AwayFromZero),"Hostile Herald identity and balance");
         foreach(var (t,d) in Battles())
         {
             var s=EMEVD.Read(root+evPath(d.Map));

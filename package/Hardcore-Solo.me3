@@ -12,3 +12,7 @@ path = "hardcore"
 [[natives]]
 path = "TitleBridge.dll"
 optional = false
+
+[[natives]]
+path = "WaveDX.dll"
+optional = false

@@ -22,5 +22,9 @@
   "story.malenia.fall": {
     "start": 11100517,
     "count": 1
+  },
+  "ui.tutorials": {
+    "start": 11100518,
+    "count": 1
   }
 }

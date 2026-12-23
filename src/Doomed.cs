@@ -22,7 +22,7 @@ partial class Program
         var weapon=CopyRow("EquipParamWeapon",9030000,doomedKatana);
         var uchi=Tab("EquipParamWeapon").Rows.Single(r=>r.ID==9000000);
         foreach(string key in new[]{"behaviorVariationId","spAtkcategory","weight",
-            "correctStrength","correctAgility","properStrength","properAgility","spEffectBehaviorId0",
+            "correctStrength","correctAgility","spEffectBehaviorId0",
             "weakA_DamageRate","weakB_DamageRate","spEffectMsgId0"})
             weapon[key].Value=uchi[key].Value;
         for(int n=0;n<=10;n++) Set(weapon,n==0?"originEquipWep":"originEquipWep"+n,doomedKatana);
@@ -32,7 +32,9 @@ partial class Program
         Set(weapon,"iconId",doomedIcon);
         Set(weapon,"attackBasePhysics",100);
         Set(weapon,"attackBaseMagic",65);
-        Set(weapon,"properMagic",12);
+        Set(weapon,"properStrength",10);
+        Set(weapon,"properAgility",10);
+        Set(weapon,"properMagic",10);
         BindTrophy(weapon);
         Set(weapon,"rarity",1);
         // Great Stars applies this slot to the attacker on contact. Strip the
@@ -71,9 +73,17 @@ partial class Program
         I(1003,1,B(1),B(1),B(0),bladeTaken);
         I(2005,4,bladePickup,B(1));
         IfFlag(bladeTaken);
-        Wait(1.5f);
-        I(2007,1,bladeWarning,(short)0,(short)6,0,5f);
-        Flag(warned);
+        ConfirmBladeWarning();
+    }
+    static void ConfirmBladeWarning()
+    {
+        Wait(2f);
+        // Require an explicit OK. Retry if the acquisition panel blocked the prompt.
+        I(2007,10,bladeWarning,(short)1,(short)1,0,100f,warned,0,0);
+        IfFlag(warned,1,-1);
+        I(1,0,(sbyte)-1,12f);
+        I(0,0,(sbyte)0,B(1),(sbyte)-1);
+        EndIf(warned,0,1);
         Save();
         Stop();
     }
@@ -131,10 +141,13 @@ partial class Program
         Set(row,"disableInitializeDead",0);
         Set(row,"spEffectID3",d.Scale);
         Set(row,"GameClearSpEffectID",-1);
-        // Match the actual opening boss budget, including current balance settings.
+        // Keep the hostile Herald at 85% of the opening boss HP.
         var last=map.Parts.Enemies.Single(x=>x.EntityID==d.Base+ArenaOffset.Actors+d.Waves.Sum(w=>w.Length)-1);
-        row["hp"].Value=Tab("NpcParam").Rows.Single(r=>r.ID==last.NPCParamID)["hp"].Value;
+        int bossHp=Convert.ToInt32(Tab("NpcParam").Rows.Single(r=>r.ID==last.NPCParamID)["hp"].Value);
+        Set(row,"hp",HeraldHp(bossHp));
     }
+
+    static int HeraldHp(int bossHp) => (bossHp*85+50)/100;
 
     static void CourtEnding()
     {

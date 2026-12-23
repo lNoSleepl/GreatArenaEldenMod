@@ -8,3 +8,7 @@ game = "eldenring"
 [[packages]]
 id = "great-battle"
 path = "mod"
+
+[[natives]]
+path = "WaveDX.dll"
+optional = false

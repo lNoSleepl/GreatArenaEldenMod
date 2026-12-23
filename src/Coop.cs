@@ -347,6 +347,7 @@ partial class Program
             ev.Instructions.Add(i);
         }
         Check(replaced == 15 && !inCombat, "Coop wave conversion");
+        AttachCounter(s,d,true);
         s.Write(party + evPath(d.Map));
     }
     static void BuildCoop()

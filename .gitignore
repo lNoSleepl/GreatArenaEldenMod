@@ -7,6 +7,7 @@
 *.dll
 !/native/TitleBridge.dll
 !/native/CoopLog.dll
+!/native/WaveDX.dll
 *.exe
 *.sl2*
 *.co2*

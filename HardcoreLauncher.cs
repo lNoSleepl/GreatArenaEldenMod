@@ -16,7 +16,7 @@ internal static partial class HardcoreLauncher
 #else
     const string Mode = "Соло", FileName = "GBHC01.sl2", Profile = "Hardcore-Solo.me3", Package = "hardcore";
 #endif
-    const string Title = "Great Battle 0.32.5  |  ХАРДКОР  ·  " + Mode;
+    const string Title = "Great Battle 0.33  |  ХАРДКОР  ·  " + Mode;
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
     static int At(int index) { return 0x310 + index * (Slot + 16); }
     static void Require(bool ok, string reason) { if (!ok) throw new InvalidDataException(reason); }
@@ -214,6 +214,8 @@ internal static partial class HardcoreLauncher
                     Thread.Sleep(500);
                 }
                 Require(IsRunning(),"Elden Ring не запустился. Проверьте Steam.");
+                try { Process.Start(new ProcessStartInfo(Path.GetFullPath("WaveHud.exe")) { UseShellExecute=false }); }
+                catch(System.ComponentModel.Win32Exception) { BattleGuard.Log("wave-hud-unavailable"); }
                 try { WatchTitle(account,save); }
                 catch(Exception ex) {
                     BattleGuard.Log("title-fallback");
