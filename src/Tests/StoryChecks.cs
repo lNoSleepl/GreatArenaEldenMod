@@ -19,8 +19,8 @@ partial class Program
         foreach(var i in events.SelectMany(x=>x.Instructions))
         {
             if(i.Bank==2003 && i.ID is 66 or 69)
-                Check(Int(i.ArgData,4)==triumphed,"Unexpected duel flag");
-            Check(!(i.Bank==2003 && i.ID is 4 or 16 or 28 or 36),"Arena reward or game ending in prologue");
+                Check(new[]{triumphed,60000,fellToMalenia}.Contains(Int(i.ArgData,4)),"Unexpected duel flag");
+            Check(!(i.Bank==2003 && i.ID is 4 or 16 or 28 or 36) || (i.ID==4 && Int(i.ArgData)==2000),"Arena reward or game ending in prologue");
         }
         var main=events.Single(e=>e.ID==duelEvent).Instructions;
         Check(main.Where(i=>i.Bank==2007 && i.ID==4).Select(i=>Int(i.ArgData)).SequenceEqual(Enumerable.Range(msg+60,6)),"Story and credits");
@@ -49,10 +49,25 @@ partial class Program
         var award=Table("ItemLotParam_map",archive).Rows.Single(x=>x.ID==legacyBladeLot);
         Check(V(award,"lotItemId01")==dullBlade && V(award,"lotItemCategory01")==2 && V(award,"lotItemNum01")==1 &&
             V(award,"lotItemBasePoint01")==1000,"Legacy blade award");
-        var marker=intro.FindIndex(i=>i.Bank==3 && i.ID==16 && Int(i.ArgData,4)==dullBlade);
-        Check(marker>0 && intro[marker+1].Bank==1000 && intro[marker+1].ID==1 && intro[marker+1].ArgData[1]==0 &&
-            intro[marker+2].Bank==2003 && intro[marker+2].ID==66 && Int(intro[marker+2].ArgData,4)==armedKit,
-            "Bind blade ownership before prologue");
+        var flask=main.FindIndex(i=>i.Bank==2003 && i.ID==4 && Int(i.ArgData)==2000);
+        var refill=main.FindIndex(i=>i.Bank==2004 && i.ID==8 && Int(i.ArgData,4)==duelRecovery);
+        var start=main.FindIndex(i=>i.Bank==2004 && i.ID==1 && Int(i.ArgData)==blade);
+        var heal=effects.Rows.Single(r=>r.ID==duelRecovery);
+        Check(V(heal,"changeHpRate")==-100 && V(heal,"changeMpRate")==-100 && V(heal,"effectEndurance")==0 &&
+            flask>0 && main[flask-1].Bank==1003 && main[flask-1].ID==1 && main[flask-1].ArgData[0]==2 &&
+            main[flask-1].ArgData[1]==1 && Int(main[flask-1].ArgData,4)==60000 && Int(main[flask+1].ArgData,4)==60000 &&
+            refill>flask && refill<start && main[refill-1].Bank==1001 && BitConverter.ToSingle(main[refill-1].ArgData)>0,
+            "Flasks and full recovery before Malenia attacks");
+        var drops=Table("ItemLotParam_map",archive);
+        foreach(var (id,item,count) in new[]{(2000,1001,3),(2001,1051,1)})
+        {
+            var row=drops.Rows.Single(x=>x.ID==id);
+            Check(V(row,"lotItemId01")==item && V(row,"lotItemNum01")==count && V(row,"getItemFlagId")==60000,"Flask lot");
+        }
+        var death=events.Single(e=>e.ID==duelEvent+1).Instructions;
+        int fall=death.FindIndex(i=>i.Bank==4 && i.ID==0 && Int(i.ArgData,4)==10000);
+        Check(fall>0 && death.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==fellToMalenia && i.ArgData[8]==1)>fall,
+            "Death receipt after player death");
         foreach(var i in cleanup.Concat(intro))
             Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var lengths) && lengths.Contains(i.ArgData.Length),
                 "Prologue layout "+i.Bank+"/"+i.ID);
@@ -63,12 +78,10 @@ partial class Program
             var bonus=effects.Rows.Single(x=>x.ID==classBuff+c);
             var kit=Kit(orig);
             var equipped=Kit(current);
-            Check(V(current,"soulLv")==1 && equipped.Single(x=>x.id==dullBlade)==(0,dullBlade,1) &&
-                (V(current,"equip_Subwep_Right")==dullBlade || V(current,"equip_Subwep_Right3")==dullBlade),
-                "One permanent sword in a spare right-hand slot "+c);
+            Check(V(current,"soulLv")==1 && !equipped.Any(x=>x.id==dullBlade),"No sword before defeat");
             var expected=kit.Select(x=>x.type==0 && x.id<50000000 && V(weapons[x.id],"weaponCategory")!=12
                 ? (x.type,x.id+10,x.count) : x).ToArray();
-            Check(equipped.Where(x=>x.id!=dullBlade).SequenceEqual(expected),"Upgrade weapons only "+c);
+            Check(equipped.SequenceEqual(expected),"Upgrade weapons only "+c);
             int primary=V(orig,"equip_Wep_Right");
             Check(V(current,"equip_Wep_Right")==primary+10 &&
                 intro.Where(i=>i.Bank==3 && i.ID==4 && (sbyte)i.ArgData[0]==-1-c)
@@ -77,30 +90,41 @@ partial class Program
                 Check(V(current,"base"+baseAttributes[j])==10 &&
                     3*V(orig,"base"+baseAttributes[j])==10+V(bonus,"add"+modifiers[j]+"Status"),"Triple class stat "+c);
             Check(main.Count(i=>i.Bank==2004 && i.ID==8 && Int(i.ArgData,4)==classBuff+c)==1,"Duel bonus "+c);
+            int marker=intro.FindIndex(i=>i.Bank==3 && i.ID==4 && i.ArgData[0]==11 && Int(i.ArgData,4)==primary+10);
+            Check(marker>0 && intro[marker+1].ArgData[1]==0 && Int(intro[marker+2].ArgData,4)==armedKit &&
+                main.FindIndex(i=>i.Bank==2004 && i.ID==8 && Int(i.ArgData,4)==classBuff+c)<refill,"Kit and refill order");
             foreach(bool armed in new[]{false,true})
+            foreach(bool fallen in new[]{false,true})
+            foreach(bool victory in new[]{false,true})
+            foreach(bool owned in new[]{false,true})
             {
+                var flags=new HashSet<int>{originFlag+c,duel};
+                if(armed) flags.Add(armedKit);
+                if(fallen) flags.Add(fellToMalenia);
+                if(victory) flags.Add(triumphed);
                 var removed=new List<(int,int,int)>();
                 var stripped=new List<int>();
                 var gifts=new List<int>();
                 for(int j=0;j<cleanup.Count;j++)
                 {
                     var i=cleanup[j];
-                    if((i.Bank==1003 && i.ID==101 && Int(i.ArgData,4)==armedKit && armed==(i.ArgData[1]==1)) ||
+                    if((i.Bank==1003 && i.ID==101 && flags.Contains(Int(i.ArgData,4))==(i.ArgData[1]==1)) ||
                         (i.Bank==1000 && i.ID==103))
                     {
                         j=cleanup.FindIndex(j+1,x=>x.Bank==1014 && x.ID==i.ArgData[0]);
                         Check(j>=0,"Missing cleanup label");
                     }
                     if(i.Bank==1003 && i.ID==1 && Int(i.ArgData,4)!=originFlag+c) j+=i.ArgData[0];
+                    if(i.Bank==1000 && i.ID==1 && owned==(i.ArgData[1]==1)) j+=i.ArgData[0];
                     if(i.Bank==2004 && i.ID==21) stripped.Add(Int(i.ArgData,4));
                     if(i.Bank==2003 && i.ID==24) removed.Add((i.ArgData[0],Int(i.ArgData,4),Int(i.ArgData,8)));
                     if(i.Bank==2003 && i.ID==4) gifts.Add(Int(i.ArgData));
                 }
                 Check((armed?expected:kit).SequenceEqual(removed) && stripped.SequenceEqual(new[]{classBuff+c}) &&
-                    gifts.SequenceEqual(armed?Array.Empty<int>():new[]{legacyBladeLot}),"Prologue cleanup "+c+" armed="+armed);
+                    gifts.SequenceEqual(fallen && !victory && !owned?new[]{legacyBladeLot}:Array.Empty<int>()),"Prologue cleanup "+c+" armed="+armed);
             }
         }
-        Console.WriteLine("VERIFIED 10 classes, triple attributes, +10 weapons, one Dulled Blade and legacy cleanup "+root);
+        Console.WriteLine("VERIFIED 10 classes, triple attributes, +10 weapons, full HP/FP, flasks, defeat-only sword and legacy cleanup "+root);
         Console.WriteLine("VERIFIED sea prologue, two phases, 10 class kits, reset, protected death and credits "+root);
     }
 }

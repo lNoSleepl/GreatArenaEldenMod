@@ -144,6 +144,8 @@ partial class Program
         report.Inspect("Starting weapons and class attributes",()=>{
             Row("EquipParamWeapon",2000000);
             Row("SpEffectParam",310000);
+            Row("SpEffectParam",duelRecovery);
+            Check(FlagRegistry.Additional.Contains(fellToMalenia),"Prologue death flag");
             for(int c=0;c<10;c++) Row("CharaInitParam",3000+c);
             Check(!indexed["EquipParamWeapon"].Any(id=>id>=dullBlade && id<dullBlade+10000),"Dulled Blade ID range");
             Check(!Table("ItemLotParam_map",reg).Rows.Any(x=>x.ID==legacyBladeLot),"Legacy blade award");

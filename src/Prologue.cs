@@ -4,6 +4,8 @@ partial class Program
     static readonly string[] baseAttributes={"Vit","Wil","End","Str","Dex","Mag","Fai","Luc"};
     static readonly string[] modifiers={"LifeForce","Willpower","Endure","Strength","Dexterity","Magic","Faith","Luck"};
     const int dullBlade=2290000, legacyBladeLot=8989400;
+    const int duelRecovery=110;
+    static int fellToMalenia=>FlagRegistry.Start("story.malenia.fall");
     static int armedKit=>FlagRegistry.Start("story.armed");
     static readonly List<(int type,int id,int count)[]> kits=new(), legacyKits=new();
 
@@ -67,12 +69,7 @@ partial class Program
                     "Unsupported prologue weapon "+id);
                 Set(r,cell.Def.InternalName,id+10);
             }
-            // Record only the temporary equipment, then equip the permanent blade
-            // in the first spare right-hand slot. Keep the selected class weapon active.
             kits.Add(Kit(r));
-            string spare=Convert.ToInt32(r["equip_Subwep_Right"].Value)<0?"equip_Subwep_Right":"equip_Subwep_Right3";
-            Check(Convert.ToInt32(r[spare].Value)<0,"No free right hand slot");
-            Set(r,spare,dullBlade);
             // Triple the original class stats only in the duel. Keep level 1 and
             // the permanent 10-point baseline on creation and after either ending.
             var buff=CopyRow("SpEffectParam",310000,classBuff+i);
@@ -104,10 +101,7 @@ partial class Program
         // The vanilla 104 handshake goes directly to the Roundtable. Instead,
         // bind the new hero to a kit before warping, even if it is later dropped.
         Goto(10,duel);
-        // Saves already in the chapel or at sea may still have the pre-0.32 kit.
-        I(3,16,(sbyte)11,B(0),dullBlade,B(1));
-        I(1000,1,B(1),B(0),(sbyte)11);
-        Flag(armedKit);
+        // Recognise the temporary +10 loadout independently of the post-duel sword.
         for(int i=0;i<10;i++)
         {
             int weapon=Convert.ToInt32(Tab("CharaInitParam").Rows.Single(x=>x.ID==3000+i)["equip_Wep_Right"].Value);
@@ -123,6 +117,10 @@ partial class Program
         for(int i=0;i<10;i++)
         {
             Label(i);
+            int primary=Convert.ToInt32(Tab("CharaInitParam").Rows.Single(x=>x.ID==3000+i)["equip_Wep_Right"].Value);
+            I(3,4,(sbyte)11,B(0),primary,B(1));
+            I(1000,1,B(1),B(0),(sbyte)11);
+            Flag(armedKit);
             Flag(originFlag+i);
             Jump(10);
         }
@@ -157,8 +155,15 @@ partial class Program
         Jump(1);
         Label(0);
         RemoveKit(legacyKits);
-        Give(legacyBladeLot);
         Label(1);
+        Goto(2,triumphed);
+        Goto(2,fellToMalenia,0);
+        // Earlier builds equipped the blade during character creation.
+        I(3,16,(sbyte)11,B(0),dullBlade,B(1));
+        I(1000,1,B(1),B(1),(sbyte)11);
+        Give(legacyBladeLot);
+        Label(2);
+        Flag(fellToMalenia,0);
         Flag(armedKit,0);
         Reset(originFlag,originFlag+9);
         Flag(duel,0);
@@ -234,6 +239,11 @@ partial class Program
         LocalEvent();
         I(2003,23,tableSpawn);
         Goto(0,triumphed);
+        Flag(fellToMalenia,0);
+        // Lot 2000 includes both colours. Share the vanilla receipt with settlement.
+        I(1003,1,B(2),B(1),B(0),60000);
+        Give(2000);
+        Flag(60000);
         Enable(blade,1);
         I(2004,39,blade,B(1));
         I(2004,12,blade,B(1));
@@ -243,7 +253,9 @@ partial class Program
             SkipOff(originFlag+i,1);
             I(2004,8,10000,classBuff+i);
         }
+        // Let the class effect update both maxima before the instantaneous refill.
         Wait(1.2f);
+        I(2004,8,10000,duelRecovery);
         Msg(msg+60);
         Wait(4.5f);
         Alive();
@@ -270,6 +282,8 @@ partial class Program
         LocalEvent();
         EndIf(triumphed);
         I(4,0,(sbyte)0,10000,B(1),(sbyte)0,1f);
+        EndIf(triumphed);
+        Flag(fellToMalenia);
         // Normal respawn handles the transition. No arena death, retirement,
         // fall proof or wave settlement is emitted by this map.
         I(2003,23,tableSpawn);

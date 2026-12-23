@@ -18,5 +18,9 @@
   "rewards.seed": {
     "start": 11100516,
     "count": 1
+  },
+  "story.malenia.fall": {
+    "start": 11100517,
+    "count": 1
   }
 }
