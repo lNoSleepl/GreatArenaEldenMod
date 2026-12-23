@@ -100,7 +100,7 @@ partial class Program
                 AddActor(slot, substitute, Alternative(d,w,v), 50 + 2 * (w-1) + v);
                 return string.Join(" + ", group.Select((c,j) => pool[j == slot ? substitute : c].Ru));
             }
-            groups.Add(ids.ToArray());
+            groups.Add(SoloRoster(d,w,ids.ToArray()));
             if (d.AshTier==0) MakeLot(t, w, PartialLot(t, w));
             if (d.AshTier==0 && w == 15)
                 MakeLot(t, w, PriorLot(t));

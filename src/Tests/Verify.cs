@@ -87,7 +87,9 @@ partial class Program
                 Check(zero.Instructions.Count(i => i.Bank == 2000 && i.ID == 0 && Int(i.ArgData, 4) == move.ID) == 1, "Position event");
                 Check(e.Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == spawnSignal + w - 1), "Trigger");
                 var group = move.Instructions.Where(i => i.Bank == 2004 && i.ID == 5 && i.ArgData[4] == 1).Select(i => Int(i.ArgData)).ToArray();
-                Check(group.Length == d.Waves[w - 1].Length + (w % 5 == 0 ? 0 : 2), "Group size");
+                if (SoloDuel(d,w))
+                    Check(group.SequenceEqual(new[] { d.Base + ArenaOffset.Actors }), "Solo opening fighter");
+                else Check(group.Length == d.Waves[w - 1].Length + (w % 5 == 0 ? 0 : 2), "Group size");
                 if (w % 5 != 0)
                 {
                     var swap = d.Variants[w-1].Choices;
@@ -108,7 +110,7 @@ partial class Program
                 ValidateMoves(a, move, d, w, group);
             }
             var ids = seq.ToArray();
-            Check(ids.Distinct().Count() == d.Waves.Sum(x => x.Length) + 24, "Duplicates");
+            Check(ids.Distinct().Count() == d.Waves.Sum(x => x.Length) + 24 - (SoloDuel(d,1) ? 3 : 0), "Duplicates");
             foreach (int id in ids)
             {
                 var m = a.Parts.Enemies.Single(x => x.EntityID == id);
@@ -158,14 +160,14 @@ partial class Program
                             {
                                 int wave = flag - spawnSignal + 1;
                                 if (wave % 5 != 0) flags.Add(Choice(wave) + pick);
-                                spawned = d.Waves[wave - 1].Length;
+                                spawned = SoloDuel(d,wave) ? 1 : d.Waves[wave - 1].Length;
                             }
                             if (flag >= lastWave && flag < lastWave + 15 && arg[8] == 1)
                             {
                                 int key = PartialLot(t, flag - lastWave + 1);
                                 Check(items.ContainsKey(key), "Reward lot");
                                 int w = from + got.Count + 1;
-                                var expected = Selected(d,w,w % 5 == 0 ? 0 : pick);
+                                var expected = SoloRoster(d,w,Selected(d,w,w % 5 == 0 ? 0 : pick));
                                 Check(spawned == guards.Count && guards.SequenceEqual(expected) && awake.SequenceEqual(expected), "Wave activation and kill gate");
                                 got.Add(key);
                                 spawned = 0; guards.Clear(); awake.Clear();

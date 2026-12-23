@@ -12,6 +12,15 @@ partial class Program
         if (option > 0) ids[Slot(d,w)] = Alternative(d,w,option);
         return ids;
     }
+    // The Colosseum opener can strand the second solo fighter. Keep the full
+    // map roster for co-op, but spawn and track only the lead fighter in solo.
+    static bool SoloDuel(Arena d, int w) => d.Id == "limgrave_colosseum" && w == 1;
+    static int[] SoloRoster(Arena d, int w, int[] ids)
+    {
+        if (!SoloDuel(d,w)) return ids;
+        Check(Slot(d,w) == 1 && ids.Length == 2, "Colosseum opening lineup");
+        return new[] { ids[0] };
+    }
     static void ChooseRoster(int w, bool online)
     {
         if (w % 5 == 0) return;

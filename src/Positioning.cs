@@ -36,7 +36,7 @@ partial class Program
     {
         New(s, d.Base + ArenaOffset.Position + w, false);
         IfFlag(spawnSignal + w - 1);
-        ChooseRoster(w, false);
+        if (!SoloDuel(d,w)) ChooseRoster(w, false);
         Reset(randomSlot, randomSlot + 7);
         I(2003, 17, randomSlot, randomSlot + 7, B(1));
         ForRoster(d, w, group, (id, _) => Enable(id, 1));

@@ -193,7 +193,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.32.2";
+    const string titleVersion = "Great Battle 0.32.3";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })

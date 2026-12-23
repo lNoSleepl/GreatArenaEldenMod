@@ -15,12 +15,12 @@ partial class Program
         var rand = ins.Single(i => i.Bank == 2003 && i.ID == 17 && Int(i.ArgData) == randomSlot).ArgData;
         Check(Int(rand) == randomSlot && Int(rand, 4) == randomSlot + 7 && rand[8] == 1, "Random range");
         var variants = new HashSet<int>();
-        Check(ins.Count(i => i.Bank == 2003 && i.ID == 17) == (wave % 5 == 0 ? 1 : 2), "Roster RNG count");
+        Check(ins.Count(i => i.Bank == 2003 && i.ID == 17) == (wave % 5 == 0 || SoloDuel(d,wave) ? 1 : 2), "Roster RNG count");
         for (int pick = 0; pick < (wave % 5 == 0 ? 1 : 3); pick++)
         for (int slot = 0; slot < 8; slot++)
         for (int mask = 0; mask < (1 << group.Length); mask++)
         {
-            group = Selected(d,wave,pick);
+            group = SoloRoster(d,wave,Selected(d,wave,pick));
             var enabled = new List<int>();
             var positions = new Dictionary<int, int>();
             int index = 0;

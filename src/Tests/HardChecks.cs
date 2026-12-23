@@ -108,6 +108,19 @@ partial class Program
                 if(online) CheckArrival(arena,MSBE.Read(root+mapPath(d.Map)),t,d,true);
                 CheckRelicEvents(arena,d.Base);
                 var fight=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Battle);
+                if (!online && d.Id == "limgrave_colosseum")
+                {
+                    var opening = arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Position + 1);
+                    int lead = d.Base + ArenaOffset.Actors;
+                    var enabled = opening.Instructions.Where(i=>i.Bank==2004 && i.ID==5 && i.ArgData[4]==1);
+                    Check(enabled.Select(i=>Int(i.ArgData)).SequenceEqual(new[]{lead}), "HC Colosseum solo spawn");
+                    var code = fight.Instructions;
+                    int done = code.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==cleared && i.ArgData[8]==1);
+                    int next = code.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==spawnSignal+1 && i.ArgData[8]==1);
+                    Check(done>0 && next>done, "HC Colosseum wave two signal");
+                    var deaths = code.Take(done).Where(i=>i.Bank==4 && i.ID==0 && Int(i.ArgData,4)!=10000);
+                    Check(deaths.Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{lead}), "HC Colosseum solo kill gate");
+                }
                 Check(fight.Instructions.Where(i=>i.Bank==2003 && i.ID==14).Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{homePlayer}),"Hardcore inter-arena warp");
                 var deathEvent=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Watch);
                 Check(deathEvent.Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==(online?lastStand:retired)),"HC defeat watcher");
