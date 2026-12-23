@@ -36,10 +36,10 @@ partial class Program
         var originalBrains = Table("NpcThinkParam", orig);
         int val(PARAM.Row r, string key) => Convert.ToInt32(r[key].Value);
         var totals = new int[stageCount,15];
+        var ashTotals = new int[stageCount,15];
         var report = new List<string> { "Арена;Волна;Противник;ID;HP до +15%;Итоговое HP;Профиль ИИ;Код;NpcParam;Модель;Карта источника;Исходный ИИ;Этап" };
-        for (int t = 0; t < stageCount; t++)
+        foreach (var (t,d) in Battles())
         {
-            var d = stages[t];
             var a = MSBE.Read(target + mapPath(d.Map));
             int seq = 0;
             for (int w = 1; w <= 15; w++)
@@ -51,7 +51,7 @@ partial class Program
                 var u = pool[c];
                 Check(m.ThinkParamID >= thinkBase && val(brain, "nose_dist") == 600 && val(brain, "BattleStartDist") == 600 && val(brain, "eye_angY") == 180 && val(brain, "backhomeDist") == 900, "Aggro " + m.EntityID);
                 double scale = new[] { 0.70, 0.88, 1, 1.15, 1.33, 1.52, 1.67, 1.82 }[t] * (1.0 + (w - 1) * 0.015) * (w == 15 ? 1.75 : w % 5 == 0 ? 1.38 : 1);
-                double share = WaveShare(t, w, c, id => val(npc[id], "hp"));
+                double share = WaveShare(d,t, w, c, id => val(npc[id], "hp"));
                 int beforeBonus = (int)Math.Round(Math.Max(45, Math.Round(share * scale)) * (w % 5 == 0 ? 1.12 : 1.15));
                 int finalHp = val(npc[m.NPCParamID], "hp");
                 int previous = (int)Math.Round(beforeBonus * 1.15, MidpointRounding.AwayFromZero);
@@ -59,19 +59,22 @@ partial class Program
                 Check(finalHp == expected, "HP " + m.EntityID);
                 if (t == 0 && w <= 5)
                     Check(finalHp == new[] { 26, 46, 52, 62, 290 }[w-1], "Opening balance " + w);
-                if (t == 1 && w == 5) Check(c == "W" && finalHp == 664, "White wolf HP");
-                totals[t,w - 1] += finalHp;
+                if (d.AshTier==0 && t == 1 && w == 5) Check(c == "W" && finalHp == 664, "White wolf HP");
+                if (d.AshTier==0) totals[t,w - 1] += finalHp; else ashTotals[t,w-1]+=finalHp;
                 Check(m.ModelName == $"c{u.Param / 10000:D4}" && originalBrains.Rows.Any(row => row.ID == u.Think), $"Actor {c}");
-                report.Add($"{t + 1};{w};{u.Ru};{m.EntityID};{beforeBonus};{finalHp};{m.ThinkParamID};{c};{u.Param};{m.ModelName};{u.Map};{u.Think};{Chapter(t,w,true)}");
+                report.Add($"{t + 1};{w};{u.Ru};{m.EntityID};{beforeBonus};{finalHp};{m.ThinkParamID};{c};{u.Param};{m.ModelName};{u.Map};{u.Think};{(d.AshTier>0?d.Ru:Chapter(t,w,true))}");
             }
         }
         // Compare boss HP per individual when checking progression across arenas.
         Check(totals[1,4] == 1328, "White wolf pair total");
+        for(int t=1;t<stageCount;t++)
+        for(int i=0;i<15;i++)
+            Check(Math.Abs(ashTotals[t,i]-totals[t,i])<=Math.Max(8,totals[t,i]/10),$"Path HP {t} wave {i+1}: {ashTotals[t,i]} / {totals[t,i]}");
         totals[1,4] /= 2;
         var changed = Table("NpcThinkParam", archive);
         changed.Rows.RemoveAll(x => x.ID >= thinkBase && x.ID < thinkBase + pool.Count);
         Check(changed.Write().SequenceEqual(originalBrains.Write()), "Vanilla AI changed");
-        Check(report.Count == 1 + stages.Sum(a => a.Waves.Sum(w => w.Length)), "Roster");
+        Check(report.Count == 1 + Battles().Sum(a => a.d.Waves.Sum(w => w.Length)), "Roster");
         for (int t = 0; t < stageCount; t++)
         for (int i = 0; i < 15; i++)
         {
@@ -80,7 +83,7 @@ partial class Program
             if (i >= 5) Check(totals[t,i] > totals[t,i-5], $"Tier HP {t+1}/{i+1}");
             if (i is 5 or 10) Check(totals[t,i] < totals[t,i-1], $"Breather {t+1}/{i+1}");
         }
-        WriteLine($"Verified {pool.Count} unique base-game templates, 24 chapter ramps and 16 recovery waves.");
+        WriteLine($"Verified {pool.Count} unique base-game templates, 15 arenas with paired HP checks.");
         WriteReport("Enemies.csv", report);
         WriteLine($"Verified HP and aggro for {report.Count - 1} enemies. Vanilla AI intact.");
     }

@@ -27,17 +27,17 @@ partial class Program
         [760, 865, 985, 1110, 1240, 1150, 1280, 1420, 1600, 1780, 1510, 1700, 1890, 2090, 2770],
         [900, 1030, 1160, 1300, 1480, 1360, 1510, 1680, 1890, 2110, 1810, 2020, 2250, 2500, 3320],
     ];
-    static double WaveShare(int t, int w, string key, Func<int,int> hp)
+    static double WaveShare(Arena d, int t, int w, string key, Func<int,int> hp)
     {
-        int total = stages[t].Waves[w - 1].Sum(code => hp(pool[code].Param));
+        int total = d.Waves[w - 1].Sum(code => hp(pool[code].Param));
         return (double)hp(pool[key].Param) * waveHp[t][w - 1] / total;
     }
     static void CheckRoster()
     {
         Check(stages.Length == stageCount && chapters.Length == stageCount && waveHp.Length == stageCount && runes.Length == stageCount, "Arena definitions");
-        var used = stages.SelectMany(a => a.Waves).SelectMany(x => x).ToHashSet();
-        Check(pool.Count == 135 && used.SetEquals(pool.Keys) && pool.Values.Select(x => x.Param).Distinct().Count() == 135, "Roster coverage");
-        string[] areas = ["m10", "m11", "m12", "m13", "m14", "m15", "m16", "m18", "m30", "m31", "m32", "m34", "m60"];
+        var used = Battles().Select(p=>p.d).SelectMany(a => a.Waves).SelectMany(x => x).ToHashSet();
+        Check(pool.Count == 157 && used.SetEquals(pool.Keys) && pool.Values.Select(x => x.Param).Distinct().Count() == pool.Count, "Roster coverage");
+        string[] areas = ["m10", "m11", "m12", "m13", "m14", "m15", "m16", "m18", "m30", "m31", "m32", "m34", "m35", "m60"];
         using var aliases = System.Text.Json.JsonDocument.Parse(File.ReadAllText(sb + "Aliases/ER/Characters.json"));
         var baseModels = aliases.RootElement.EnumerateArray()
             .Where(x => !x.GetProperty("Tags").EnumerateArray().Any(tag => tag.GetString() is "sote" or "shadow of the erdtree"))
@@ -45,16 +45,17 @@ partial class Program
         foreach (var (key, u) in pool)
             Check(areas.Contains(u.Map[..3]) && u.Think > 1 && baseModels.Contains($"c{u.Param / 10000:D4}"), "Base game template " + key);
         var bosses = new HashSet<string>();
-        for (int t = 0; t < stages.Length; t++)
+        Check(Battles().Select(p=>p.d.Map).Distinct().Count()==15, "Distinct playable maps");
+        foreach(var (t,d) in Battles())
         {
-            var waves = stages[t].Waves;
+            var waves = d.Waves;
             Check(waves.Length == 15 && waveHp[t].Length == 15 && chapters[t].Length == 8, "Chapter length");
             var regular = new HashSet<string>();
             for (int i = 0; i < 15; i++)
             {
                 if (i % 5 == 4)
                 {
-                    if (t == 1 && i == 4)
+                    if (d.AshTier == 0 && t == 1 && i == 4)
                         Check(waves[i].SequenceEqual(new[] { "W", "W" }), "White wolf pair");
                     else
                         Check(waves[i].Length == 1, "Single boss");
@@ -66,7 +67,7 @@ partial class Program
                     regular.UnionWith(waves[i]);
                 }
             }
-            Check(guards[t].Length == 4 && guards[t].Distinct().Count() == 4 && guards[t].Append(elites[t]).All(regular.Contains), "Escort source");
+            Check(Escorts(d).Length == 4 && Escorts(d).Distinct().Count() == 4 && Escorts(d).Append(Elite(d)).All(regular.Contains), "Escort source");
         }
     }
 }

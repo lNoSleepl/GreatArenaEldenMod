@@ -12,9 +12,8 @@ partial class Program
                 n:i.GetProperty("ID").GetInt32(), sizes:i.GetProperty("Lengths").EnumerateArray().Select(l => l.GetInt32()).ToArray())))
             .ToDictionary(x => (x.b, x.n), x => x.sizes);
     });
-    static void CheckArrival(EMEVD s,MSBE map,int t,bool hardcore)
+    static void CheckArrival(EMEVD s,MSBE map,int t,Arena d,bool hardcore)
     {
-        var d=stages[t];
         var area=map.Regions.Others.Single(x=>x.EntityID==ArrivalZone(d));
         Check(area.Position==d.Start && area.Shape is MSB.Shape.Sphere sphere && sphere.Radius>=40f,"Arrival area");
         var ctor=s.Events.Single(x=>x.ID==0).Instructions;
@@ -24,6 +23,15 @@ partial class Program
             Check(ctor.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+n)==1,"Arrival initializer");
             foreach(var i in Code(n))
                 Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var sizes) && sizes.Contains(i.ArgData.Length),"Arrival layout "+i.Bank+"/"+i.ID);
+        }
+        if(t==0)
+        {
+            var send=Code(2486);
+            int relay=ctor.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2486);
+            int main=ctor.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2420);
+            Check(relay>=0 && relay<main && send.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==leaveCourt)
+                && send.Any(i=>i.Bank==2003 && i.ID==69 && Int(i.ArgData,4)==courtReturn)
+                && Code(2420).Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==courtReturn),"Party court conversation");
         }
         var observer=s.Events.Single(e=>e.ID==d.Base+2490);
         foreach(var i in observer.Instructions)

@@ -53,47 +53,88 @@ partial class Program
             Conditions = [new ESD.Condition(1, [0x41, 0xA1])]
         });
     }
+    static readonly (string Ru,string En)[] victoryLines=[
+        ("Поздравляю, ты вступил на путь Избраного,", "Congratulations. You have taken the path of the Chosen."),
+        ("ты сделал этот первый шаг,", "You have taken your first step."),
+        ("надеюсь это не вызвало у тебя трудности\nведь впереди еще длинный путь", "I hope it gave you little trouble.\nYou still have a long road ahead.")
+    ];
+    static ESD.CommandCall TalkFlag(int id,int value=1)=>new(1,11,Number(id),Number(value));
+    static void VictoryDialogue(BinderFile source)
+    {
+        var field=BND4.Read(Get(fieldArchive));
+        var e=ESD.Read(source.Bytes);
+        e.Name="t"+fieldTalk;
+        var m=e.StateGroups[2147483644];
+        m[8].Conditions=[new ESD.Condition(30,[0x41,0xA1])];
+        for(int i=0;i<victoryLines.Length;i++)
+            m.Add(30+i,new ESD.State {
+                EntryCommands=[new ESD.CommandCall(1,17,Number(7),Number(msg+74+i),Number(1),Number(0),Number(1))],
+                Conditions=[new ESD.Condition(31+i,Convert.FromHexString(dialogClosed))]
+            });
+        m.Add(33,new ESD.State {
+            EntryCommands=[TalkFlag(leaveCourt)],
+            Conditions=[new ESD.Condition(24,[0x41,0xA1])]
+        });
+        e.StateGroups[2147483647][2].EntryCommands[0].Arguments[0]=Number(button);
+        var template=field.Files.First(x=>x.Name.EndsWith(".esd"));
+        var name=template.Name[..^14]+"t"+fieldTalk+".esd";
+        Check(!field.Files.Any(x=>x.Name==name),"Field dialogue collision");
+        field.Files.Add(new BinderFile(template.Flags,field.Files.Max(x=>x.ID)+1,name,e.Write()));
+        field.Write(target+fieldArchive);
+    }
+    static void GuideMenu(ESD e,int role)
+    {
+        var m=e.StateGroups[2147483644];
+        var leave=m[15].EntryCommands.Last();
+        var back=m[4].Conditions.Last();
+        var first=m[4].Conditions[0];
+        first.TargetState=9;
+        bool ash=role==1;
+        // Native first choice caches the selection, later conditions read register seven.
+        m[2].EntryCommands=[new ESD.CommandCall(1,19,Number(1),Number(msg+30),Number(-1))];
+        m[2].Conditions[0].TargetState=3;
+        m[4].Conditions=[first];
+        void Select(int state,int tier)
+        {
+            m[state].EntryCommands=[TalkFlag(ashRequest,ash && tier>0?1:0),TalkFlag(pickArena+tier),TalkFlag(yes)];
+            m[state].Conditions=[new ESD.Condition(24,[0x41,0xA1])];
+        }
+        Select(9,0);
+        int[] targets=[5,6,10,11,12,13,14];
+        if(role>=0) for(int t=1;t<stageCount;t++)
+        {
+            byte[] visible=[0x4F,0x82,..BitConverter.GetBytes(Access(t,ash)),0x85,0x41,0x95,0xA1];
+            m[2].EntryCommands.Add(new ESD.CommandCall(5,19,visible,Number(t+1),Number(msg+(ash?80:30)+t),Number(-1)));
+            m[4].Conditions.Add(new ESD.Condition(targets[t-1],[0xAF,B(0x41+t),0x95,0xA1]));
+            Select(targets[t-1],t);
+        }
+        // Keep selection ID 1 for the native result cache, but put the optional
+        // courtyard replay below the guide's own destinations.
+        if(role>=0)
+        {
+            var replay=m[2].EntryCommands[0];
+            m[2].EntryCommands.RemoveAt(0);
+            m[2].EntryCommands.Add(replay);
+        }
+        m[2].EntryCommands.Add(leave);
+        m[4].Conditions.Add(back);
+        if(role<0) AddHeraldGreeting(e);
+    }
     static void Vendors()
     {
         RemoveEmptyGraceChoice();
         var archive = BND4.Read(Get(talkPath));
         var source = archive.Files.Single(x => x.Name.Contains("600001110"));
-        for (int j = -1; j < vendorCount; j++)
+        Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
+        VictoryDialogue(source);
+        for (int j = -1; j < vendorCount+2; j++)
         {
             int tid = 690001110 + j * 1000000;
             var e = ESD.Read(source.Bytes);
             e.Name = "t" + tid;
             var machine = e.StateGroups[2147483644];
-            if (j == -1)
-            {
-                // Keep the native clear/show/close path, including Leave and Back.
-                var leave = machine[15].EntryCommands.Last();
-                machine[2].EntryCommands = [new ESD.CommandCall(1, 19, Number(1), Number(msg + 8), Number(-1))];
-                machine[2].Conditions[0].TargetState = 3;
-                var back = machine[4].Conditions.Last();
-                var begin = machine[4].Conditions[0];
-                begin.TargetState = 9;
-                machine[4].Conditions = [begin];
-                ESD.CommandCall SetFlag(int flag) => new ESD.CommandCall(1, 11, Number(flag), new byte[] { 0x41, 0xA1 });
-                machine[9].EntryCommands = [SetFlag(yes)];
-                machine[9].Conditions = [new ESD.Condition(24, new byte[] { 0x41, 0xA1 })];
-                int[] targets = [5, 6, 10, 11, 12, 13, 14, 16];
-                for (int t = 0; t < stages.Length; t++)
-                {
-                    // Conditional AddTalkListData: GetEventFlag(Top(t)) == 1.
-                    byte[] available = [0x4F, 0x82, .. BitConverter.GetBytes(Top(t)), 0x85, 0x41, 0x95, 0xA1];
-                    machine[2].EntryCommands.Add(new ESD.CommandCall(5, 19, available, Number(t + 2), Number(msg + 30 + t), Number(-1)));
-                    // The first condition caches GetTalkListEntryResult in register 7.
-                    byte[] chosen = [0xAF, B(0x42 + t), 0x95, 0xA1];
-                    int state = targets[t];
-                    machine[4].Conditions.Add(new ESD.Condition(state, chosen));
-                    machine[state].EntryCommands = [SetFlag(pickArena + t), SetFlag(yes)];
-                    machine[state].Conditions = [new ESD.Condition(24, new byte[] { 0x41, 0xA1 })];
-                }
-                machine[2].EntryCommands.Add(leave);
-                machine[4].Conditions.Add(back);
-                AddHeraldGreeting(e);
-            }
+            if (j == -1 || j>=vendorCount)
+                GuideMenu(e,j==-1?-1:j-vendorCount);
             else
             {
                 machine[0].Conditions[0].TargetState = 9;
@@ -109,7 +150,7 @@ partial class Program
         Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
         archive.Write(target + talkPath);
         var b = BND4.Read(target + talkPath);
-        foreach (var f in b.Files.TakeLast(vendorCount))
+        foreach (var f in b.Files.TakeLast(vendorCount+2).Take(vendorCount))
         {
             var x = ESD.Read(f.Bytes).StateGroups[2147483644][9].EntryCommands.Single();
             if (x.CommandID != 22)
@@ -151,7 +192,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.27";
+    const string titleVersion = "Great Battle 0.28";
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
@@ -189,17 +230,27 @@ partial class Program
                     Add(msg + 43, ru ? "Коллекционер · Оружие боссов" : "Collector · Boss weapons");
                     Add(msg + 44, ru ? "Наставник · Заклинания" : "Tutor · Spells and catalysts");
                     Add(msg + 45, ru ? "Ювелир · Талисманы" : "Jeweler · Talismans");
+                    Add(msg + 47, ru ? "Хранитель памяти · Путь памяти" : "Keeper of Memory · Path of Memory");
+                    Add(msg + 48, ru ? "Вестник пепла · Путь пепла" : "Ash Envoy · Path of Ash");
                     Add(msg + 46, ru ? "Торговец · Расходники и камни" : "Merchant · Supplies and stones");
                 }
                 if (id == 33)
                 {
                     for (int i = 0; i < heraldLines.Length; i++)
                         Add(heraldText + i, ru ? heraldLines[i].Ru : heraldLines[i].En);
+                    for(int i=0;i<victoryLines.Length;i++)
+                        Add(msg+74+i,ru? victoryLines[i].Ru : victoryLines[i].En);
+                    for(int t=1;t<stageCount;t++)
+                        Add(msg+80+t,ru?$"{t}. {ashPath[t].Ru} · 15 волн":$"{t}. {ashPath[t].En} · 15 waves");
                     Add(msg + 40, ru ? "Купить предметы" : "Purchase items");
                     Add(msg + 8, ru ? "Забег с последней открытой арены" : "Run from highest unlocked arena");
                 }
                 if (id == 34)
                 {
+                    Add(msg+77,ru?"Глашатай ждёт у места прибытия. Поговори с ним.":"Speak to the Herald where you arrived.");
+                    foreach(var d in ashPath.Skip(1))
+                    for(int w=1;w<=15;w++)
+                        Add(WaveKey(d,w),ru?$"{d.Ru}   ·   Волна {w} / 15":$"{d.En}   ·   Wave {w} / 15");
                     Add(msg + 66, ru ? "Ожидание группы на арене · до 90 секунд" : "Waiting for the party to arrive · up to 90 seconds");
                     Add(msg + 67, ru ? "Группа не собралась. Возвращение за Круглый стол без поражения" : "Party incomplete. Returning to Roundtable Hold without a defeat");
                     Add(msg + 60, ru ? "Ты возомнил себя богом, Так покажи на что способен" : "You fancy yourself a god. Show me what you can do.");
@@ -214,7 +265,7 @@ partial class Program
                     Add(msg + 21, ru ? "Открыты Коллекционер и кузнец Хью" : "Collector and Hewg unlocked");
                     Add(msg + 22, ru ? "Открыты Хранитель праха и Ювелир" : "Ash Keeper and Jeweler unlocked");
                     Add(msg + 3, ru ? "Благодать в центре стола  |  Выбор арены у Глашатая" : "Grace at the table  |  Speak to the Herald to fight");
-                    Add(msg + 4, ru ? "Великая битва окончена. Все восемь арен покорены!" : "The Great Battle is won. All eight arenas conquered!");
+                    Add(msg + 4, ru ? "Последняя арена пути пройдена. Возвращение за Круглый стол." : "Path complete. Returning to Roundtable Hold.");
                     Add(msg + 5, ru ? "Арена пройдена. Следующая арена открыта!" : "Arena cleared. Next arena unlocked!");
                     Add(msg + 6, ru ? "Ни одной волны не пройдено." : "No waves cleared.");
                 }
@@ -222,7 +273,7 @@ partial class Program
                 {
                     var a = stages[t];
                     if (id == 33)
-                        Add(msg + 30 + t, ru ? $"{t + 1}. {a.Ru} · 15 волн" : $"{t + 1}. {a.En} · 15 waves");
+                        Add(msg + 30 + t, ru ? (t==0?"Двор Лоретты · 15 волн":$"{t}. {a.Ru} · 15 волн") : (t==0?"Royal Moongazing Grounds · 15 waves":$"{t}. {a.En} · 15 waves"));
                     if (id == 34)
                         Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / 8  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / 8  ·  {a.En}\nBegin at wave one?");
                     for (int w = 1; w <= 15; w++)
@@ -230,7 +281,7 @@ partial class Program
                         int key = msg + 100 + t * 20 + w;
                         var u = pool[a.Waves[w - 1][0]];
                         if (id == 34)
-                            Add(msg + 300 + t * 20 + w, ru ? $"Итоги забега  ·  {a.Ru}  ·  {w} / 15   |   Награды в инвентаре" : $"Run rewards received  ·  {a.En}  ·  {w} / 15");
+                            Add(msg + 300 + t * 20 + w, ru ? $"Итоги забега  ·  Ступень {t + 1}  ·  {w} / 15   |   Награды в инвентаре" : $"Run rewards received  ·  Tier {t + 1}  ·  {w} / 15");
                         if (id == 34)
                             Add(key, ru ? $"{Chapter(t, w, true)}   ·   Волна {w} / 15" : $"{Chapter(t, w, false)}   ·   Wave {w} / 15");
                         if (id == 18 && w % 5 == 0)
@@ -248,8 +299,8 @@ partial class Program
                 var lines = FMG.Read(check.Files.Single(x => x.ID == 200).Bytes).Entries;
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
             }
-            int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 500));
-            if (count != (file == "menu" ? 282 + heraldLines.Length : 24))
+            int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 660));
+            if (count != (file == "menu" ? 282 + heraldLines.Length + 3 + victoryLines.Length + lastStage * 16 : 24))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

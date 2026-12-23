@@ -217,7 +217,7 @@ partial class Program
             else File.Copy(HardRoot(false)+"regulation.bin",root+"regulation.bin",true);
             TitleMenus(online,false);
             HardHub(root,online);
-            for(int t=0;t<stageCount;t++) HardArena(root,online,t);
+            foreach(var (t,d) in Battles()) HardArena(root,online,t,d);
         }
     }
 }

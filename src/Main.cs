@@ -47,8 +47,8 @@ partial class Program
         Localize(false);
         ExtraLocales();
         Sources();
-        for (int t = 0; t < stageCount; t++)
-            BuildArena(t);
+        foreach (var (t,d) in Battles())
+            BuildArena(t,d);
         SaveReg();
         Verify();
         CheckHub();

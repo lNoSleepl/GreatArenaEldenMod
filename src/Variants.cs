@@ -17,13 +17,13 @@ partial class Program
     static int Choice(int w) => rosterFlags + 3 * (w - 1);
     static int Alternative(Arena d, int w, int option, int players = 1) =>
         d.Base + 4850 + (w - 1) * 8 + (players - 1) * 2 + option - 1;
-    static string[] Swap(int t, int w) => substitutions[t][w - 1 - w / 5];
-    static int Slot(int t, int w) => w % 5 == 0 ? -1 : int.Parse(Swap(t,w)[0]);
+    static string[] Swap(Arena d, int w) => d.AshTier>0 ? AshSwap(d,w) : substitutions[Tier(d)][w - 1 - w / 5];
+    static int Slot(Arena d, int w) => w % 5 == 0 ? -1 : int.Parse(Swap(d,w)[0]);
     static int[] Selected(Arena d, int w, int option)
     {
         int first = d.Base + 4600 + d.Waves.Take(w - 1).Sum(x => x.Length);
         var ids = Enumerable.Range(first, d.Waves[w - 1].Length).ToArray();
-        if (option > 0) ids[Slot(Array.IndexOf(stages,d),w)] = Alternative(d,w,option);
+        if (option > 0) ids[Slot(d,w)] = Alternative(d,w,option);
         return ids;
     }
     static void ChooseRoster(int w, bool online)
@@ -48,7 +48,7 @@ partial class Program
     }
     static void ForRoster(Arena d, int w, int[] ids, Action<int,int> emit)
     {
-        int slot = Slot(Array.IndexOf(stages,d),w);
+        int slot = Slot(d,w);
         for (int j = 0; j < ids.Length; j++)
         {
             if (j != slot) emit(ids[j], j);

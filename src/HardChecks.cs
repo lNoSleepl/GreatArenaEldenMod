@@ -96,11 +96,10 @@ partial class Program
             }
             WriteLine("VERIFIED Memory of Grace, legacy removal, Shard of Sanctity and localized descriptions.");
             Check(h.Events.Single(x=>x.ID==11102491).Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==1),"Hardcore route");
-            for(int t=0;t<stageCount;t++)
+            foreach(var (t,d) in Battles())
             {
-                var d=stages[t];
                 var arena=EMEVD.Read(root+evPath(d.Map));
-                if(online) CheckArrival(arena,MSBE.Read(root+mapPath(d.Map)),t,true);
+                if(online) CheckArrival(arena,MSBE.Read(root+mapPath(d.Map)),t,d,true);
                 CheckRelicEvents(arena,d.Base);
                 var fight=arena.Events.Single(e=>e.ID==d.Base+2420);
                 Check(fight.Instructions.Where(i=>i.Bank==2003 && i.ID==14).Select(i=>Int(i.ArgData,4)).SequenceEqual(new[]{11100980}),"Hardcore inter-arena warp");

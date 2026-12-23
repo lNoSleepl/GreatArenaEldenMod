@@ -48,8 +48,7 @@ partial class Program
         Flag(active + t);
         Save();
         Wait(0.3f);
-        Warp(stages[t].Map, stages[t].Base + 997);
-        Stop();
+        WarpPath(t);
     }
     static void Alive()
     {
@@ -158,6 +157,7 @@ partial class Program
             npc.BackupEventAnimID = -1;
             a.Parts.Enemies.Add(npc);
         }
+        PlaceGuides(a);
         foreach (var extra in inactive)
         {
             extra.TalkID = 0;
@@ -193,9 +193,10 @@ partial class Program
         Reset(pickArena, pickArena + lastStage);
         Flag(hubReady, 0);
         I(2003, 23, 11102020);
-        Enable(herald, 1);
-        I(2004, 29, herald, B(0));
-        I(2004, 15, herald, B(1));
+        Flag(ashRequest,0);
+        Flag(leaveCourt,0);
+        Flag(courtReturn,0);
+        ShowGuides();
         for (int j = 1; j <= vendorCount; j++)
         {
             int id = herald + j;
@@ -235,6 +236,7 @@ partial class Program
         Settlement();
         New(s, 11102492, restartOnRest: true);
         I(3, 2, (sbyte)0, B(1), 10000, portal, 1);
+        EndIf(Top(1));
         Msg(msg + 7);
         Wait(3f);
         I(1003, 201, B(1), B(0), 10000, portal, 1);
@@ -248,15 +250,24 @@ partial class Program
         // Only the host executes this path in co-op. Check the world unlock again
         // even if a stale menu or a guest requested an unavailable destination.
         Flag(singleArena, 0);
+        Flag(ashRun,0);
+        SkipOff(ashRequest,1);
+        Flag(ashRun);
+        Flag(ashRequest,0);
         for (int t = 0; t < stageCount; t++)
         {
-            SkipOff(pickArena + t, 3);
+            SkipOff(pickArena + t, 7);
             Goto(8, Top(t), 0);
+            SkipOff(ashRun,1);
+            Goto(8, Access(t,true),0);
+            I(1003,1,B(1),B(1),B(0),ashRun);
+            Goto(8, Access(t,false),0);
             Flag(singleArena);
             Goto(t, pickArena + t);
         }
-        for (int t = lastStage; t >= 1; t--)
-            Goto(t, Top(t));
+        // The balcony only serves as a shortcut before the fork.
+        Goto(8,Top(1));
+        Flag(singleArena);
         for (int t = 0; t < stageCount; t++)
         {
             Label(t);

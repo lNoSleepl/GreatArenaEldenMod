@@ -32,9 +32,8 @@ partial class Program
             p.InstructionIndex += e.Instructions.Count;
         e.Instructions.AddRange(old);
     }
-    static void BuildArena(int t)
+    static void BuildArena(int t,Arena d)
     {
-        var d = stages[t];
         var a = Map(d.Map);
         var s = Script(d.Map);
         int seq = 0;
@@ -52,7 +51,7 @@ partial class Program
         var allActors = new List<int>();
         List<int[]> groups = new();
         var oldEnemies = a.Parts.Enemies.Where(x => x.EntityID != 0 && (x.EntityID % 1000 >= 800 && x.EntityID % 1000 < 900 || Vector3.Distance(x.Position, d.Center) < 40)).Select(x => (int)x.EntityID).ToList();
-        if (t == 5)
+        if (t == 5 && d.AshTier == 0)
             oldEnemies.AddRange([1052380800, 1052380899]);
         for (int w = 1; w <= 15; w++)
         {
@@ -85,7 +84,7 @@ partial class Program
                 Array.Clear(e.EntityGroupIDs);
                 Array.Clear(e.SpEffectSetParamID);
                 e.ThinkParamID = WaveBrain(template.ThinkParamID);
-                e.NPCParamID = EnemyStats(t, w, unit, index, group[i]);
+                e.NPCParamID = EnemyStats(d,t, w, unit, index, group[i]);
                 a.Parts.Enemies.Add(e);
                 allActors.Add(id);
             }
@@ -97,18 +96,19 @@ partial class Program
             string AlternativeNames(int v)
             {
                 if (w % 5 == 0) return "";
-                int slot = Slot(t,w);
-                string substitute = Swap(t,w)[v];
+                int slot = Slot(d,w);
+                string substitute = Swap(d,w)[v];
                 AddActor(slot, substitute, Alternative(d,w,v), 50 + 2 * (w-1) + v);
                 return string.Join(" + ", group.Select((c,j) => pool[j == slot ? substitute : c].Ru));
             }
             groups.Add(ids.ToArray());
-            MakeLot(t, w, PartialLot(t, w));
-            if (w == 15)
+            if (d.AshTier==0) MakeLot(t, w, PartialLot(t, w));
+            if (d.AshTier==0 && w == 15)
                 MakeLot(t, w, PriorLot(t));
-            waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, OddsText(w), RareName(t, w), string.Join(" ", ids), chapters[t][0], Chapter(t, w, true), string.Join("+", group),
+            waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, OddsText(w), RareName(t, w), string.Join(" ", ids), d.AshTier>0?"Путь пепла":chapters[t][0], d.AshTier>0?d.Ru:Chapter(t, w, true), string.Join("+", group),
                 CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4), w % 5 == 0 ? "1%" : "", w % 5 == 0 ? titles[0][Bonus(t,w)] : "", AlternativeNames(1), AlternativeNames(2)));
         }
+        if(t==0) PlaceCourtHerald(a,anchor,d);
         var zero = s.Events.Single(x => x.ID == 0);
         int combat = d.Base + 2420, watch = d.Base + 2421;
         var pre = s.Events.FirstOrDefault(x => x.ID == 50);
@@ -123,6 +123,7 @@ partial class Program
                 Enable(id, 0);
                 Brain(id, 0);
             }
+            if(t==0) { Enable(courtHerald,0); I(2004,29,courtHerald,B(1)); }
             Goto(19, active + t, 0);
             foreach (int id in oldEnemies.Distinct())
             {
@@ -154,7 +155,7 @@ partial class Program
         Wait(2.5f);
         for (int w = 1; w <= 15; w++)
         {
-            int key = msg + 100 + t * 20 + w;
+            int key = WaveKey(d,w);
             var ids = groups[w - 1];
             Goto(w, cleared + w - 1);
             EndIf(death);
@@ -196,8 +197,11 @@ partial class Program
                 Msg(msg + (w == 1 ? 20 : w == 5 ? 21 : 22));
                 Flag(unlock);
             }
-            if (w == 15)
+            if (w == 15 && t>0)
+            {
                 Flag(t < lastStage ? Top(t + 1) : won);
+                Flag(Access(t+1,d.AshTier>0));
+            }
             Save();
             Wait(2.2f);
             EndIf(death);
@@ -205,23 +209,25 @@ partial class Program
                 Wait(1f);
             Label(w);
         }
+        if(t==0)
+        {
+            I(2004,29,courtHerald,B(0));
+            Enable(courtHerald,1);
+            I(2004,15,courtHerald,B(1));
+            Msg(msg+77);
+            IfFlag(leaveCourt);
+            Wait(0.65f);
+        }
+        else
+        {
+            Flag(Access(t+1,d.AshTier>0));
+            Msg(t==lastStage ? msg+4 : msg+23);
+            Wait(3f);
+        }
         Flag(t < lastStage ? Top(t + 1) : won);
-        Goto(16, singleArena);
-        Msg(t < lastStage ? msg + 5 : msg + 4);
-        I(1000, 103, B(17));
-        Label(16);
-        Msg(msg + 23);
-        Label(17);
-        Wait(3f);
         EndIf(death);
         Reset(cleared, cleared + 14);
         Flag(active + t, 0);
-        if (t < lastStage)
-        {
-            Goto(18, singleArena);
-            Go(t + 1);
-            Label(18);
-        }
         Flag(finalClear);
         Save();
         Home();

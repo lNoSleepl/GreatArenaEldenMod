@@ -12,7 +12,7 @@ partial class Program
         {
             float rad = MathF.PI * k / (count / 2);
             var p = d.Start + fwd * (length[t] * MathF.Cos(rad)) + side * (width[t] * MathF.Sin(rad));
-            p.Y = t switch
+            p.Y = d.AshTier > 0 ? d.Start.Y : t switch
             {
                 0 => 431.28f,
                 1 => -1735.12f,

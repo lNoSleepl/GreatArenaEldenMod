@@ -56,15 +56,22 @@ partial class Program
         var mobs = 0;
         var bcount = 0;
         int scenarios = 0;
-        for (int t = 0; t < stageCount; t++)
+        foreach (var (t,d) in Battles())
         {
-            var d = stages[t];
             var a = MSBE.Read(target + mapPath(d.Map));
             var s = Built(d.Map);
             var zero = s.Events.Single(e => e.ID == 0);
             Inspect(zero, zero.Instructions.FindIndex(i => i.Bank == 1014 && i.ID == 19) + 1);
             var e = s.Events.Single(x => x.ID == d.Base + 2420);
             Inspect(e);
+            if(t==0){
+                var heraldNpc=a.Parts.Enemies.Single(x=>x.EntityID==courtHerald);
+                Check(heraldNpc.TalkID==fieldTalk && heraldNpc.CollisionPartName==a.Parts.Enemies.Single(x=>x.EntityID==d.Anchor).CollisionPartName,"Court actor");
+                int show=e.Instructions.FindIndex(i=>i.Bank==2004 && i.ID==5 && Int(i.ArgData)==courtHerald && i.ArgData[4]==1);
+                int talk=e.Instructions.FindIndex(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==leaveCourt);
+                Check(show>e.Instructions.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==cleared+14) && talk>show
+                    && e.Instructions.FindIndex(i=>i.Bank==2003 && i.ID==14)>talk,"Court waits for player");
+            }
             Inspect(s.Events.Single(x => x.ID == d.Base + 2421));
             var warp = lobby.Instructions.Single(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + 997);
             Check(a.Parts.Players.Count(p => p.EntityID == Int(warp.ArgData, 4)) == 1, "Warp target");
@@ -81,8 +88,8 @@ partial class Program
                 Check(group.Length == d.Waves[w - 1].Length + (w % 5 == 0 ? 0 : 2), "Group size");
                 if (w % 5 != 0)
                 {
-                    var swap = Swap(t,w);
-                    int slot = Slot(t,w);
+                    var swap = Swap(d,w);
+                    int slot = Slot(d,w);
                     var codes = new[] { d.Waves[w-1][slot], swap[1], swap[2] };
                     Check(codes.Distinct().Count() == 3 && codes.All(c => d.Waves.Where((_,i) => i%5 != 4).Any(row => row.Contains(c))), "Theme and variety");
                     var alternatives = Enumerable.Range(0,3).Select(v => a.Parts.Enemies.Single(x => x.EntityID == Selected(d,w,v)[slot])).ToArray();
@@ -186,8 +193,9 @@ partial class Program
                     }
                 }
                 Check(got.SequenceEqual(Enumerable.Range(from + 1, 15 - from).Select(w => lot + t * 1000 + w * 10)), "Replay");
-                Check(flags.Contains(finalClear) == (single || t == lastStage), "Return receipt");
-                Check(targetId == (single || t == lastStage ? 11100980 : stages[t + 1].Base + 997), "Route");
+                Check(flags.Contains(finalClear) && (t == 0 || flags.Contains(Access(t+1,d.AshTier>0))), "Return receipt and path");
+                Check(targetId == 11100980, "Return to hub");
+                if(t>0) Check(!flags.Contains(Access(t+1,d.AshTier==0)), "Cross-path unlock");
                 scenarios++;
             }
         }

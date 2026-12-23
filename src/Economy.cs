@@ -54,7 +54,7 @@ partial class Program
             prompt["baseHeightOffset"].Value = -0.5f;
             Set(prompt, "allowAngle", 135);
         }
-        for (int j = 0; j <= vendorCount; j++)
+        for (int j = 0; j <= vendorCount + 2; j++)
         {
             var b = CopyRow("ActionButtonParam", 6000, button + j);
             Set(b, "textId", msg + (j == 0 ? 0 : 40 + j));
@@ -62,23 +62,23 @@ partial class Program
         }
         StoryClasses();
     }
-    static int EnemyStats(int t, int w, string unit, int seq, string budget)
+    static int EnemyStats(Arena d, int t, int w, string unit, int seq, string budget)
     {
-        var id = 88000000 + t * 100 + seq;
+        var id = 88000000 + (d.AshTier>0?10000:0) + t * 100 + seq;
         var r = CopyRow("NpcParam", pool[unit].Param, id);
         Set(r, "teamType", 6);
         Set(r, "disableRespawn", 0);
         Set(r, "disableInitializeDead", 0);
         Set(r, "itemLotId_enemy", -1);
         Set(r, "itemLotId_map", -1);
-        Set(r, "spEffectID3", stages[t].Scale);
+        Set(r, "spEffectID3", d.Scale);
         Set(r, "getSoul", 0);
         Set(r, "estusFlaskRecoveryParamId", -1);
         foreach (string field in new[] { "estusFlaskLotPoint", "hpEstusFlaskLotPoint", "mpEstusFlaskLotPoint", "estusFlaskRecovery_failedLotPointAdd", "hpEstusFlaskRecovery_failedLotPointAdd", "mpEstusFlaskRecovery_failedLotPointAdd" })
             Set(r, field, 0);
         double mult = new[] { 0.70, 0.88, 1, 1.15, 1.33, 1.52, 1.67, 1.82 }[t] * (1.0 + (w - 1) * 0.015) * (w == 15 ? 1.75 : w % 5 == 0 ? 1.38 : 1);
         var stock = Tab("NpcParam");
-        double share = WaveShare(t, w, budget, id => Convert.ToInt32(stock.Rows.Single(row => row.ID == id)["hp"].Value));
+        double share = WaveShare(d, t, w, budget, id => Convert.ToInt32(stock.Rows.Single(row => row.ID == id)["hp"].Value));
         int before = Math.Max(45, (int)Math.Round(share * mult));
         int v04 = (int)Math.Round(before * (w % 5 == 0 ? 1.12 : 1.15));
         int hp = (int)Math.Round(v04 * 1.15, MidpointRounding.AwayFromZero);

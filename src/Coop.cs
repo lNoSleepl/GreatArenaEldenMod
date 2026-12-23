@@ -138,7 +138,7 @@ partial class Program
         I(0,0,(sbyte)0,B(1),(sbyte)-1);
         EndIf(partyReady);
         EndIf(arrivalCancelled);
-        EndIf(active+Array.IndexOf(stages,d),0);
+        EndIf(active+Tier(d),0);
         EndIf(cleared);
         EndIf(retreat);
         Net(attempt,0);
@@ -155,7 +155,7 @@ partial class Program
         I(1003,5,B(1),(sbyte)1);
         Flag(trace);
         Flag(trace+1);
-        Flag(trace+10+Array.IndexOf(stages,d));
+        Flag(trace+10+Tier(d));
         Stop();
         New(s,d.Base+2429,false);
         LocalEvent();
@@ -219,14 +219,12 @@ partial class Program
             Label(10 + t);
             I(2003, 23, 11102020);
             Wait(0.25f);
-            Warp(stages[t].Map, stages[t].Base + 997);
-            Stop();
+            WarpPath(t);
         }
         s.Write(party + evPath(hub));
     }
-    static void CoopArena(int t)
+    static void CoopArena(int t,Arena d)
     {
-        var d = stages[t];
         var s = Built(d.Map);
         var zero = s.Events.Single(x => x.ID == 0);
         var teams = PreparePartyMap(d, t);
@@ -255,6 +253,17 @@ partial class Program
         });
         for (int w = 1; w <= 15; w++)
             CoopPositions(s, d, t, w, teams[w - 1]);
+        if(t==0)
+        {
+            // A surviving member can speak when the host is spectating.
+            int insert=zero.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+2420);
+            zero.Instructions.Insert(insert,new Inst(2000,0,new object[]{0,d.Base+2486,0}));
+            New(s,d.Base+2486,false);
+            LocalEvent();
+            IfFlag(leaveCourt);
+            Net(courtReturn);
+            Stop();
+        }
         TraceActor(s,d);
         ArrivalEvents(s,d,zero);
         var watcher = s.Events.Single(x => x.ID == d.Base + 2421);
@@ -274,6 +283,11 @@ partial class Program
         foreach (var i in code)
         {
             var arg = i.ArgData;
+            if(t==0 && i.Bank==3 && i.ID==0 && Int(arg,4)==leaveCourt)
+            {
+                IfFlag(courtReturn);
+                continue;
+            }
             if (inCombat)
             {
                 if (!(i.Bank == 2003 && i.ID == 66 && Int(arg, 4) >= cleared && Int(arg, 4) < cleared + 15))
@@ -297,7 +311,7 @@ partial class Program
                 if(delay==2.5f || delay==1.3f) continue;
                 if(replaced<15 && (delay==2.2f || delay==1f)) I(1003,5,B(1),(sbyte)1);
             }
-            if(i.Bank==2007 && i.ID==4 && Int(arg)>msg+100+t*20 && Int(arg)<=msg+115+t*20) continue;
+            if(i.Bank==2007 && i.ID==4 && Int(arg)>WaveKey(d,0) && Int(arg)<=WaveKey(d,15)) continue;
             if (i.Bank == 2003 && i.ID == 66)
             {
                 var flag = Int(arg, 4);
@@ -328,8 +342,8 @@ partial class Program
             File.Copy(p, party + rel, true);
         }
         CoopLobby();
-        for (int i = 0; i < stageCount; i++)
-            CoopArena(i);
+        foreach (var (t,d) in Battles())
+            CoopArena(t,d);
     }
     static void VerifyCoop()
     {
@@ -343,14 +357,13 @@ partial class Program
         Check(awards[0].Bank == 1003 && awards[0].ID == 6 && awards[0].ArgData[1] == 1, "Host payout guard");
         Check(!awards.Any(i => i.Bank == 2003 && i.ID == 4) && awards.Count(i => i.Bank == 2003 && i.ID == 36) == Built(hub).Events.Single(e => e.ID == 11102493).Instructions.Count(i => i.Bank == 2003 && i.ID == 4), "Party rewards");
         var lobby = s.Events.Single(e => e.ID == 11102491).Instructions;
-        for (int t = 0; t < stageCount; t++)
+        foreach (var (t,d) in Battles())
         {
-            var d = stages[t];
             s = EMEVD.Read(party + evPath(d.Map));
             Check(lobby.Count(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + 997) == 2, "Host and guest routes");
             Check(!s.Events.Single(e => e.ID == d.Base + 2420).Instructions.Any(i => i.Bank == 1003 && i.ID == 2 && Int(i.ArgData, 4) == death), "Spectator stall");
             var map = MSBE.Read(party + mapPath(d.Map));
-            CheckArrival(s,map,t,false);
+            CheckArrival(s,map,t,d,false);
             for (int w = 1; w <= 15; w++)
             {
                 var moves = s.Events.Single(e => e.ID == d.Base + 2430 + w);
@@ -358,6 +371,6 @@ partial class Program
             }
         }
         WriteLine($"Simulated {partyChecks} co-op encounters with host and guest.");
-        WriteLine("Co-op validated: 8 guest routes, 120 party waves, one host payout path.");
+        WriteLine("Co-op validated: 15 guest routes, 225 party waves, one host payout path.");
     }
 }

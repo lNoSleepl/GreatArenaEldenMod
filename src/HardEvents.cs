@@ -215,11 +215,11 @@ partial class Program
         I(2004,8,10000,898023);
         Stop();
     }
-    static void RelicArena(EMEVD s,EMEVD.Event ctor,int init,int t)
+    static void RelicArena(EMEVD s,EMEVD.Event ctor,int init,int t,Arena d)
     {
         void Local(int offset)
         {
-            int id=stages[t].Base+offset;
+            int id=d.Base+offset;
             ctor.Instructions.Insert(init++,new Inst(2000,0,new object[]{0,id,0}));
             New(s,id,false);
             LocalEvent();
@@ -282,9 +282,8 @@ partial class Program
         Flag(featherShield,0);
         Stop();
     }
-    static void HardArena(string root,bool online,int t)
+    static void HardArena(string root,bool online,int t,Arena d)
     {
-        var d=stages[t];
         string path=root+evPath(d.Map);
         var s=EMEVD.Read(path);
         var ctor=s.Events.Single(e=>e.ID==0);
@@ -293,15 +292,9 @@ partial class Program
         for(int n=2;n<=4;n++)
             ctor.Instructions.Insert(init,new Inst(2000,0,new object[]{0,d.Base+2420+n,0}));
         WatchKills(s,d.Base,online);
-        RelicArena(s,ctor,init,t);
+        RelicArena(s,ctor,init,t,d);
         var fight=s.Events.Single(e=>e.ID==d.Base+2420);
         var code=fight.Instructions;
-        if(t<lastStage)
-        {
-            int route=code.FindIndex(i=>i.Bank==1003 && i.ID==101 && i.ArgData[0]==18 && Int(i.ArgData,4)==singleArena);
-            int end=code.FindIndex(route,i=>i.Bank==1014 && i.ID==18);
-            code.RemoveRange(route,end-route+1);
-        }
         // Cut off wave progression once the exit handshake has started.
         for(int i=code.Count-1;i>=0;i--)
             if(code[i].Bank==2003 && code[i].ID is 66 or 69 &&

@@ -2,7 +2,7 @@ using System.Numerics;
 using SoulsFormats;
 partial class Program
 {
-    record Arena(string Map, int Base, string Ru, string En, int Anchor, Vector3 Start, Vector3 Center, int Scale, string[][] Waves);
+    record Arena(string Map, int Base, string Ru, string En, int Anchor, Vector3 Start, Vector3 Center, int Scale, string[][] Waves, int AshTier = 0);
     static string[][] W(string s) => s.Split(' ').Select(x => x.Split('+')).ToArray();
     const int stageCount = 8, lastStage = stageCount - 1;
     static Arena[] stages ={
@@ -26,6 +26,28 @@ W("4383+4384+4491 4490+4383 7000+7000b+4384 3350+4491+7000 4603 3300+7000c 3300b
     record Unit(int Param, string Ru, string En, string Map, int Think);
     static readonly Dictionary<string, Unit> pool = new()
     {
+        ["4090"] = new(40900014, "Гигантская крыса", "Giant Rat", "m10_00_00_00", 40900000),
+        ["4200"] = new(42000014, "Летучая мышь", "Bat", "m10_00_00_00", 42000100),
+        ["4690"] = new(46900014, "Приращённый отпрыск", "Grafted Scion", "m10_00_00_00", 46900000),
+        ["4130"] = new(41301932, "Королева полулюдей", "Demi-Human Queen", "m31_09_00_00", 41301000),
+        ["2270"] = new(22700064, "Гигантский краб", "Giant Crab", "m12_02_00_00", 22700200),
+        ["2271"] = new(22710064, "Краб", "Crab", "m12_02_00_00", 22710000),
+        ["4180"] = new(41800065, "Дух-медуза", "Spirit Jellyfish", "m12_02_00_00", 41800000),
+        ["4220"] = new(42200064, "Сухопутный осьминог", "Land Octopus", "m12_02_00_00", 42200000),
+        ["4230"] = new(42300064, "Малый осьминог", "Small Land Octopus", "m12_02_00_00", 42300000),
+        ["4630"] = new(46300766, "Рунный медведь", "Runebear", "m12_03_00_00", 46300000),
+        ["4580"] = new(45801072, "Большой червемордый", "Great Wormface", "m13_00_00_00", 45800000),
+        ["2110"] = new(21100072, "Зверь-священник", "Beast Clergyman", "m13_00_00_00", 21100000),
+        ["2274"] = new(22740024, "Кристальный краб", "Crystal Crab", "m14_00_00_00", 22740200),
+        ["2275"] = new(22750024, "Лунный краб", "Moon Crab", "m14_00_00_00", 22750020),
+        ["4040"] = new(40401038, "Огненный слизень", "Fire Slug", "m16_00_00_00", 40400000),
+        ["4910"] = new(49100038, "Магмовый змей", "Magma Wyrm", "m16_00_00_00", 49100000),
+        ["4420"] = new(44200035, "Гигантский рак", "Giant Crayfish", "m35_00_00_00", 44200000),
+        ["4601"] = new(46010120, "Карийский тролль-рыцарь", "Carian Troll Knight", "m60_34_46_00", 46010000),
+        ["3180"] = new(31800021, "Волк альбиноров", "Albinauric Wolf", "m60_35_50_00", 31800020),
+        ["4560"] = new(45600000, "Гигантская ворона", "Giant Crow", "m60_47_38_00", 45600000),
+        ["4602"] = new(46020050, "Снежный тролль", "Snowfield Troll", "m60_50_53_00", 46020000),
+        ["4770"] = new(47702034, "Горгулья", "Gargoyle", "m11_00_00_00", 47702000),
         ["n"] = new(43000006, "Странствующий вельможа", "Wandering Noble", "m18_00_00_00", 43000006),
         ["f"] = new(43710010, "Пехотинец Годрика", "Godrick Foot Soldier", "m60_42_38_00", 43710000),
         ["r"] = new(40800014, "Крыса", "Rat", "m10_00_00_00", 40800000),

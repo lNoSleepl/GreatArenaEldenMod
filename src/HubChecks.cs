@@ -45,9 +45,11 @@ partial class Program
         var hidden=map.Parts.Enemies.Where(n=>n.NPCParamID is >=88100000 and <88110000).Select(n=>(int)n.EntityID).ToArray();
         Check(hidden.Length==25 && route.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==hubReady),"Rest route");
         Check(EventAt(11102492).Instructions.Any(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Balcony confirmation");
+        foreach(bool after in new[]{false,true})
         for(int mask=0;mask<8;mask++)
         {
             var flags=new HashSet<int>{gift,joined,unlocked};
+            if(after){flags.Add(Top(1));flags.Add(milestoneBase);} // Already settled first clear.
             if((mask&1)!=0)flags.Add(gear);
             if((mask&2)!=0)flags.Add(smith);
             if((mask&4)!=0)flags.Add(spiritsOpen);
@@ -69,7 +71,9 @@ partial class Program
                     if(op.Bank==2004 && op.ID==29)disabled[Int(a)]=a[4]==1;
                 }
                 Check(hidden.All(id=>!enabled[id] && disabled[id]),"Vanilla NPC after rest");
-                Check(enabled[herald] && !disabled[herald] && enabled[graceActor],"Herald or table after rest");
+                Check(enabled[herald]!=after && disabled[herald]==after && enabled[graceActor],"Herald or table after rest");
+                foreach(var id in new[]{guide,guide+1})
+                    Check(enabled[id]==after && disabled[id]!=after,"Guide after rest");
                 for(int n=1;n<=vendorCount;n++)
                     Check(enabled[herald+n]==flags.Contains(VendorFlag(n)) && disabled[herald+n]!=enabled[herald+n],"Vendor after rest");
                 if(!flags.Contains(smith))Check(!enabled[11100715] && disabled[11100715],"Smith after rest");
@@ -77,7 +81,7 @@ partial class Program
                 Check(Collect(EventAt(11102493),flags).Count==0 && flags.Contains(hubReady),"Rest payout or travel lock");
             }
         }
-        WriteLine("VERIFIED 24 Roundtable rest cycles: NPC visibility, no duplicate awards and travel readiness.");
+        WriteLine("VERIFIED 48 Roundtable rest cycles: NPC visibility, no duplicate awards and travel readiness.");
     }
     static void CheckGrace(EMEVD script, MSBE map)
     {
@@ -175,24 +179,37 @@ partial class Program
                 Check(mark.CommandID == 11 && Int(mark.Arguments[0], 1) == heraldMet && mark.Arguments[1][0] == 0x41
                     && page.Conditions.Single().TargetState == 1, "Herald greeting completion");
                 WriteLine("VERIFIED Roundtable perimeter, first greeting and return to arena selection.");
-                Check(states[2].EntryCommands.Count == stageCount + 2 && states[4].Conditions.Count == stageCount + 2 && states[4].Conditions[0].TargetState == 9 && states[9].EntryCommands[0].CommandID == 11 && Int(states[9].EntryCommands[0].Arguments[0], 1) == yes, "Herald choice");
-                Check(!states[2].EntryCommands.Any(c => c.Arguments.Any(a => a.SequenceEqual(Number(15000540))))
-                    && !states[4].Conditions.Any(c => c.TargetState == 17), "Unexpected Herald level up");
-                Check(states[4].Conditions.Last().TargetState == 7 && states[7].Conditions[0].TargetState == 24, "Leave");
-                for (int t = 0; t < stageCount; t++)
+                for(int role=-1;role<2;role++)
                 {
-                    var option = states[2].EntryCommands[t + 1];
-                    var args = option.Arguments;
-                    Check(option.CommandBank == 5 && option.CommandID == 19 && Int(args[0], 2) == Top(t)
-                        && Int(args[1], 1) == t + 2 && Int(args[2], 1) == msg + 30 + t, "Arena menu gate");
-                    var choice = states[4].Conditions[t + 1];
-                    Check(choice.Evaluator.SequenceEqual(new byte[] { 0xAF, B(0x42 + t), 0x95, 0xA1 }), "Arena menu result");
-                    var actionState = states[choice.TargetState.Value];
-                    var commands = actionState.EntryCommands;
-                    Check(commands.Count == 2 && commands.All(c => c.CommandID == 11 && c.Arguments[1][0] == 0x41)
-                        && Int(commands[0].Arguments[0], 1) == pickArena + t && Int(commands[1].Arguments[0], 1) == yes
-                        && actionState.Conditions.Single().TargetState == 24, "Arena menu selection");
+                    bool ash=role==1;
+                    var actor=role<0 ? npc : a.Parts.Enemies.Single(x=>x.EntityID==guide+role);
+                    var menu=ESD.Read(es.Files.Single(f=>f.Name.EndsWith("t"+actor.TalkID+".esd")).Bytes).StateGroups[2147483644];
+                    int count=role<0?1:stageCount;
+                    Check(menu[2].EntryCommands.Count==count+1 && menu[4].Conditions.Count==count+1
+                        && menu[4].Conditions.Last().TargetState==7 && menu[7].Conditions[0].TargetState==24,"Guide leave");
+                    for(int t=0;t<count;t++)
+                    {
+                        var choice=menu[2].EntryCommands[t==0?count-1:t-1];
+                        var args=choice.Arguments;
+                        int offset=t==0?0:1;
+                        if(t>0) Check(choice.CommandBank==5 && Int(args[0],2)==Access(t,ash),"Guide path gate");
+                        Check(Int(args[offset],1)==t+1 && Int(args[offset+1],1)==msg+(ash&&t>0?80:30)+t,"Guide text");
+                        var selected=menu[4].Conditions[t];
+                        if(t>0) Check(selected.Evaluator.SequenceEqual(new byte[]{0xAF,B(0x41+t),0x95,0xA1}),"Guide selection");
+                        var state=menu[selected.TargetState.Value];
+                        Check(state.EntryCommands.Select(x=>Int(x.Arguments[0],1)).SequenceEqual(new[]{ashRequest,pickArena+t,yes})
+                            && Int(state.EntryCommands[0].Arguments[1],1)==(ash&&t>0?1:0)
+                            && state.Conditions.Single().TargetState==24,"Guide direction");
+                    }
                 }
+                var field=ESD.Read(BND4.Read(target+fieldArchive).Files.Single(f=>f.Name.EndsWith("t"+fieldTalk+".esd")).Bytes).StateGroups[2147483644];
+                var step=field[field[8].Conditions.Single().TargetState.Value];
+                for(int i=0;i<victoryLines.Length;i++){
+                    var line=step.EntryCommands.Single();
+                    Check(line.CommandID==17 && Int(line.Arguments[1],1)==msg+74+i && step.Conditions.Single().Evaluator.SequenceEqual(Convert.FromHexString(dialogClosed)),"Court dialogue");
+                    step=field[step.Conditions.Single().TargetState.Value];
+                }
+                Check(Int(step.EntryCommands.Single().Arguments[0],1)==leaveCourt && step.Conditions.Single().TargetState==24,"Court return");
             }
             if (j > 0)
             {
@@ -213,29 +230,38 @@ partial class Program
                 Check(stock.Count(x => x.ID >= left && x.ID <= right) == stockList.Count(o => o.Vendor == j - 1) && left == merchant + shopRange * (j - 1) && right == left + shopRange - 1, "Wrong vendor inventory");
             }
         }
+        for(int progress=0;progress<=stageCount;progress++)
+        {
+            var legacy=Enumerable.Range(unlocked,Math.Min(stageCount,progress+1)).ToHashSet();
+            legacy.Add(gift);
+            if(progress==stageCount)legacy.Add(won);
+            Collect(s.Events.Single(e=>e.ID==11102490),legacy);
+            Check(legacy.Contains(forkSaved),"Fork migration missing");
+            for(int t=2;t<=stageCount;t++)
+                Check(legacy.Contains(Access(t,false))==(t<=progress) && !legacy.Contains(Access(t,true)),"Split legacy saves");
+            legacy.Add(Top(2));
+            legacy.Add(Access(2,true));
+            Collect(s.Events.Single(e=>e.ID==11102490),legacy);
+            Check(legacy.Contains(Access(2,false))==(progress>=2),"Migration repeated after Ash clear");
+        }
+        foreach(bool ash in new[]{false,true})
+        for(int other=1;other<stageCount;other++)
         for (int tier = 0; tier < stageCount; tier++)
         for (int w = 0; w <= 15; w++)
-        // -2 cancels, -1 starts the campaign, 0..7 request an arena (including locked ones).
+        // -2 cancels, -1 simulates the old balcony shortcut.
         for (int action = -2; action < stageCount; action++)
         {
             var flags = Enumerable.Range(unlocked, tier + 1).ToHashSet();
+            flags.Add(forkSaved);
+            for(int t=2;t<=tier;t++)flags.Add(Access(t,ash));
+            if(tier>0)for(int t=2;t<=other;t++){flags.Add(Access(t,!ash));flags.Add(Top(t));}
             flags.Add(active + tier);
             flags.Add(pickArena + (tier + 1) % stageCount);
             flags.Add(death);
             for (int k = 0; k < w; k++)
                 flags.Add(cleared + k);
-            foreach (var i in entry.TakeWhile(x => x.Bank != 1001))
-            {
-                if (i.Bank == 2003 && i.ID == 22)
-                    flags.RemoveWhere(x => x >= Int(i.ArgData) && x <= Int(i.ArgData, 4));
-                if (i.Bank == 2003 && i.ID == 66)
-                {
-                    if (i.ArgData[8] == 1)
-                        flags.Add(Int(i.ArgData, 4));
-                    else
-                        flags.Remove(Int(i.ArgData, 4));
-                }
-            }
+            flags.Add(gift);
+            Check(Collect(s.Events.Single(e=>e.ID==11102490),flags).Count==0,"Repeat gift on route");
             Check(flags.Contains(death), "Result lost before payment");
             flags.Remove(death);
             flags.Add(hubReady);
@@ -243,6 +269,7 @@ partial class Program
             int destination = 0;
             if (action != -2) flags.Add(yes);
             if (action >= 0) flags.Add(pickArena + action);
+            if(ash && action>0) flags.Add(ashRequest);
             for (int k = 0; k < prompt.Count; k++)
             {
                 var i = prompt[k];
@@ -265,14 +292,14 @@ partial class Program
                 if (i.Bank == 2003 && i.ID == 14)
                     destination = Int(arg, 4);
             }
-            int selected = action == -1 ? tier : action;
+            int selected = action == -1 && tier==0 ? 0 : action;
             bool launch = selected >= 0 && selected <= tier;
-            Check(flags.Contains(attempt) == launch && flags.Contains(singleArena) == (launch && action >= 0), "Mode");
+            Check(flags.Contains(attempt) == launch && flags.Contains(singleArena) == launch, $"Mode choice={action} tier={tier} other={other} ash={ash}");
             Check(!flags.Any(x => x >= pickArena && x < singleArena) && !flags.Contains(yes), "Stale choice");
             Check(Enumerable.Range(unlocked, tier + 1).All(flags.Contains), "Lost progression");
             if (launch)
                 Check(flags.Contains(firstTier + selected) && flags.Contains(active + selected), "New run flags");
-            Check(destination == (launch ? stages[selected].Base + 997 : 0), "Dialog exit");
+            Check(destination == (launch ? (ash && selected>0 ? ashPath[selected] : stages[selected]).Base + 997 : 0), "Dialog exit");
         }
         Check(a.Regions.Others.Any(x => x.EntityID == portal), "Balcony");
         foreach (int flag in new[] { gear, smith, spiritsOpen })
@@ -281,7 +308,7 @@ partial class Program
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
         CheckMarket(stock);
-        WriteLine("VERIFIED 1280 hub paths, death reset, 7 NPCs, 6 shop ranges and spawn point.");
+        WriteLine("VERIFIED 17920 hub paths, death reset, 9 NPCs, 6 shop ranges and spawn point.");
     }
 
     static void CheckMarket(List<PARAM.Row> stock)

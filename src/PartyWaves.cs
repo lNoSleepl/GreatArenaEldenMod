@@ -74,13 +74,13 @@ partial class Program
             {
                 for (int p = 2; p <= 4; p++)
                 for (int j = 0; j < original.Length; j++)
-                    Add(Guard(guards[t][((p - 2) * original.Length + j + (w == 10 ? 1 : 0)) % 4]), p, 0);
+                    Add(Guard(Escorts(d)[((p - 2) * original.Length + j + (w == 10 ? 1 : 0)) % 4]), p, 0);
             }
             else
             {
                 for (int j = 0; j < 4; j++)
-                    Add(Guard(guards[t][j]), Math.Max(2, j + 1), 1);
-                Add(Guard(elites[t]), 2, 2);
+                    Add(Guard(Escorts(d)[j]), Math.Max(2, j + 1), 1);
+                Add(Guard(Elite(d)), 2, 2);
             }
             if (w % 5 != 0)
             {
@@ -88,7 +88,7 @@ partial class Program
                 for (int j = 0; j < team.Count; j++)
                 {
                     var f = team[j];
-                    if (j % original.Length != Slot(t,w)) continue;
+                    if (j % original.Length != Slot(d,w)) continue;
                     team[j] = f with { Pick = 0 };
                     for (int v = 1; v <= 2; v++)
                     {
@@ -227,7 +227,7 @@ partial class Program
         Flag(traceWave+w-1);
         ChooseParty(d, w);
         Flag(traceWave+15+w-1);
-        int key = msg + 100 + t * 20 + w;
+        int key = WaveKey(d,w);
         Msg(key);
         // Request streaming before the reveal, including boss reinforcements.
         foreach(var f in team)
