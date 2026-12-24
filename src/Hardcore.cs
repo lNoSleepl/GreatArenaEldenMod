@@ -25,6 +25,7 @@ partial class Program
     {
         reg = SFUtil.DecryptERRegulation(target + "regulation.bin");
         tables.Clear();
+        Tab("ItemLotParam_map").Rows.RemoveAll(row => row.ID == normalEmptyLot);
         AddPumpkinHelm();
         AddRelics();
         foreach (bool paid in new[] {false,true})
@@ -196,7 +197,7 @@ partial class Program
         foreach (bool online in new[]{false,true})
         {
             string src=online?party:target, root=HardRoot(online);
-            foreach(string p in Directory.EnumerateFiles(src,"*.dcx",SearchOption.AllDirectories))
+            foreach(string p in Directory.EnumerateFiles(src,"*.dcx",SearchOption.AllDirectories).Append(src+compassPath))
             {
                 string rel=Path.GetRelativePath(src,p);
                 Directory.CreateDirectory(Path.GetDirectoryName(root+rel));

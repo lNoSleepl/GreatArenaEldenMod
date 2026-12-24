@@ -177,6 +177,6 @@ try {
         if ($env:GREAT_BATTLE_REPORTS) {
             Copy-Item -LiteralPath $localDocs -Destination $outDir -Recurse -Force
         }
-        Write-Host "Ready: $outDir\Start-Coop.cmd, Start-GreatBattle.cmd, Hardcore-Solo.exe, Hardcore-Party.exe"
+        Write-Host "Ready: $outDir\GreatBattle.exe, Hardcore.exe (Seamless Co-op)"
     }
 } finally { Pop-Location }

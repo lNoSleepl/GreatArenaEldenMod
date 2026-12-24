@@ -5,7 +5,7 @@ partial class Program
     // All choices are latched per wave. Late network updates cannot change its roster.
     static int PartyFlag(int w) => partyFlags + 4 * (w - 1);
     static int Formation(int w) => shared + rotations * (w - 1);
-    static int CoopZone(Arena d, int k) => d.Base + d.PartyZones + k % places;
+    static int CoopZone(Arena d, int k) => d.SpawnBase + d.PartyZones + k % places;
     // Each rotation covers two adjacent host positions. Keep a two-slot buffer on either side.
     static int[] offsets => Content.Online.Offsets;
     record Fighter(int Id, int Players, int Phase, int Source, int Pick = -1, int Position = -1);
@@ -15,6 +15,7 @@ partial class Program
         var points = Ring(d, t, places);
         var template = map.Regions.Others.Single(x => x.EntityID == Zone(d, 0));
         var arrival=(MSBE.Region.Other)template.DeepCopy();
+        if (d.AshTier>0) arrival.RegionID=map.Regions.GetEntries().Max(x=>x.RegionID)+1;
         arrival.Name="GB_PartyArrival";
         arrival.EntityID=(uint)ArrivalZone(d);
         arrival.Position=d.Start;
@@ -23,6 +24,7 @@ partial class Program
         for (int i = 0; i < places; i++)
         {
             var zone = (MSBE.Region.Other)template.DeepCopy();
+            if (d.AshTier>0) zone.RegionID=arrival.RegionID+i+1;
             zone.Name = $"GB_Party_{i}";
             zone.EntityID = (uint)CoopZone(d, i);
             zone.Position = points[i];
@@ -31,12 +33,12 @@ partial class Program
         }
         // Reuse this arena's own parameters, AI and models, using only ordinary waves for escorts.
         var all = d.Waves.SelectMany((row, index) => row.Select(c => (unit:c, wave:index + 1)))
-            .Select((x,i) => (x.unit, x.wave, id:d.Base + ArenaOffset.Actors + i)).ToList();
+            .Select((x,i) => (x.unit, x.wave, id:d.SpawnBase + ArenaOffset.Actors + i)).ToList();
         Check(ArenaOffset.Actors + all.Count <= extraActor, "Base actor ID range");
         var squads = new Fighter[15][];
         var used = map.Parts.GetEntries().Select(x => (int)x.EntityID)
             .Concat(map.Regions.GetEntries().Select(x => (int)x.EntityID)).ToHashSet();
-        var free = new Queue<int>(Enumerable.Range(d.Base + extraActor, ArenaOffset.Zones - extraActor)
+        var free = new Queue<int>(Enumerable.Range(d.SpawnBase + extraActor, ArenaOffset.Zones - extraActor)
             .Where(id => !used.Contains(id)));
         int seq = 0;
         for (int w = 1; w <= 15; w++)
@@ -67,9 +69,10 @@ partial class Program
             }
             else if (w < 15)
             {
+                int leaders = BossCount(d,w);
                 for (int p = 2; p <= 4; p++)
-                for (int j = 0; j < original.Length; j++)
-                    Add(Guard(Escorts(d)[((p - 2) * original.Length + j + (w == 10 ? 1 : 0)) % 4]), p, 0);
+                for (int j = 0; j < leaders; j++)
+                    Add(Guard(Escorts(d)[((p - 2) * leaders + j + (w == 10 ? 1 : 0)) % 4]), p, 0);
             }
             else
             {
@@ -93,7 +96,7 @@ partial class Program
                             Check(used.Add(id), "Party variant ID collision");
                             var unit = (MSBE.Part.Enemy)map.Parts.Enemies.Single(x => x.EntityID == source).DeepCopy();
                             unit.EntityID = (uint)id;
-                            unit.InstanceID = 9400 + (id - d.Base - 4850);
+                            unit.InstanceID = 9400 + (id - d.SpawnBase - ArenaOffset.Alternatives);
                             unit.Name = unit.ModelName + "_" + unit.InstanceID;
                             map.Parts.Enemies.Add(unit);
                         }
@@ -174,7 +177,7 @@ partial class Program
                 for (int k = 0; k < rotations; k++)
                 {
                     SkipOff(Formation(w) + k, 1);
-                    I(2004, 41, f.Id, B(1), CoopZone(d, 2 * k + offsets[f.Position < 0 ? j : f.Position]), -1);
+                    PlaceFighter(f.Id,CoopZone(d, 2 * k + offsets[f.Position < 0 ? j : f.Position]));
                 }
             });
         }
@@ -246,7 +249,7 @@ partial class Program
         SpawnTeam(d, w, team, 0);
         Flag(traceWave+45+w-1);
         if (w % 5 == 0)
-            for (short bar = 0; bar < d.Waves[w - 1].Length; bar++)
+            for (short bar = 0; bar < BossCount(d,w); bar++)
                 I(2003, 11, (sbyte)1, team[bar].Id, bar, key);
         Wait(0.6f);
         if (w == 15)
@@ -267,7 +270,7 @@ partial class Program
         Label(13);
         IfFlag(complete + w - 1);
         if (w % 5 == 0)
-            for (short bar = 0; bar < d.Waves[w - 1].Length; bar++)
+            for (short bar = 0; bar < BossCount(d,w); bar++)
                 I(2003, 11, (sbyte)0, team[bar].Id, bar, key);
         // Release the previous wave and unused reinforcements, not just their AI.
         foreach(var f in team)

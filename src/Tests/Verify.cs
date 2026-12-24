@@ -18,6 +18,17 @@ partial class Program
             Check(e.Instructions.Count(i => i.Bank == 2003 && i.ID == 11 && i.ArgData[0] == visible
                 && Int(i.ArgData,4) == group[bar] && BitConverter.ToInt16(i.ArgData,8) == bar) == 1, "Boss bar slot");
     }
+    static void CheckBellReceipt(Event repair)
+    {
+        var code=repair.Instructions;
+        int give=code.FindIndex(i=>i.Bank==2003 && i.ID==4 && Int(i.ArgData)==lot+9001);
+        bool HasBell(int j,int group)=>code[j].Bank==3 && code[j].ID==16 && code[j].ArgData[0]==group &&
+            code[j].ArgData[1]==3 && Int(code[j].ArgData,4)==bellItem && code[j].ArgData[8]==1;
+        Check(give>=2 && give+2<code.Count && HasBell(give-2,1) &&
+            code[give-1].Bank==1000 && code[give-1].ID==1 && code[give-1].ArgData.Take(3).SequenceEqual(new byte[]{1,1,1}) &&
+            HasBell(give+1,0) && code[give+2].Bank==2003 && code[give+2].ID==66 &&
+            Int(code[give+2].ArgData,4)==bellReceived && code[give+2].ArgData[8]==1,"Missing bell ownership or receipt");
+    }
     static void Verify()
     {
         var layout = JsonDocument.Parse(File.ReadAllText(sb + "EMEVD/Layouts/ER.json"));
@@ -59,9 +70,11 @@ partial class Program
         Check(!items.ContainsKey(pumpkinLot) && relics.All(r=>!items.ContainsKey(r.LotId)),"Hardcore trophy in normal loot");
         var repair=n.Events.Single(e=>e.ID==bellEvent);
         Inspect(repair);
-        Check(Convert.ToInt32(items[lot+9001]["lotItemId01"].Value)==bellItem &&
-            repair.Instructions.Any(i=>i.Bank==3 && i.ID==16 && Int(i.ArgData,4)==bellItem) &&
-            Int(repair.Instructions.Single(i=>i.Bank==2003 && i.ID==4).ArgData)==lot+9001,"Missing bell repair");
+        var vanillaBell=items[103900];
+        Check(Convert.ToInt32(vanillaBell["lotItemId01"].Value)==bellItem &&
+            Convert.ToInt32(vanillaBell["getItemFlagId"].Value)==bellReceived &&
+            Convert.ToInt32(items[lot+9001]["lotItemId01"].Value)==bellItem,"Spirit bell lot");
+        CheckBellReceipt(repair);
         var monuments=Table("BuddyStoneParam",param).Rows.ToDictionary(x=>x.ID);
         var mobs = 0;
         var bcount = 0;
@@ -71,10 +84,12 @@ partial class Program
             var a = MSBE.Read(target + mapPath(d.Map));
             var s = Built(d.Map);
             var zero = s.Events.Single(e => e.ID == 0);
+            CheckColosseumMap(s,a,d);
+            CheckAshSpawns(s,a,d);
             int stone=Stone(d), area=stone+2000;
             int Binding(string key)=>Convert.ToInt32(monuments[stone][key].Value);
             Check(Binding("talkChrEntityId")==stone && Binding("overwriteActivateRegionEntityId")==area &&
-                Binding("summonedEventFlagId")==area && Binding("eliminateTargetEntityId")==0 &&
+                Binding("summonedEventFlagId")==area && Binding("eliminateTargetEntityId")==SpiritTargets(d) &&
                 a.Parts.Enemies.Single(x=>x.EntityID==stone).TalkID==2000 &&
                 a.Regions.Others.Single(x=>x.EntityID==area).Position==d.Start &&
                 !zero.Instructions.Any(i=>i.Bank==2004 && i.ID==5 && Int(i.ArgData)==stone && i.ArgData[4]==0) &&
@@ -104,9 +119,7 @@ partial class Program
                 Check(zero.Instructions.Count(i => i.Bank == 2000 && i.ID == 0 && Int(i.ArgData, 4) == move.ID) == 1, "Position event");
                 Check(e.Instructions.Any(i => i.Bank == 2003 && i.ID == 66 && Int(i.ArgData, 4) == spawnSignal + w - 1), "Trigger");
                 var group = move.Instructions.Where(i => i.Bank == 2004 && i.ID == 5 && i.ArgData[4] == 1).Select(i => Int(i.ArgData)).ToArray();
-                if (SoloDuel(d,w))
-                    Check(group.SequenceEqual(new[] { d.Base + ArenaOffset.Actors }), "Solo opening fighter");
-                else Check(group.Length == d.Waves[w - 1].Length + (w % 5 == 0 ? 0 : 2), "Group size");
+                Check(group.Length == d.Waves[w - 1].Length + (w % 5 == 0 ? 0 : 2), "Group size");
                 if (w % 5 != 0)
                 {
                     var swap = d.Variants[w-1].Choices;
@@ -120,14 +133,17 @@ partial class Program
                 }
                 if (w % 5 == 0)
                 {
-                    CheckBossBars(e, group);
-                    bcount += group.Length;
+                    var leaders = group.Take(BossCount(d,w)).ToArray();
+                    CheckBossBars(e, leaders);
+                    Check(!e.Instructions.Any(i=>i.Bank==2003 && i.ID==11 && group.Skip(leaders.Length).Contains(Int(i.ArgData,4))), "Escort boss bar");
+                    bcount += leaders.Length;
                 }
                 seq.AddRange(group);
+                Check(group.All(id=>a.Parts.Enemies.Single(n=>n.EntityID==id).EntityGroupIDs.Contains((uint)SpiritTargets(d))),"Spirit targets "+d.Id);
                 ValidateMoves(a, move, d, w, group);
             }
             var ids = seq.ToArray();
-            Check(ids.Distinct().Count() == d.Waves.Sum(x => x.Length) + 24 - (SoloDuel(d,1) ? 3 : 0), "Duplicates");
+            Check(ids.Distinct().Count() == d.Waves.Sum(x => x.Length) + 24, "Duplicates");
             foreach (int id in ids)
             {
                 var m = a.Parts.Enemies.Single(x => x.EntityID == id);
@@ -177,14 +193,14 @@ partial class Program
                             {
                                 int wave = flag - spawnSignal + 1;
                                 if (wave % 5 != 0) flags.Add(Choice(wave) + pick);
-                                spawned = SoloDuel(d,wave) ? 1 : d.Waves[wave - 1].Length;
+                                spawned = d.Waves[wave - 1].Length;
                             }
                             if (flag >= lastWave && flag < lastWave + 15 && arg[8] == 1)
                             {
                                 int key = PartialLot(t, flag - lastWave + 1);
                                 Check(items.ContainsKey(key), "Reward lot");
                                 int w = from + got.Count + 1;
-                                var expected = SoloRoster(d,w,Selected(d,w,w % 5 == 0 ? 0 : pick));
+                                var expected = Selected(d,w,w % 5 == 0 ? 0 : pick);
                                 Check(spawned == guards.Count && guards.SequenceEqual(expected) && awake.SequenceEqual(expected), "Wave activation and kill gate");
                                 got.Add(key);
                                 spawned = 0; guards.Clear(); awake.Clear();

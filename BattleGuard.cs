@@ -70,29 +70,14 @@ internal static class BattleGuard
 #if GUARD
     public static int Main(string[] args)
     {
+        if(args.Length!=1 || args[0]!="check") return 1;
         try {
             Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
             Verify();
-            if(args.Length==1 && args[0]=="check")return 0;
-            if(args.Length!=1 || (args[0]!="coop" && args[0]!="solo") || Process.GetProcessesByName("eldenring").Length!=0)
-                throw new InvalidOperationException("Close Elden Ring first.");
-            object user=Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam\ActiveProcess","ActiveUser",null);
-            if(!(user is int) || (int)user==0)throw new InvalidOperationException("Sign in to Steam first.");
-            ulong id=76561197960265728UL+unchecked((uint)(int)user);
-            string name=args[0]=="solo"?"GB0001.sl2":"ER0000.gba";
-            string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"EldenRing",id.ToString(),name);
-            if(File.Exists(path)){
-                if(new FileInfo(path).Length!=28967888 || (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
-                    throw new InvalidDataException("Unexpected save format.");
-                byte[] data=File.ReadAllBytes(path);
-                if(Encoding.ASCII.GetString(data,0,4)!="BND4" || BitConverter.ToUInt64(data,0x19003B0+4)!=id)
-                    throw new InvalidDataException("Unexpected save owner.");
-                Snapshot(id,name,data,"session");
-            }
             return 0;
         } catch(Exception) {
             Log("preflight-stop");
-            Console.Error.WriteLine("Launch stopped. Check Steam, save format, free space and installation files.");
+            Console.Error.WriteLine("Check Great Battle installation files.");
             return 1;
         }
     }

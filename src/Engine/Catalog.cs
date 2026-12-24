@@ -4,7 +4,12 @@ using static Content;
 internal record Unit(int Param,string Ru,string En,string Map,int Think);
 internal record Arena(string Id,int Tier,string Map,int Base,string Ru,string En,int Anchor,Vector3 Start,
     Vector3 Center,int Scale,string[][] Waves,int AshTier,string[] Escorts,string Elite,Swap[] Variants,
-    Ring Geometry,int[] Suppress,int PartyZones);
+    Ring Geometry,int[] Suppress,int PartyZones)
+{
+    // The +300 event offset on Ash maps would place spawn regions in the
+    // native 5100 entity groups. Use Loretta's map-relative slots for waves.
+    public int SpawnBase => AshTier>0 ? Base-Base%10000 : Base;
+}
 
 // The file name, JSON enumeration order and the translated name never determine a save slot.
 internal sealed class Catalog

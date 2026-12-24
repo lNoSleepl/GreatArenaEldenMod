@@ -5,23 +5,75 @@ using Event = SoulsFormats.EMEVD.Event;
 partial class Program
 {
     static int placements = 0;
+    static void CheckColosseumMap(EMEVD s, MSBE map, Arena d)
+    {
+        if (d.Id!="limgrave_colosseum") return;
+        Check(!s.Events.Any(e=>e.ID is 45022200 or 45022210 or 45022220 or 45022260) &&
+            !s.Events.SelectMany(e=>e.Instructions).Any(i=>i.Bank==2003 && i.ID==54 ||
+                i.Bank==2000 && i.ID==6 && Int(i.ArgData,4) is 98005100 or 98005120),"Native match or generator");
+        Check(map.Regions.InvasionPoints.Count==0 && map.Events.Generators.Count==0 &&
+            map.Regions.Others.All(r=>r.Name.StartsWith("GB_")) &&
+            map.Parts.Enemies.All(e=>e.EntityID==Stone(d) || e.EntityGroupIDs.Contains((uint)SpiritTargets(d))) &&
+            map.Parts.Players.Single().EntityID==d.Base+ArenaOffset.PlayerEntry &&
+            !map.Parts.Assets.Any(a=>ColosseumProp(a.ModelName)) &&
+            map.Parts.Collisions.Any(c=>c.Name=="h001000" && c.HitFilterID==8) &&
+            map.Parts.Assets.Any(a=>a.ModelName=="AEG400_278") &&
+            map.Parts.Assets.Any(a=>a.ModelName=="AEG400_279"),"Clean Colosseum floor and entry");
+        var regions=map.Regions.GetEntries();
+        foreach(var zone in regions.Where(r=>r.Name.StartsWith("GB_")))
+            Check(regions.Count(r=>r.RegionID==zone.RegionID)==1 && regions.Count(r=>r.EntityID==zone.EntityID)==1,
+                "Colosseum region collision "+zone.Name);
+        var actors=map.Parts.Enemies.Where(n=>n.EntityGroupIDs.Contains((uint)SpiritTargets(d))).ToArray();
+        Check(actors.Length>0 && !regions.Any(r=>r.Name=="GB_SoloFloor") &&
+            actors.All(n=>n.CollisionPartName=="h001000" && (n.DisplayDataStruct.DisplayGroups[0]&1)!=0), "Colosseum floor and visibility");
+    }
+    static void CheckAshSpawns(EMEVD s, MSBE map, Arena d)
+    {
+        if (d.AshTier<=0) return;
+        var actors=map.Parts.Enemies.Where(n=>n.EntityGroupIDs.Contains((uint)SpiritTargets(d))).ToArray();
+        var ids=actors.Select(a=>(int)a.EntityID).ToHashSet();
+        var parts=map.Parts.GetEntries();
+        var groups=parts.SelectMany(p=>p.EntityGroupIDs).ToHashSet();
+        var regions=map.Regions.GetEntries();
+        var points=regions.Where(r=>r.Name.StartsWith("GB_Spawn_") || r.Name.StartsWith("GB_Party_")).ToArray();
+        Check(actors.Length==ids.Count && actors.All(n=>points.Any(p=>n.Position==p.Position)) &&
+            points.Count(p=>p.Name.StartsWith("GB_Spawn_"))==8,d.Id+" initial ring");
+        foreach(uint id in actors.Select(n=>n.EntityID).Concat(points.Select(r=>r.EntityID)).Append((uint)ArrivalZone(d)))
+            Check(id%10000<5000 && !groups.Contains(id),d.Id+" spawn/group overlap "+id);
+        foreach(int entry in new[]{50,0})
+        {
+            var prefix=s.Events.Single(e=>e.ID==entry).Instructions.TakeWhile(i=>
+                !(i.Bank==1003 && i.ID is 2 or 101 && Int(i.ArgData,4)==active+d.Tier)).ToArray();
+            foreach(int cmd in new[]{5,1})
+                Check(ids.IsSubsetOf(prefix.Where(i=>i.Bank==2004 && i.ID==cmd && i.ArgData[4]==0)
+                    .Select(i=>Int(i.ArgData))),d.Id+" early disable "+entry);
+        }
+        for(int w=1;w<=15;w++)
+        {
+            var move=s.Events.Single(e=>e.ID==d.Base+ArenaOffset.Position+w);
+            Check(move.Instructions.Any(i=>i.Bank==2004 && i.ID==41) &&
+                !move.Instructions.Any(i=>i.Bank==2004 && i.ID is 10 or 39 or 42),d.Id+" standard placement");
+        }
+    }
     static void ValidateMoves(MSBE a, Event e, Arena d, int wave, int[] group)
     {
         var zones = a.Regions.Others.Where(r => r.EntityID >= Zone(d, 0) && r.EntityID <= Zone(d, 7)).ToDictionary(r => (int)r.EntityID);
-        Check(zones.Count == 8, "Missing spawn zones");
+        const int count = 8;
+        Check(zones.Count == count, "Missing spawn zones");
         foreach (var r in zones.Values)
             Check(Vector3.Distance(r.Position, d.Start) > 7f, "Entry distance");
         var ins = e.Instructions;
         var rand = ins.Single(i => i.Bank == 2003 && i.ID == 17 && Int(i.ArgData) == randomSlot).ArgData;
-        Check(Int(rand) == randomSlot && Int(rand, 4) == randomSlot + 7 && rand[8] == 1, "Random range");
+        Check(Int(rand, 4) == randomSlot + 7 && rand[8] == 1, "Random range");
         var variants = new HashSet<int>();
-        Check(ins.Count(i => i.Bank == 2003 && i.ID == 17) == (wave % 5 == 0 || SoloDuel(d,wave) ? 1 : 2), "Roster RNG count");
+        Check(ins.Count(i => i.Bank == 2003 && i.ID == 17) == (wave % 5 == 0 ? 1 : 2), "Roster RNG count");
         for (int pick = 0; pick < (wave % 5 == 0 ? 1 : 3); pick++)
-        for (int slot = 0; slot < 8; slot++)
-        for (int mask = 0; mask < (1 << group.Length); mask++)
+        for (int slot = 0; slot < count; slot++)
+        for (int mask = 0; mask < (1 << d.Waves[wave-1].Length); mask++)
         {
-            group = SoloRoster(d,wave,Selected(d,wave,pick));
+            group = Selected(d,wave,pick);
             var enabled = new List<int>();
+            var observed = new List<int>();
             var positions = new Dictionary<int, int>();
             int index = 0;
             for (int j = 0; j < ins.Count; j++)
@@ -35,7 +87,8 @@ partial class Program
                             j += arg[0];
                         break;
                     case (1003, 202):
-                        Check(Int(arg, 4) == 10000 && arg[1] == 1 && zones.ContainsKey(Int(arg, 8)), "Near check");
+                        Check(Int(arg,4)==10000,"Player proximity check");
+                        Check(arg[1] == 1 && zones.ContainsKey(Int(arg, 8)), "Near check");
                         if ((mask & (1 << index)) != 0)
                             j += arg[0];
                         index++;
@@ -43,12 +96,16 @@ partial class Program
                     case (1000, 3):
                         j += arg[0];
                         break;
-                    case (2004, 5): enabled.Add(Int(arg)); break;
+                    case (2000, 0) when Int(arg,4)==d.Base+hudEvent: observed.Add(Int(arg,8)); break;
+                    case (2004, 5) when arg[4]==1: enabled.Add(Int(arg)); break;
                     case (2004, 41):
-                        positions.Add(Int(arg), Int(arg, 8));
+                        int id=Int(arg);
+                        Check(!positions.ContainsKey(id),"Duplicate warp");
+                        positions[id]=Int(arg,8);
                         break;
                 }
             }
+            Check(observed.SequenceEqual(group), "HUD roster");
             Check(enabled.SequenceEqual(group) && positions.Keys.SequenceEqual(group) && positions.Values.Distinct().Count() == group.Length, "Group overlap");
             foreach (var (id, pos) in positions)
             {
@@ -60,7 +117,7 @@ partial class Program
                 variants.Add(positions[group[0]]);
             placements++;
         }
-        Check(variants.Count == 8, "Not enough spawn variants");
+        Check(variants.Count == count, "Spawn variants");
     }
     static List<int> Collect(Event e, HashSet<int> flags)
     {

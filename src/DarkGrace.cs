@@ -16,6 +16,7 @@ partial class Program
         shade.StartDisabled=1;
         map.Regions.SFX.Add(shade);
         BuildDarkGlow();
+        BuildHoldLighting();
 
         // Run after the native choice of normal or burned table. Keep the grace
         // actor, registration, collision, menu and respawn point entirely intact.
@@ -29,6 +30,18 @@ partial class Program
         // The Hold's cool, low-exposure lighting preset, independent of the invasion.
         I(2012,11,1,0f);
         Stop();
+    }
+
+    const string holdLightPath="param/drawparam/m00_00_0001_commonevent.gparam.dcx";
+    static void BuildHoldLighting()
+    {
+        var light=GPARAM.Read(Get(holdLightPath));
+        var exposure=light.Params.Single(p=>p.Key=="Tone Map[Yebis]").Fields
+            .Single(f=>f.Key=="GS Presents - ToneMap-Exposure").Values.Single();
+        // Normal Hold is 4.2, original invasion preset is 3.6.
+        exposure.Value=4.08f;
+        Directory.CreateDirectory(target+"param/drawparam");
+        light.Write(target+holdLightPath);
     }
 
     static void BuildDarkGlow()

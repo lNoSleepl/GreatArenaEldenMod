@@ -195,6 +195,15 @@ partial class Program
         Check(traders.Select(x => x.CharaInitID).Distinct().Count() == 7 && traders.Select(x => x.TalkID).Distinct().Count() == 7, "Unique merchants");
         var center = a.Parts.Assets.Single(x => x.EntityID == graceAsset).Position;
         var arrival = a.Regions.GetEntries().Single(x => x.EntityID == tableSpawn).Position;
+        var door = a.Parts.Assets.Single(x => x.EntityID == 11101548).Position;
+        var axis = Vector3.Normalize((door-center) with { Y=0 });
+        var side = Vector3.Cross(axis,Vector3.UnitY);
+        for(int j=0;j<2;j++)
+        {
+            var offset=a.Parts.Enemies.Single(n=>n.EntityID==guide+j).Position-center;
+            Check(Vector3.Dot(offset,axis) is >9 and <9.6f &&
+                Math.Abs(Vector3.Dot(offset,side)-(j==0?-1.15f:1.15f))<.1f,"Guide clearance at the doorway");
+        }
         foreach (var x in traders)
         {
             var delta = center - x.Position;

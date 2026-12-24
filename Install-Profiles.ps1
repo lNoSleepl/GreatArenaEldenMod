@@ -24,10 +24,17 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
         if ([regex]::Matches($ini,$pattern).Count -ne 1) {throw "Unexpected Seamless setting: $key"}
         $ini = $ini -replace $pattern, ($key+' = '+$options[$key])
     }
-    [IO.File]::WriteAllText($settings,$ini,[Text.Encoding]::ASCII)
-    Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'package') -File | ForEach-Object {
-        $content = [IO.File]::ReadAllText($_.FullName) -replace '\r?\n', [Environment]::NewLine
-        [IO.File]::WriteAllText((Join-Path $OutDir $_.Name),$content,[Text.Encoding]::ASCII)
+    # Avoid a blocking locale warning over the fullscreen game for English-only Seamless builds.
+    $normalIni = $ini
+    $locales = @(Get-ChildItem -LiteralPath (Join-Path $coop 'locale') -File -Filter '*.json')
+    if ($locales.Count -eq 1 -and $locales[0].Name -eq 'english.json') {
+        $normalIni = $ini -replace '(?m)^mod_language_override[ \t]*=[ \t]*(?=\r?$)', 'mod_language_override = english'
+    }
+    [IO.File]::WriteAllText($settings,$normalIni,[Text.Encoding]::ASCII)
+    foreach ($name in 'GreatBattle.me3','Hardcore.me3') {
+        $source = Join-Path $PSScriptRoot "package\$name"
+        $content = [IO.File]::ReadAllText($source) -replace '\r?\n', [Environment]::NewLine
+        [IO.File]::WriteAllText((Join-Path $OutDir $name),$content,[Text.Encoding]::ASCII)
     }
     $hardCoop = Join-Path $OutDir 'HardcoreSeamless'
     [void][IO.Directory]::CreateDirectory($hardCoop)
@@ -45,11 +52,11 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     & $csc /nologo /optimize+ /platform:x64 /target:winexe "/out:$hud" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll (Join-Path $PSScriptRoot 'src\Hud\WaveHud.cs')
     if ($LASTEXITCODE -ne 0) {throw 'Wave HUD compilation failed'}
     $files = @('WaveHud.exe','WaveDX.dll','CoopLog.dll','TitleBridge.dll','loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
-        'GreatBattle.me3','GreatBattle-Coop.me3','Hardcore-Solo.me3','Hardcore-Party.me3')
+        'GreatBattle.me3','Hardcore.me3')
     foreach ($folder in 'SeamlessCoop','HardcoreSeamless') {
         $files += "$folder\ersc.dll","$folder\crashpad\crashpad_handler.exe"
     }
-    foreach ($folder in 'hardcore','hardcore-coop') {
+    foreach ($folder in 'hardcore-coop') {
         $files += Get-ChildItem -LiteralPath (Join-Path $OutDir "$folder\event") -File -Filter '*.emevd.dcx' |
             ForEach-Object { "$folder\event\$($_.Name)" }
     }
@@ -57,8 +64,8 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
         (Get-BattleDigest (Join-Path $OutDir $relative))+' '+$relative
     }
     [IO.File]::WriteAllLines($manifest,[string[]]$rows,[Text.Encoding]::ASCII)
-    foreach ($mode in 'Solo','Party','Test') {
-        $output = Join-Path $OutDir "Hardcore-$mode.exe"
+    foreach ($mode in 'Seamless','Test') {
+        $output = Join-Path $OutDir 'Hardcore.exe'
         $kind = 'winexe'
         if ($mode -eq 'Test') {
             $kind = 'exe'
@@ -69,14 +76,28 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     }
     & $output
     if ($LASTEXITCODE -ne 0) {throw 'Hardcore synthetic save tests failed'}
+    $normal = Join-Path $OutDir 'GreatBattle.exe'
+    & $csc /nologo /optimize+ /codepage:65001 /target:winexe "/out:$normal" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" (Join-Path $PSScriptRoot 'src\Launcher\NormalLauncher.cs') $guard
+    if ($LASTEXITCODE -ne 0) {throw 'Normal launcher compilation failed'}
+    $probe = Start-Process -FilePath $normal -ArgumentList 'check' -WindowStyle Hidden -Wait -PassThru
+    if ($probe.ExitCode -ne 0) {throw 'Normal launcher verification failed'}
     $checker = Join-Path $OutDir 'BattleGuard.exe'
     & $csc /nologo /optimize+ /codepage:65001 /define:GUARD /target:exe "/out:$checker" "/resource:$manifest,battle.files" $guard
     if ($LASTEXITCODE -ne 0) {throw 'Integrity checker compilation failed'}
     & $checker check
     if ($LASTEXITCODE -ne 0) {throw 'Post-install integrity verification failed'}
     $me3 = Join-Path $loader 'bin\me3.exe'
-    foreach ($file in 'GreatBattle.me3','GreatBattle-Coop.me3','Hardcore-Solo.me3','Hardcore-Party.me3') {
+    foreach ($file in 'GreatBattle.me3','Hardcore.me3') {
         & $me3 profile show -f (Join-Path $OutDir $file)
         if ($LASTEXITCODE -ne 0) {throw "Invalid profile: $file"}
+    }
+    # Retire only obsolete launch files, keeping backups outside the game folder.
+    $archive = Join-Path $PSScriptRoot ("work\old-launchers-" + [Guid]::NewGuid().ToString("N"))
+    foreach ($name in 'Start-GreatBattle.cmd','Start-Coop.cmd','Hardcore-Solo.exe','Hardcore-Party.exe','Hardcore-Solo.me3','Hardcore-Party.me3','GreatBattle-Coop.me3') {
+        $old = Join-Path $OutDir $name
+        if (Test-Path -LiteralPath $old -PathType Leaf) {
+            [void][IO.Directory]::CreateDirectory($archive)
+            Move-Item -LiteralPath $old -Destination (Join-Path $archive ($name+'.bak'))
+        }
     }
 }

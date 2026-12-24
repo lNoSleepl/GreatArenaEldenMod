@@ -16,27 +16,30 @@ partial class Program
             return p;
         }).ToArray();
     }
-    static int Zone(Arena d, int i) => d.Base + ArenaOffset.Zones + i % 8;
+    static int Zone(Arena d, int i) => d.SpawnBase + ArenaOffset.Zones + i % 8;
     static void AddZones(MSBE a, Arena d, int t, Vector3[] points)
     {
         var template = Map(hub).Regions.Others.Single(x => x.EntityID == regionTemplate);
-        for (int k = 0; k < 8; k++)
+        const int count = 8;
+        for (int k = 0; k < count; k++)
         {
             var r = (MSBE.Region.Other)template.DeepCopy();
             r.EntityID = (uint)Zone(d, k);
+            if (d.AshTier>0) r.RegionID=a.Regions.GetEntries().Max(x=>x.RegionID)+1;
             r.Name = "GB_Spawn_" + k;
             r.Position = points[k];
             r.Rotation = Turn(d.Start - r.Position);
             r.Shape = new MSB.Shape.Sphere(4.2f);
             a.Regions.Others.Add(r);
-            spawnDump.Add($"{t + 1};{k + 1};{r.Position.X:F2};{r.Position.Y:F2};{r.Position.Z:F2};{(k + 1) % 8 + 1}");
+            spawnDump.Add($"{t + 1};{k + 1};{r.Position.X:F2};{r.Position.Y:F2};{r.Position.Z:F2};{(k + 1) % count + 1}");
         }
     }
+    static void PlaceFighter(int id, int zone) => I(2004,41,id,B(1),zone,-1);
     static void PositionWave(EMEVD s, Arena d, int w, int[] group)
     {
         New(s, d.Base + ArenaOffset.Position + w, false);
         IfFlag(spawnSignal + w - 1);
-        if (!SoloDuel(d,w)) ChooseRoster(w, false);
+        ChooseRoster(w, false);
         Reset(randomSlot, randomSlot + 7);
         I(2003, 17, randomSlot, randomSlot + 7, B(1));
         ForRoster(d, w, group, (id, _) => Enable(id, 1));
@@ -46,9 +49,9 @@ partial class Program
             {
                 int point = k + j * 3;
                 I(1003, 202, B(2), B(1), 10000, Zone(d, point), 1);
-                I(2004, 41, id, B(1), Zone(d, point), -1);
+                PlaceFighter(id,Zone(d,point));
                 I(1000, 3, B(1));
-                I(2004, 41, id, B(1), Zone(d, point + 1), -1);
+                PlaceFighter(id,Zone(d,point+1));
             }));
         }
         I(1001, 1, 2);

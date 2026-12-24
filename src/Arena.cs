@@ -38,6 +38,11 @@ partial class Program
         var s = Script(d.Map);
         int seq = 0;
         var anchor = a.Parts.Enemies.Single(x => x.EntityID == d.Anchor);
+        // The only native enemy in Limgrave Colosseum is a summon monument at the gate.
+        // Its trigger collision does not represent the fighting floor.
+        var floor = d.Id is "limgrave_colosseum" or "caelid_colosseum"
+            ? a.Parts.Collisions.Single(c => c.Name == "h001000" && c.HitFilterID == 8).Name
+            : anchor.CollisionPartName;
         var start = (MSBE.Part.Player)a.Parts.Players.FirstOrDefault(x => x.EntityID != 0)?.DeepCopy() ?? (MSBE.Part.Player)a.Parts.Players.First().DeepCopy();
         start.InstanceID = 9780;
         start.Name = start.ModelName + "_9780";
@@ -45,9 +50,12 @@ partial class Program
         start.Position = d.Start;
         start.Rotation = Turn(d.Center - d.Start);
         Array.Clear(start.EntityGroupIDs);
+        if (d.Id=="limgrave_colosseum") ClearColosseum(a,s);
         a.Parts.Players.Add(start);
         var points = Ring(d, t);
         AddZones(a, d, t, points);
+        Check(!a.Parts.GetEntries().Any(p=>p.EntityID==SpiritTargets(d) || p.EntityGroupIDs.Contains((uint)SpiritTargets(d))) &&
+            !a.Regions.GetEntries().Any(r=>r.EntityID==SpiritTargets(d)), "Spirit group collision "+d.Id);
         var allActors = new List<int>();
         List<int[]> groups = new();
         var oldEnemies = a.Parts.Enemies.Where(x => x.EntityID != 0 && (x.EntityID % 1000 >= 800 && x.EntityID % 1000 < 900 || Vector3.Distance(x.Position, d.Center) < 40)).Select(x => (int)x.EntityID).ToList();
@@ -68,7 +76,8 @@ partial class Program
                 e.Name = e.ModelName + "_" + e.InstanceID;
                 e.Position = points[(w * 5 + i * 3) % 8];
                 e.Rotation = Turn(d.Start - e.Position);
-                e.CollisionPartName = anchor.CollisionPartName;
+                if (d.Id=="limgrave_colosseum") e.DisplayDataStruct.DisplayGroups[0] |= 1;
+                e.CollisionPartName = floor;
                 e.WalkRouteName = null;
                 e.PlatoonID = 0;
                 e.TalkID = 0;
@@ -81,6 +90,7 @@ partial class Program
                 e.MapStudioLayer = anchor.MapStudioLayer;
                 e.GameEditionDisable = 0;
                 Array.Clear(e.EntityGroupIDs);
+                e.EntityGroupIDs[0] = (uint)SpiritTargets(d);
                 Array.Clear(e.SpEffectSetParamID);
                 e.ThinkParamID = WaveBrain(template.ThinkParamID);
                 e.NPCParamID = EnemyStats(d,t, w, unit, index, group[i]);
@@ -89,7 +99,7 @@ partial class Program
             }
             for (int i = 0; i < group.Length; i++)
             {
-                ids.Add(d.Base + ArenaOffset.Actors + seq);
+                ids.Add(d.SpawnBase + ArenaOffset.Actors + seq);
                 AddActor(i, group[i], ids.Last(), seq++);
             }
             string AlternativeNames(int v)
@@ -100,12 +110,12 @@ partial class Program
                 AddActor(slot, substitute, Alternative(d,w,v), 50 + 2 * (w-1) + v);
                 return string.Join(" + ", group.Select((c,j) => pool[j == slot ? substitute : c].Ru));
             }
-            groups.Add(SoloRoster(d,w,ids.ToArray()));
+            groups.Add(ids.ToArray());
             if (d.AshTier==0) MakeLot(t, w, PartialLot(t, w));
             if (d.AshTier==0 && w == 15)
                 MakeLot(t, w, PriorLot(t));
             waves.Add(string.Join(';', t + 1, d.Ru, w, w == 15 ? "Босс" : w % 5 == 0 ? "Мини-босс" : "Волна", string.Join(" + ", group.Select(c => pool[c].Ru)), titles[3][runes[t]], Amount(w), w / 5, w == 15 ? 1 : 0, OddsText(w), RareName(t, w), string.Join(" ", ids), d.AshTier>0?"Путь пепла":chapters[t][0], d.AshTier>0?d.Ru:Chapter(t, w, true), string.Join("+", group),
-                CountAtStart(group.Length, w, 2), CountAtStart(group.Length, w, 3), CountAtStart(group.Length, w, 4), w % 5 == 0 ? $"{bonusOdds/10.0}%" : "", w % 5 == 0 ? titles[0][Bonus(t,w)] : "", AlternativeNames(1), AlternativeNames(2)));
+                CountAtStart(d, w, 2), CountAtStart(d, w, 3), CountAtStart(d, w, 4), w % 5 == 0 ? $"{bonusOdds/10.0}%" : "", w % 5 == 0 ? titles[0][Bonus(t,w)] : "", AlternativeNames(1), AlternativeNames(2)));
         }
         if(t==0) PlaceCourtHerald(a,anchor,d);
         var zero = s.Events.Single(x => x.ID == 0);
@@ -113,6 +123,18 @@ partial class Program
         var pre = s.Events.FirstOrDefault(x => x.ID == 50);
         if (pre != null)
             Prefix(pre, () => EndIf(active + t));
+        if (d.AshTier>0)
+        {
+            // Hide future waves before map initialization, without moving
+            // them off the floor or suppressing streaming on the solo path.
+            if (pre==null)
+            {
+                New(s,50,false);
+                Stop();
+                pre=ev;
+            }
+            Prefix(pre,()=>{ foreach(int id in allActors) { Enable(id,0); Brain(id,0); } });
+        }
         if (zero.Instructions.Any(x => x.Bank == 1014 && x.ID == 19))
             throw new Exception("Constructor label conflict");
         Prefix(zero, () =>
@@ -141,6 +163,7 @@ partial class Program
             Init(watch);
             Stop();
             Label(19);
+            if (d.Id=="limgrave_colosseum") Stop();
         });
         for (int w = 1; w <= 15; w++)
             PositionWave(s, d, w, groups[w - 1]);
@@ -180,7 +203,7 @@ partial class Program
                 I(2004, 20, id);
             });
             if (w % 5 == 0)
-                for (short bar = 0; bar < ids.Length; bar++)
+                for (short bar = 0; bar < BossCount(d,w); bar++)
                     I(2003, 11, (sbyte)1, ids[bar], bar, key);
             Wait(0.6f);
             ForRoster(d, w, ids, (id, _) => I(4, 0, (sbyte)1, id, B(1), (sbyte)0, 1f));
@@ -188,7 +211,7 @@ partial class Program
             EndIf(death);
             Alive();
             if (w % 5 == 0)
-                for (short bar = 0; bar < ids.Length; bar++)
+                for (short bar = 0; bar < BossCount(d,w); bar++)
                     I(2003, 11, (sbyte)0, ids[bar], bar, key);
             Flag(cleared + w - 1);
             Reset(lastTier, lastWave + 14);

@@ -96,6 +96,8 @@ partial class Program
         void Test(bool ok, string reason) => Check(ok, $"{where}: {reason}");
         if (w == 1)
         {
+            CheckColosseumMap(s,map,d);
+            CheckAshSpawns(s,map,d);
             var reserved = Enumerable.Range(partyFlags, phases + 4 - partyFlags).Concat(Enumerable.Range(rosterFlags,45)).Concat(Enumerable.Range(rosterRoll,3))
                 .Concat(Enumerable.Range(shared, 15 * rotations)).Concat(Enumerable.Range(trace,20))
                 .Concat(Enumerable.Range(traceSlot,36)).Concat(Enumerable.Range(traceWave,75))
@@ -118,7 +120,7 @@ partial class Program
         {
             Test(map.Parts.GetEntries().Count(p => p.EntityID == actor) == 1 && !map.Regions.GetEntries().Any(p => p.EntityID == actor), $"missing or conflicting actor {actor}");
             var mob = map.Parts.Enemies.Single(x => x.EntityID == actor);
-            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.Base + ArenaOffset.Actors && (x.EntityID < d.Base+extraActor || x.EntityID == Alternative(d,w,1) || x.EntityID == Alternative(d,w,2)) &&
+            Test(mob.ThinkParamID >= thinkBase && map.Parts.Enemies.Any(x => x.EntityID >= d.SpawnBase + ArenaOffset.Actors && (x.EntityID < d.SpawnBase+extraActor || x.EntityID == Alternative(d,w,1) || x.EntityID == Alternative(d,w,2)) &&
                 x.NPCParamID == mob.NPCParamID && x.ModelName == mob.ModelName && x.ThinkParamID == mob.ThinkParamID), "actor stats");
             Test((s.Events.SingleOrDefault(e=>e.ID==50)?.Instructions??ctor)
                 .Any(i=>i.Bank==2004 && i.ID==29 && Int(i.ArgData)==actor && i.ArgData[4]==1),"inactive actor loaded");
@@ -126,12 +128,15 @@ partial class Program
         }
         var zones = map.Regions.Others.Where(x => x.EntityID >= CoopZone(d,0) && x.EntityID < CoopZone(d,0) + places).ToDictionary(x => (int)x.EntityID);
         Test(zones.Count == places && zones.Values.Select(x => x.Position).Distinct().Count() == places, "spawn ring");
-        int[][] expected = [[1,2,3,4], [2,4,6,8], [3,6,9,12]];
         var npc = map.Parts.Enemies.Where(x => possible.Contains((int)x.EntityID))
             .ToDictionary(x => (int)x.EntityID, x => x.NPCParamID);
-        var original = npc.Where(x => x.Key < d.Base + extraActor).Select(x => x.Value).Order().ToArray();
+        var original = npc.Where(x => x.Key < d.SpawnBase + extraActor).Select(x => x.Value).Order().ToArray();
         if (w % 5 == 0)
-            CheckBossBars(moves, npc.Keys.Where(id => id < d.Base + extraActor).Order().ToArray());
+        {
+            int count = d.Id=="limgrave_colosseum" && w==5 ? 1 : d.Waves[w-1].Length;
+            CheckBossBars(moves, Selected(d,w,0).Take(count).ToArray());
+            Test(ins.Count(i=>i.Bank==2003 && i.ID==11)==2*count,"escort health bars");
+        }
         Test(original.Length == d.Waves[w - 1].Length, "base roster");
         // Outcomes: reach both thresholds, lethal burst before 70%, lethal burst after 70%.
         for (int pick = 0; pick < (w % 5 == 0 ? 1 : 3); pick++)
@@ -233,7 +238,9 @@ partial class Program
                         case (2004, 5):
                             Test(released && streaming.Contains(Int(a)), "spawn before host reveal");
                             Test(enabled.Add(Int(a)), "duplicate spawn"); break;
-                        case (2004, 41): coords.Add(Int(a), (Int(a,8),phase)); break;
+                        case (2004, 41):
+                            Test(enabled.Contains(Int(a)), "party transfer before activation");
+                            coords.Add(Int(a), (Int(a,8),phase)); break;
                         case (2004, 1): if (a[4] == 1) awake.Add(Int(a)); break;
                         case (2003, 11): if (a[0] == 1) boss = Int(a,4); break;
                         case (4, 2):
@@ -266,7 +273,7 @@ partial class Program
             var host = RunPeer(false);
             var peer = RunPeer(true);
             Test(host.SequenceEqual(peer), $"desync {players} {outcome} {slot}");
-            int start = w == 15 ? 1 : expected[d.Waves[w - 1].Length - 1][size - 1];
+            int start = w == 15 ? 1 : d.Id=="limgrave_colosseum" && w==5 ? size+2 : d.Waves[w-1].Length*size;
             if (w % 5 == 0)
                 Test(host.Keys.Count(id => original.Contains(npc[id])) == original.Length, "Boss count");
             if (w % 5 != 0)

@@ -3,23 +3,14 @@ partial class Program
 {
     static int Choice(int w) => rosterFlags + 3 * (w - 1);
     static int Alternative(Arena d, int w, int option, int players = 1) =>
-        d.Base + ArenaOffset.Alternatives + (w - 1) * 8 + (players - 1) * 2 + option - 1;
+        d.SpawnBase + ArenaOffset.Alternatives + (w - 1) * 8 + (players - 1) * 2 + option - 1;
     static int Slot(Arena d,int w) => (d.Variants[w-1]?.Slot ?? 0)-1;
     static int[] Selected(Arena d, int w, int option)
     {
-        int first = d.Base + ArenaOffset.Actors + d.Waves.Take(w - 1).Sum(x => x.Length);
+        int first = d.SpawnBase + ArenaOffset.Actors + d.Waves.Take(w - 1).Sum(x => x.Length);
         var ids = Enumerable.Range(first, d.Waves[w - 1].Length).ToArray();
         if (option > 0) ids[Slot(d,w)] = Alternative(d,w,option);
         return ids;
-    }
-    // The Colosseum opener can strand the second solo fighter. Keep the full
-    // map roster for co-op, but spawn and track only the lead fighter in solo.
-    static bool SoloDuel(Arena d, int w) => d.Id == "limgrave_colosseum" && w == 1;
-    static int[] SoloRoster(Arena d, int w, int[] ids)
-    {
-        if (!SoloDuel(d,w)) return ids;
-        Check(Slot(d,w) == 1 && ids.Length == 2, "Colosseum opening lineup");
-        return new[] { ids[0] };
     }
     static void ChooseRoster(int w, bool online)
     {

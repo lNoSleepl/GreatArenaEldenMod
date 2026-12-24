@@ -3,6 +3,9 @@ partial class Program
 {
     static void CheckDarkGrace(string root,EMEVD lobby,bool online)
     {
+        var exposure=GPARAM.Read(root+holdLightPath).Params.Single(p=>p.Key=="Tone Map[Yebis]").Fields
+            .Single(f=>f.Key=="GS Presents - ToneMap-Exposure").Values.Single();
+        Check((float)exposure.Value==4.08f,"Adjusted Hold exposure");
         var map=MSBE.Read(root+mapPath(hub));
         var gold=map.Regions.SFX.Single(r=>r.EntityID==11102100);
         var shade=map.Regions.SFX.Single(r=>r.EntityID==darkCenter);

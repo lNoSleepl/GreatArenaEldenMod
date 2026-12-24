@@ -109,8 +109,13 @@ partial class Program
         if (odds < 1000)
             Set(r, "lotItemBasePoint02", 1000 - odds);
     }
+    // Seamless crashed before the title screen with the 6176-row normal table.
+    // Reserve the unused wave-zero ID. No event awards this empty lot.
+    const int normalEmptyLot = 8980000;
     static void SaveReg(string root = null)
     {
+        if (root == null && Tab("ItemLotParam_map").Rows.Count == 6176)
+            CopyRow("ItemLotParam_map", -1, normalEmptyLot);
         foreach (var (name, p) in tables)
         {
             p.Rows.Sort((a, b) => a.ID.CompareTo(b.ID));

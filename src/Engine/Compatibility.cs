@@ -83,9 +83,16 @@ partial class Program
                     Check(!occupied.Contains(a.Base+offset),"Event conflict "+(a.Base+offset));
                 var ids=map.Parts.GetEntries().Select(p=>(int)p.EntityID)
                     .Concat(map.Regions.GetEntries().Select(p=>(int)p.EntityID)).ToHashSet();
-                var created=Enumerable.Range(a.Base+ArenaOffset.Actors,a.Waves.Sum(w=>w.Length))
-                    .Concat(Enumerable.Range(a.Base+ArenaOffset.Zones,8))
-                    .Concat(Enumerable.Range(a.Base+a.PartyZones,places))
+                if(a.AshTier>0)
+                {
+                    ids.UnionWith(map.Parts.GetEntries().SelectMany(p=>p.EntityGroupIDs).Select(x=>(int)x));
+                    ids.UnionWith(map.Events.GetEntries().Select(e=>(int)e.EntityID));
+                    foreach(int id in Enumerable.Range(a.SpawnBase+extraActor,ArenaOffset.Zones-extraActor))
+                        Check(!ids.Contains(id),"Party spawn ID conflict "+id);
+                }
+                var created=Enumerable.Range(a.SpawnBase+ArenaOffset.Actors,a.Waves.Sum(w=>w.Length))
+                    .Concat(Enumerable.Range(a.SpawnBase+ArenaOffset.Zones,8))
+                    .Concat(Enumerable.Range(a.SpawnBase+a.PartyZones,places))
                     .Append(a.Base+ArenaOffset.PlayerEntry).Append(ArrivalZone(a));
                 var variants = Enumerable.Range(1,a.Waves.Length).Where(w=>a.Variants[w-1]!=null)
                     .SelectMany(w=>Enumerable.Range(Alternative(a,w,1),8));

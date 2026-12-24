@@ -31,7 +31,7 @@ partial class Program
     // Remember the expected number before the loading screen. Keep these
     // separate from Hardcore's original-party snapshot used for wipe detection.
     // Readiness is latched until the next departure, including reloads.
-    static int ArrivalZone(Arena d)=>d.Base + ArenaOffset.ArrivalZone;
+    static int ArrivalZone(Arena d)=>d.SpawnBase + ArenaOffset.ArrivalZone;
 
     // Read-only diagnostics consume these markers. Gameplay never waits on them.
     // 11100610..641: host's four octal digits, refreshed before each arena.
@@ -231,7 +231,18 @@ partial class Program
                 I(2004,29,id,B(1));
         }
         var pre=s.Events.SingleOrDefault(e=>e.ID==50);
-        Prefix(pre??zero,ParkTeams);
+        if(d.AshTier>0)
+        {
+            Prefix(pre,()=>{
+                ParkTeams();
+                foreach(var f in teams.SelectMany(team=>team).Where(f=>f.Id!=f.Source))
+                {
+                    Enable(f.Id,0);
+                    Brain(f.Id,0);
+                }
+            });
+        }
+        else Prefix(pre??zero,ParkTeams);
         Prefix(zero, () =>
         {
             // A late client must not erase a selection already sent by the host.
@@ -356,7 +367,7 @@ partial class Program
         foreach (var p in Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(target, p);
-            if (!rel.EndsWith(".dcx") && rel != "regulation.bin")
+            if (!rel.EndsWith(".dcx") && rel != "regulation.bin" && rel.Replace(Path.DirectorySeparatorChar,'/') != compassPath)
                 continue;
             Directory.CreateDirectory(Path.GetDirectoryName(party + rel));
             File.Copy(p, party + rel, true);

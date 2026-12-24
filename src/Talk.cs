@@ -193,7 +193,17 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.33";
+    const string titleVersion = "Great Battle 0.33.1";
+    static IEnumerable<(int key,string name)> BossNames(bool ru)
+    {
+        // Use the same wave keys as the solo and party health bars on both paths.
+        foreach(var (_,arena) in Battles())
+        for(int wave=5;wave<=arena.Waves.Length;wave+=5)
+        {
+            var boss=pool[arena.Waves[wave-1][0]];
+            yield return (WaveKey(arena,wave),ru ? boss.Ru : boss.En);
+        }
+    }
     static void Localize(bool ru, string suffix = "")
     {
         foreach (var file in new[] { "menu", "item" })
@@ -229,7 +239,11 @@ partial class Program
                 if(id==11) Add(doomedKatana,Text("doomedKatana",ru));
                 if(id==21) Add(doomedKatana,Text("doomedInfo",ru));
                 if(id==25) Add(doomedKatana,Text("doomedLore",ru));
-                if(id==18) Add(heraldBossName,Text("heraldBoss",ru));
+                if(id==18)
+                {
+                    Add(heraldBossName,Text("heraldBoss",ru));
+                    foreach(var (key,name) in BossNames(ru)) Add(key,name);
+                }
                 if(id==33) Add(darkLine,Text("darkPath",ru));
                 if(id==34) Add(bladeWarning,Text("bladeWarning",ru));
                 if (id == 32)
@@ -289,14 +303,11 @@ partial class Program
                         Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / {stageCount}  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / {stageCount}  ·  {a.En}\nBegin at wave one?");
                     for (int w = 1; w <= 15; w++)
                     {
-                        int key = msg + 100 + t * 20 + w;
-                        var u = pool[a.Waves[w - 1][0]];
+                        int key = WaveKey(a,w);
                         if (id == 34)
                             Add(msg + 300 + t * 20 + w, ru ? $"Итоги забега  ·  Ступень {t + 1}  ·  {w} / 15   |   Награды в инвентаре" : $"Run rewards received  ·  Tier {t + 1}  ·  {w} / 15");
                         if (id == 34)
                             Add(key, ru ? $"{Chapter(t, w, true)}   ·   Волна {w} / 15" : $"{Chapter(t, w, false)}   ·   Wave {w} / 15");
-                        if (id == 18 && w % 5 == 0)
-                            Add(key, ru ? u.Ru : u.En);
                     }
                 }
                 fm.Entries.Sort((x, y) => x.ID.CompareTo(y.ID));
@@ -312,8 +323,15 @@ partial class Program
                 var lines = FMG.Read(check.Files.Single(x => x.ID == 200).Bytes).Entries;
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
             }
+            else
+            {
+                var names=FMG.Read(check.Files.Single(f=>f.ID==18).Bytes).Entries;
+                foreach(var (key,name) in BossNames(ru))
+                    Check(!string.IsNullOrWhiteSpace(name) && names.Single(e=>e.ID==key).Text==name,
+                        $"Boss name {key} in {path}");
+            }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 660));
-            if (count != (file == "menu" ? 283 + heraldLines.Length + 5 + victoryLines.Length + lastStage * 16 : 25))
+            if (count != (file == "menu" ? 283 + heraldLines.Length + 5 + victoryLines.Length + lastStage * 16 : 1 + Battles().Count() * 3))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

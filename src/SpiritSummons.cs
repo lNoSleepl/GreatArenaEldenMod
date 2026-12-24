@@ -1,19 +1,28 @@
 using SoulsFormats;
 partial class Program
 {
-    const int bellEvent=11102617, bellItem=8158;
+    const int bellEvent=11102617, bellItem=8158, bellReceived=60110;
     static int Stone(Arena d)=>d.Base-d.Base%10000+198;
+    static int SpiritTargets(Arena d)=>Stone(d)+5400;
     static void SpiritBell(EMEVD s)
     {
         // The original starter lot already contains the bell as its second row.
         // Repair older characters locally without repeating the entire gift.
         New(s,bellEvent,restartOnRest:true);
+        BellReceipt();
+    }
+    static void BellReceipt()
+    {
         LocalEvent();
         IfFlag(gift);
         Wait(2f);
         I(3,16,(sbyte)1,B(3),bellItem,B(1));
-        I(1000,2,B(0),B(1),(sbyte)1);
+        I(1000,1,B(1),B(1),(sbyte)1);
         Give(lot+9001);
+        // The monument checks the vanilla receipt flag, even on existing saves.
+        // Keep the repair lot repeatable if a character lacks the item.
+        I(3,16,(sbyte)0,B(3),bellItem,B(1));
+        Flag(bellReceived);
         Stop();
     }
     static void SpiritStone(MSBE map,Arena d,MSBE source)
@@ -42,13 +51,13 @@ partial class Program
     }
     static void SpiritRow(Arena d)
     {
-        // Native area-only monument, with no vanilla boss or enemy group dependency.
+        // Use the boss monument rules, with the active waves as the target group.
         int id=Stone(d);
-        var row=CopyRow("BuddyStoneParam",1035500100,id);
+        var row=CopyRow("BuddyStoneParam",15000100,id);
         Set(row,"talkChrEntityId",id);
         Set(row,"summonedEventFlagId",id+2000);
         Set(row,"overwriteActivateRegionEntityId",id+2000);
-        Set(row,"eliminateTargetEntityId",0);
+        Set(row,"eliminateTargetEntityId",SpiritTargets(d));
     }
     static void SpiritReset(EMEVD s)
     {

@@ -44,7 +44,7 @@ partial class Program
             for (int w = 1; w <= 15; w++)
             foreach (string c in d.Waves[w - 1])
             {
-                var eid = d.Base + ArenaOffset.Actors + seq++;
+                var eid = d.SpawnBase + ArenaOffset.Actors + seq++;
                 var m = a.Parts.Enemies.Single(x => x.EntityID == eid);
                 var brain = brains[m.ThinkParamID];
                 var u = pool[c];

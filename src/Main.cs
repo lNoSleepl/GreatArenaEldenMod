@@ -44,6 +44,7 @@ partial class Program
         Directory.CreateDirectory(target);
         Economy();
         DoomedStyle();
+        HideCompass();
         Opening();
         Lobby();
         Vendors();

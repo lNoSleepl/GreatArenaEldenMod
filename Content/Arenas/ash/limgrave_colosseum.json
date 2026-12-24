@@ -102,6 +102,10 @@
         {
           "id": "giant_rat",
           "count": 1
+        },
+        {
+          "id": "rat",
+          "count": 2
         }
       ],
       "variant": null

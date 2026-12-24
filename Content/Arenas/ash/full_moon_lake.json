@@ -7,7 +7,7 @@
     "raya_lucaria_foot_soldier",
     "raya_lucaria_soldier",
     "marionette_soldier",
-    "moon_crab"
+    "glintstone_sorcerer"
   ],
   "elite": "cuckoo_knight",
   "waves": [
@@ -20,7 +20,7 @@
           "count": 1
         },
         {
-          "id": "moon_crab",
+          "id": "noble_sorcerer",
           "count": 1
         }
       ],
@@ -49,7 +49,7 @@
         "slot": 2,
         "choices": [
           "marionette_soldier",
-          "moon_crab"
+          "raya_lucaria_foot_soldier"
         ]
       }
     },
@@ -83,7 +83,7 @@
           "count": 1
         },
         {
-          "id": "moon_crab",
+          "id": "avionette_soldier",
           "count": 1
         }
       ],
@@ -148,7 +148,7 @@
         "slot": 2,
         "choices": [
           "marionette_soldier",
-          "moon_crab"
+          "raya_lucaria_foot_soldier"
         ]
       }
     },
@@ -168,7 +168,7 @@
       "variant": {
         "slot": 2,
         "choices": [
-          "moon_crab",
+          "marionette_soldier",
           "raya_lucaria_soldier"
         ]
       }
@@ -221,7 +221,7 @@
       "variant": {
         "slot": 2,
         "choices": [
-          "moon_crab",
+          "glintstone_sorcerer",
           "raya_lucaria_soldier"
         ]
       }
@@ -264,7 +264,7 @@
           "count": 1
         },
         {
-          "id": "moon_crab",
+          "id": "raya_lucaria_foot_soldier",
           "count": 1
         }
       ],
@@ -296,7 +296,7 @@
       "variant": {
         "slot": 3,
         "choices": [
-          "moon_crab",
+          "marionette_soldier",
           "raya_lucaria_soldier"
         ]
       }

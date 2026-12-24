@@ -110,11 +110,7 @@ internal static partial class HardcoreLauncher
                             if(!dead){loss=-1;sent=-1;}
                             seen=stamp;
                         }
-#if PARTY
                         const int delay=6000;
-#else
-                        const int delay=1400;
-#endif
                         if(loss<0 || now-detected<delay || Steam()!=account)continue;
                         byte[] check;
                         if(!OnlyLoss(File.ReadAllBytes(path),account,loss,out check))continue;

@@ -24,7 +24,10 @@ partial class Program
             {
                 if (i % 5 == 4)
                 {
-                    Check(waves[i].Length == 1 || (i<14 && waves[i].Length==2 && waves[i][0]==waves[i][1]), "Boss formation");
+                    if (d.Id=="limgrave_colosseum" && i==4)
+                        Check(waves[i].SequenceEqual(new[]{"giant_rat","rat","rat"}) && BossCount(d,i+1)==1, "Rat escorts");
+                    else
+                        Check(waves[i].Length == 1 || (i<14 && waves[i].Length==2 && waves[i][0]==waves[i][1]), "Boss formation");
                     Check(bosses.Add(waves[i][0]), "Distinct boss encounters");
                 }
                 else

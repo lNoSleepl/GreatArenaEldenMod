@@ -1,13 +1,20 @@
 profileVersion = "v1"
-savefile = "GB0001.sl2"
 start_online = false
 
 [[supports]]
 game = "eldenring"
 
 [[packages]]
-id = "great-battle"
-path = "mod"
+id = "great-battle-coop"
+path = "coop"
+
+[[natives]]
+path = "SeamlessCoop/ersc.dll"
+optional = false
+
+[[natives]]
+path = "CoopLog.dll"
+optional = false
 
 [[natives]]
 path = "WaveDX.dll"

@@ -11,12 +11,8 @@ using System.Windows.Forms;
 
 internal static partial class HardcoreLauncher
 {
-#if PARTY
-    const string Mode = "Пати", FileName = "ER0000.gbh", Profile = "Hardcore-Party.me3", Package = "hardcore-coop";
-#else
-    const string Mode = "Соло", FileName = "GBHC01.sl2", Profile = "Hardcore-Solo.me3", Package = "hardcore";
-#endif
-    const string Title = "Great Battle 0.33  |  ХАРДКОР  ·  " + Mode;
+    const string FileName = "ER0000.gbh", Profile = "Hardcore.me3", Package = "hardcore-coop";
+    const string Title = "Great Battle 0.33.1  |  ХАРДКОР";
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
     static int At(int index) { return 0x310 + index * (Slot + 16); }
     static void Require(bool ok, string reason) { if (!ok) throw new InvalidDataException(reason); }
@@ -124,10 +120,9 @@ internal static partial class HardcoreLauncher
         string profile=File.ReadAllText(Profile);
         Require(profile.Contains("start_online = false") && profile.Contains("path = \""+Package+"\"") &&
             File.Exists(Package+"/regulation.bin") && File.Exists(Package+"/event/m11_10_00_00.emevd.dcx"),"Переустановите мод через Setup.cmd.");
-#if PARTY
         const string cfg="HardcoreSeamless/ersc_settings.ini";
         string settings=File.ReadAllText(cfg);
-        Require(profile.Contains("HardcoreSeamless/ersc.dll") && Regex.IsMatch(settings,@"(?m)^save_file_extension *= *gbh\r?$")
+        Require(profile.Contains("TitleBridge.dll") && profile.Contains("HardcoreSeamless/ersc.dll") && Regex.IsMatch(settings,@"(?m)^save_file_extension *= *gbh\r?$")
             && Regex.IsMatch(settings,@"(?m)^allow_invaders *= *0\r?$")
             && Regex.IsMatch(settings,@"(?m)^always_spectate_on_death *= *1\r?$"),"Проверьте настройки HardcoreSeamless.");
         var pass=Regex.Match(File.ReadAllText("SeamlessCoop/ersc_settings.ini"),@"(?m)^cooppassword *= *([a-zA-Z0-9]+)\r?$");
@@ -135,9 +130,6 @@ internal static partial class HardcoreLauncher
         settings=Regex.Replace(settings,@"(?m)^cooppassword *= *[^\r\n]*","cooppassword = HC"+pass.Groups[1].Value);
         Require(settings.Contains("cooppassword = HC"+pass.Groups[1].Value),"Не задан пароль хардкора.");
         File.WriteAllText(cfg,settings,Encoding.ASCII);
-#else
-        Require(profile.Contains("savefile = \"GBHC01.sl2\"") && profile.Contains("TitleBridge.dll"),"Неверный профиль соло.");
-#endif
     }
 #if TEST
     public static int Main()
