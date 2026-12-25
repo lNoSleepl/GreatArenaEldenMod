@@ -51,6 +51,7 @@ partial class Program
             if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==hardWatch));
             var settlement=h.Events.Single(x=>x.ID==settleRun);
             var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");
+            if(online) { CheckShadowItems(archive); CheckShadowOwner(h,shadowHoldEvent); }
             VerifyStory(root,archive);
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
             var goods=Table("EquipParamGoods",archive);
@@ -107,6 +108,7 @@ partial class Program
                 var arena=EMEVD.Read(root+evPath(d.Map));
                 if(online) CheckArrival(arena,MSBE.Read(root+mapPath(d.Map)),t,d,true);
                 CheckRelicEvents(arena,d.Base);
+                if(online) CheckShadowOwner(arena,d.Base+2492);
                 var fight=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Battle);
                 if (!online && d.Id == "limgrave_colosseum")
                 {

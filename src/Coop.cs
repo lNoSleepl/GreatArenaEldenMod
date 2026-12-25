@@ -88,6 +88,23 @@ partial class Program
         Flag(expectedGuests);
         ev.Instructions.Insert(start,new Inst(1003,5,new object[]{checked((byte)(ev.Instructions.Count-start)),(sbyte)1}));
     }
+    static void DispatchArrival(Event ctor,Arena d)
+    {
+        int at=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+ArenaOffset.Arrival);
+        Check(at>=0 && Enumerable.Range(0,3).All(n=>Int(ctor.Instructions[at+n].ArgData,4)==
+            d.Base+ArenaOffset.Arrival+n),"Arrival block");
+        // Only the host owns the pre-warp snapshot. A loading guest may temporarily
+        // be invisible to a live player count, so never use that count on arrival.
+        var gate=new Inst[]{
+            new(1003,5,new object[]{B(3),(sbyte)1}), // guest -> group
+            new(1003,1,new object[]{B(2),B(1),B(0),expectedGuests}), // host with guests -> group
+            new(2003,66,new object[]{B(0),partyReady,B(1)}),
+            new(1000,3,new object[]{B(4)}), // solo skips the prompt and all three arrival events
+            new(2007,4,new object[]{msg+66})
+        };
+        foreach(var p in ctor.Parameters.Where(p=>p.InstructionIndex>=at)) p.InstructionIndex+=gate.Length;
+        ctor.Instructions.InsertRange(at,gate);
+    }
     static void ArrivalEvents(EMEVD s,Arena d,Event ctor)
     {
         int at=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base + ArenaOffset.Battle);
@@ -143,6 +160,7 @@ partial class Program
         Stop();
 
         ctor.Instructions.Insert(at,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Trace,0}));
+        DispatchArrival(ctor,d);
         New(s,d.Base + ArenaOffset.Trace,false);
         LocalEvent();
         Reset(trace,trace+19);
@@ -167,6 +185,7 @@ partial class Program
     static void CoopLobby()
     {
         var s = Built(hub);
+        ShadowOwner(s,shadowHoldEvent);
         New(s,traceHub);
         LocalEvent();
         Reset(trace,trace+19);
@@ -246,7 +265,9 @@ partial class Program
         Prefix(zero, () =>
         {
             // A late client must not erase a selection already sent by the host.
-            I(1003,5,B(4),(sbyte)1);
+            I(1003,5,B(6),(sbyte)1);
+            I(2003,63,shadowFlags,shadowFlags+29,B(0));
+            I(2003,63,ShadowSide(1),ShadowSide(15)+1,B(0));
             I(2003,63,rosterFlags,rosterFlags+44,B(0));
             I(2003,63,partyFlags,phases+3,B(0));
             I(2003,63,shared,shared+15*rotations-1,B(0));
@@ -290,7 +311,6 @@ partial class Program
         var fight = s.Events.Single(x => x.ID == d.Base + ArenaOffset.Battle);
         var code = fight.Instructions.ToList();
         Rebuild(s, d.Base + ArenaOffset.Battle);
-        Msg(msg+66);
         IfFlag(partyReady);
         Flag(trace+3);
         // The wave event now owns AI, boss bars, and the entire kill gate.
@@ -350,7 +370,7 @@ partial class Program
                     SnapshotParty();
                     Net(death, 0);
                 }
-                if (flag!=heraldSlain && (flag < spawnSignal || flag >= spawnSignal + 15))
+                if (flag!=heraldSlain && flag!=heraldRetry && flag!=retryLinePending && (flag < spawnSignal || flag >= spawnSignal + 15))
                     Share(i);
             }
             if (i.Bank == 2003 && i.ID == 22)
@@ -359,6 +379,8 @@ partial class Program
         }
         Check(replaced == 15 && !inCombat, "Coop wave conversion");
         AttachCounter(s,d,true);
+        if(t==0) SpiritFight(s,d,true,false);
+        ShadowOwner(s,d.Base+2492);
         s.Write(party + evPath(d.Map));
     }
     static void BuildCoop()
@@ -380,6 +402,8 @@ partial class Program
     {
         Check(File.ReadAllBytes(target + "regulation.bin").SequenceEqual(File.ReadAllBytes(party + "regulation.bin")), "Coop balance");
         var s = EMEVD.Read(party + evPath(hub));
+        CheckShadowItems(SFUtil.DecryptERRegulation(party+"regulation.bin"));
+        CheckShadowOwner(s,shadowHoldEvent);
         VerifyStory(party,SFUtil.DecryptERRegulation(party+"regulation.bin"));
         CheckGrace(s, MSBE.Read(party + mapPath(hub)));
         Check(File.ReadAllBytes(target + graceTalk).SequenceEqual(File.ReadAllBytes(party + graceTalk)), "Party grace dialogue");
@@ -391,6 +415,7 @@ partial class Program
         foreach (var (t,d) in Battles())
         {
             s = EMEVD.Read(party + evPath(d.Map));
+            CheckShadowOwner(s,d.Base+2492);
             Check(lobby.Count(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + ArenaOffset.PlayerEntry) == 2, "Host and guest routes");
             Check(!s.Events.Single(e => e.ID == d.Base + ArenaOffset.Battle).Instructions.Any(i => i.Bank == 1003 && i.ID == 2 && Int(i.ArgData, 4) == death), "Spectator stall");
             var map = MSBE.Read(party + mapPath(d.Map));

@@ -182,6 +182,7 @@ partial class Program
         New(s, combat, false);
         EndIf(death);
         Wait(2.5f);
+        if(t==0) Goto(16,retryRun);
         for (int w = 1; w <= 15; w++)
         {
             int key = WaveKey(d,w);
@@ -262,6 +263,7 @@ partial class Program
         SpiritRow(d);
         WriteMap(d.Map, a);
         AttachCounter(s,d,false);
+        if(t==0) AttachSpirit(s,d);
         WriteEvents(d.Map, s);
     }
 }

@@ -153,6 +153,7 @@ partial class Program
             npc.BackupEventAnimID = -1;
             a.Parts.Enemies.Add(npc);
         }
+        PlaceStranger(a);
         foreach (var extra in inactive)
         {
             extra.TalkID = 0;
@@ -170,6 +171,7 @@ partial class Program
         SecureBalcony(a,s);
         DarkGrace(a,s);
         FinishOpening(s);
+        BloodiedExchange(s);
         New(s, enterHub, restartOnRest: true);
         HideVanillaActors();
         // Native Roundtable grace and t000001000. Reapply the leveling gates on
@@ -249,6 +251,9 @@ partial class Program
         Flag(emptyCourt);
         SkipOff(heraldSlain,1);
         Flag(emptyCourt);
+        SelectHeraldRetry();
+        GuardClosedCourt();
+        SelectSpirit();
         Flag(ashRun,0);
         SkipOff(ashRequest,1);
         Flag(ashRun);

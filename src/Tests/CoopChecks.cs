@@ -43,6 +43,28 @@ partial class Program
         bool Waits(EMEVD.Instruction i,int flag)=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==flag && i.ArgData[1]==1;
         bool Publishes(EMEVD.Instruction i,int flag,int value)=>i.Bank==2003 && i.ID==69 && Int(i.ArgData,4)==flag && i.ArgData[8]==value;
         var fight=Code(ArenaOffset.Battle);
+        int first=ctor.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+ArenaOffset.Arrival);
+        Check(first>=5 && !fight.Any(i=>i.Bank==2007 && i.ID==4 && Int(i.ArgData)==msg+66),"Unconditional arrival prompt");
+        foreach(bool guest in new[]{false,true})
+        foreach(bool expected in new[]{false,true})
+        {
+            bool group=guest||expected, soloReady=false;
+            int prompts=0;
+            var calls=new List<int>();
+            int k=first-5;
+            for(;k<first+3;k++){
+                var i=ctor[k];var a=i.ArgData;
+                Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var sizes) && sizes.Contains(a.Length),"Arrival dispatch layout");
+                if(i.Bank==1003 && i.ID==5 && a[1]==1 && guest) k+=a[0];
+                if(i.Bank==1003 && i.ID==1 && Int(a,4)==expectedGuests && expected==(a[1]==1)) k+=a[0];
+                if(i.Bank==2003 && i.ID==66 && Int(a,4)==partyReady && a[8]==1) soloReady=true;
+                if(i.Bank==1000 && i.ID==3) k+=a[0];
+                if(i.Bank==2007 && i.ID==4 && Int(a)==msg+66) prompts++;
+                if(i.Bank==2000 && i.ID==0) calls.Add(Int(a,4));
+            }
+            Check(k==first+3 && soloReady==!group && prompts==(group?1:0) &&
+                calls.SequenceEqual(Enumerable.Range(d.Base+ArenaOffset.Arrival,group?3:0)),"Solo/party arrival routing");
+        }
         int gate=fight.FindIndex(i=>Waits(i,partyReady));
         Check(gate>=0 && gate<fight.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==spawnSignal),"Early start");
         Check(Code(ArenaOffset.Watch).Any(i=>Waits(i,partyReady)),"Loss before party ready");
@@ -63,7 +85,7 @@ partial class Program
         Collect(s.Events.Single(e=>e.ID==d.Base + ArenaOffset.Timeout),waiting);
         Check(waiting.Contains(arrivalCancelled) && !waiting.Contains(attempt),"Arrival timeout");
         // Execute one polling iteration before and after the stability delay.
-        for(int expected=0;expected<=3;expected++)
+        for(int expected=1;expected<=3;expected++)
         for(int before=0;before<=3;before++)
         for(int after=0;after<=3;after++)
         for(int mask=0;mask<8;mask++)
@@ -90,7 +112,7 @@ partial class Program
             Check(started==(before>=expected && after>=expected && mask==3),"Party loading race");
         }
     }
-    static void CheckPartyWave(EMEVD s, MSBE map, Event moves, Arena d, int w)
+    static void CheckPartyWave(EMEVD s, MSBE map, Event moves, Arena d, int w, int? forcedShadow=null)
     {
         string where = d.Map + "/" + w;
         void Test(bool ok, string reason) => Check(ok, $"{where}: {reason}");
@@ -102,6 +124,10 @@ partial class Program
                 .Concat(Enumerable.Range(shared, 15 * rotations)).Concat(Enumerable.Range(trace,20))
                 .Concat(Enumerable.Range(traceSlot,36)).Concat(Enumerable.Range(traceWave,75))
                 .Concat(Enumerable.Range(traceKey,32)).ToHashSet();
+            var shadow=Enumerable.Range(shadowFlags,30).Concat(Enumerable.Range(shadowRoll,5))
+                .Concat(Enumerable.Range(shadowTrace,33)).ToArray();
+            Test(!reserved.Overlaps(shadow) && !FlagRegistry.Additional.Intersect(shadow).Any(),"shadow flag conflict");
+            reserved.UnionWith(shadow);
             var hubEvents = EMEVD.Read(party + evPath(hub)).Events;
             Test(!hubEvents.Any(e => reserved.Contains((int)e.ID)), "hub event / party flag conflict");
             Test(!reserved.Contains(hubReady) && !reserved.Overlaps(Enumerable.Range(spawnSignal, 15))
@@ -147,10 +173,17 @@ partial class Program
             // The sixth case exercises a multiplayer lobby whose count has not updated yet.
             int size = players == 6 ? 2 : Math.Min(players,4);
             int clients = players == 6 ? 0 : players - 1;
+            int roll=forcedShadow??((players+slot+places+pick)%6-1);
+            bool empowered=roll==0;
             var sent = new HashSet<int>();
+            var boosted=new HashSet<int>();
             Dictionary<int,(int point,int phase)> RunPeer(bool guest)
             {
                 var flags = new HashSet<int>(sent) { spawnSignal + w - 1 };
+                if(!guest && roll>=0) flags.Add(heraldSlain);
+                var red=new HashSet<int>();
+                var filled=new HashSet<int>();
+                var hud=new Dictionary<int,int>();
                 var coords = new Dictionary<int,(int point,int phase)>();
                 var enabled = new HashSet<int>();
                 var monitored = new Dictionary<int,int>();
@@ -186,6 +219,12 @@ partial class Program
                             if (flags.Contains(Int(a,4)) == (a[1] == 1)) k = labels[a[0]];
                             break;
                         case (2003, 17):
+                            if(Int(a)==shadowRoll)
+                            {
+                                Test(!guest && roll>=0 && Int(a,4)==shadowRoll+4,"shadow roll");
+                                flags.Add(shadowRoll+roll);
+                                break;
+                            }
                             if (Int(a) == rosterRoll)
                             {
                                 Test(!guest && w % 5 != 0 && Int(a,4) == rosterRoll + 2, "roster authority");
@@ -220,6 +259,11 @@ partial class Program
                             break;
                         case (2000, 0):
                             if(Int(a,4)==d.Base + ArenaOffset.Monitor) monitored.Add(Int(a,12),Int(a,8));
+                            if(Int(a,4)==d.Base+hudEvent) hud.Add(Int(a,12),Int(a,8));
+                            break;
+                        case (2004,8):
+                            if(Int(a,4)==redPower) Test(red.Add(Int(a)),"double red");
+                            if(Int(a,4)==redFill) Test(filled.Add(Int(a)),"double heal");
                             break;
                         case (2004, 28): Test(!guest && authority.Add(Int(a)), "guest authority"); break;
                         case (2004, 63): if(BitConverter.ToSingle(a,4)==600f) ranged.Add(Int(a)); break;
@@ -259,6 +303,10 @@ partial class Program
                     }
                 }
                 Test(enabled.SetEquals(monitored.Values),"Missing observer or duplicate slot");
+                Test(enabled.SetEquals(hud.Values) && red.SetEquals(filled) && red.IsSubsetOf(enabled),"shadow HUD");
+                Test(red.Count==(empowered?(w%5==0?BossCount(d,w):1):0),"shadow count");
+                if(guest) Test(red.SetEquals(boosted),"shadow sync"); else boosted.UnionWith(red);
+                if(empowered && w%5==0) Test(red.SetEquals(Selected(d,w,0).Take(BossCount(d,w))),"boosted escorts");
                 Test(streaming.Count==0 && fixedRate.Count==0,"Leaked streaming or network slot");
                 Test(finished && flags.Contains(complete + w - 1), "no completion");
                 Test(enabled.SetEquals(coords.Keys) && awake.SetEquals(enabled), "AI or position");
@@ -280,7 +328,9 @@ partial class Program
             {
                 Test(sent.Contains(Choice(w) + pick) && sent.Count(x => x >= Choice(w) && x < Choice(w)+3) == 1, "shared roster");
                 var copies = Enumerable.Range(0, size).SelectMany(_ => Selected(d,w,pick).Select(id => npc[id])).Order();
-                Test(host.Keys.Select(id => npc[id]).Order().SequenceEqual(copies), "proportional roster");
+                if(empowered) start++;
+                Test(host.Keys.Except(boosted).Select(id => npc[id]).Order().SequenceEqual(copies) &&
+                    boosted.All(id=>copies.Contains(npc[id])), "proportional roster");
             }
             Test(host.Values.Count(x => x.phase == 0) == start, $"wrong starting size p={players} slot={slot} expected={start} got={host.Count} flags={string.Join(',',sent)}");
             Test(host.Values.Count(x => x.phase == 1) == (w == 15 && size > 1 && outcome != 1 ? size : 0), "first reinforcement");

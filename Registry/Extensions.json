@@ -26,5 +26,29 @@
   "ui.tutorials": {
     "start": 11100518,
     "count": 1
+  },
+  "story.stranger.met": {
+    "start": 11100519,
+    "count": 1
+  },
+  "story.herald.retry": {
+    "start": 11100534,
+    "count": 3
+  },
+  "story.herald.spirit": {
+    "start": 11100537,
+    "count": 2
+  },
+  "story.bloodied": {
+    "start": 11100548,
+    "count": 2
+  },
+  "story.blade.seal": {
+    "start": 11100539,
+    "count": 1
+  },
+  "story.second.seal": {
+    "start": 11100567,
+    "count": 1
   }
 }

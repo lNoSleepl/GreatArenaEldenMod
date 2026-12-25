@@ -73,27 +73,32 @@ partial class Program
         Set(shop,"setNum",1);
         Set(shop,"costType",0);
         for (int t=0;t<stageCount;t++)
-        for (int w=1;w<15;w++)
+        for (int w=1;w<=ExitWaves(t);w++)
         foreach (bool paid in new[] {false,true})
-        {
-            int key = ExitLot(t,w,paid), keep = Content.Keep(paid);
-            // Floor + one fractional roll, so even one rune or stone keeps its expected value.
-            void Stack(int item,int number)
-            {
-                int n = number * keep;
-                if (n >= 10) Lot(key++,item,n/10);
-                if (n%10 != 0) Lot(key++,item,1,1,n%10 * 100);
-            }
-            Stack(runes[t],Amount(w));
-            Stack(loot.Tiers[t].Stone,w/5);
-            for (int b=5;b<=w;b+=5)
-            {
-                Lot(key++,Rare(t,b),1,2,Chance(b)*keep/10);
-                Lot(key++,Bonus(t,b),1,2,bonusOdds*keep/10);
-            }
-            Check(key < ExitLot(t,w,paid)+10,"Exit lot collision");
-        }
+            ExitReward(t,w,paid);
         SaveReg(HardRoot(false));
+    }
+    static int ExitWaves(int t)=>t==0?15:14;
+    static void ExitReward(int t,int w,bool paid)
+    {
+        int key = ExitLot(t,w,paid), keep = Content.Keep(paid);
+        // Floor + one fractional roll, so even one rune or stone keeps its expected value.
+        void Stack(int item,int number)
+        {
+            int n = number * keep;
+            if (n >= 10) Lot(key++,item,n/10);
+            if (n%10 != 0) Lot(key++,item,1,1,n%10 * 100);
+        }
+        Stack(runes[t],Amount(w));
+        Stack(loot.Tiers[t].Stone,w/5);
+        if(w==15) Stack(loot.Tiers[t].Somber,1);
+        for (int b=5;b<=w;b+=5)
+        {
+            Lot(key++,Rare(t,b),1,2,Chance(b)*keep/10);
+            Lot(key++,Bonus(t,b),1,2,bonusOdds*keep/10);
+        }
+        // The extra Herald exit occupies the unused gap before tier 1.
+        Check(key < (w==15?ExitLot(1,1,paid):ExitLot(t,w,paid)+10),"Exit lot collision");
     }
     static void HardText(string root,bool ru,string suffix)
     {
@@ -127,7 +132,7 @@ partial class Program
                     string old = FMG.Read(archive.Files.Single(x=>x.ID==200).Bytes).Entries.Single(e=>e.ID==id).Text;
                     Change(200,id,"HARDCORE · "+old);
                 }
-                Change(33,msg+8,ru ? "Последняя открытая арена · 15 волн" : "Highest arena · 15 waves");
+                Change(33,msg+8,ru ? "Последняя открытая арена" : "Highest arena");
                 Change(34,msg+3,ru ? $"ХАРДКОР  |  Одна жизнь. Воспоминание о благодати сохраняет в среднем {Content.Keep(false)*10}% добычи" : $"HARDCORE  |  One life. Memory of Grace retains {Content.Keep(false)*10}% of loot");
                 Change(34,msg+50,ru ? "ХАРДКОР  |  Герой погиб. Возвращение в главное меню…" : "HARDCORE  |  Character lost. Returning to the title screen…");
                 Change(34,msg+51,ru ? $"Воспоминание о благодати  |  Сохранено {Content.Keep(false)*10}% добычи в среднем" : $"Memory of Grace  |  {Content.Keep(false)*10}% of loot retained on average");

@@ -8,6 +8,12 @@ partial class Program
     static void CheckColosseumMap(EMEVD s, MSBE map, Arena d)
     {
         if (d.Id!="limgrave_colosseum") return;
+        var stock=Map(d.Map);
+        Check(map.Parts.Assets.Select(a=>(a.Name,a.ModelName,a.Position,a.Rotation,a.Scale,a.EntityID))
+            .SequenceEqual(stock.Parts.Assets.Select(a=>(a.Name,a.ModelName,a.Position,a.Rotation,a.Scale,a.EntityID))) &&
+            map.Parts.Collisions.Select(c=>(c.Name,c.ModelName,c.HitFilterID,c.Position,c.Rotation))
+            .SequenceEqual(stock.Parts.Collisions.Select(c=>(c.Name,c.ModelName,c.HitFilterID,c.Position,c.Rotation))),
+            "Stock Colosseum scenery and collisions");
         Check(!s.Events.Any(e=>e.ID is 45022200 or 45022210 or 45022220 or 45022260) &&
             !s.Events.SelectMany(e=>e.Instructions).Any(i=>i.Bank==2003 && i.ID==54 ||
                 i.Bank==2000 && i.ID==6 && Int(i.ArgData,4) is 98005100 or 98005120),"Native match or generator");
@@ -15,10 +21,9 @@ partial class Program
             map.Regions.Others.All(r=>r.Name.StartsWith("GB_")) &&
             map.Parts.Enemies.All(e=>e.EntityID==Stone(d) || e.EntityGroupIDs.Contains((uint)SpiritTargets(d))) &&
             map.Parts.Players.Single().EntityID==d.Base+ArenaOffset.PlayerEntry &&
-            !map.Parts.Assets.Any(a=>ColosseumProp(a.ModelName)) &&
             map.Parts.Collisions.Any(c=>c.Name=="h001000" && c.HitFilterID==8) &&
             map.Parts.Assets.Any(a=>a.ModelName=="AEG400_278") &&
-            map.Parts.Assets.Any(a=>a.ModelName=="AEG400_279"),"Clean Colosseum floor and entry");
+            map.Parts.Assets.Any(a=>a.ModelName=="AEG400_279"),"Colosseum floor and entry");
         var regions=map.Regions.GetEntries();
         foreach(var zone in regions.Where(r=>r.Name.StartsWith("GB_")))
             Check(regions.Count(r=>r.RegionID==zone.RegionID)==1 && regions.Count(r=>r.EntityID==zone.EntityID)==1,

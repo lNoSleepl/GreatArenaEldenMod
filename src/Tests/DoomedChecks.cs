@@ -11,6 +11,28 @@ partial class Program
         int V(PARAM.Row r,string f)=>Convert.ToInt32(r[f].Value);
         var weapons=Table("EquipParamWeapon",archive);
         var blade=weapons.Rows.Single(x=>x.ID==doomedKatana);
+        var bloodied=weapons.Rows.Single(x=>x.ID==bloodiedKatana);
+        Check(new[]{"swordArtsParamId","materialSetId","equipModelId","iconId","attackBaseMagic","attackBasePhysics"}
+            .All(k=>V(blade,k)==V(bloodied,k)),"Bloodied blade identity");
+        var rates=Table("ReinforceParamWeapon",archive).Rows;
+        var lots=Table("ItemLotParam_map",archive).Rows;
+        var exchange=lobby.Events.Single(x=>x.ID==exchangeEvent).Instructions;
+        for(int n=0;n<=10;n++)
+        {
+            int Grade(PARAM.Row weapon,string stat)
+            {
+                var row=rates.Single(x=>x.ID==V(weapon,"reinforceTypeId")+n);
+                float value=V(weapon,stat)*Convert.ToSingle(row[stat+"Rate"].Value);
+                return new[]{25,60,90,140,175}.Count(min=>value>=min);
+            }
+            foreach(var stat in new[]{"correctAgility","correctMagic"})
+                Check(Grade(bloodied,stat)==Grade(blade,stat)+1,"Bloodied scaling "+stat+" +"+n);
+            int at=exchange.FindIndex(i=>i.Bank==1014 && i.ID==n);
+            Check(at>0 && Int(exchange[at+3].ArgData)==BloodiedLot(n) &&
+                V(lots.Single(r=>r.ID==BloodiedLot(n)),"lotItemId01")==bloodiedKatana+n &&
+                Int(exchange[at+4].ArgData,4)==bloodiedKatana+n && Int(exchange[at+5].ArgData,4)==doomedKatana+n,
+                "Matching blade exchange +"+n);
+        }
         var passive=effects.Rows.Single(x=>x.ID==doomedHit);
         Check(V(blade,"attackBasePhysics")==100 && V(blade,"attackBaseMagic")==65 &&
             V(blade,"properStrength")==10 && V(blade,"properAgility")==10 && V(blade,"properMagic")==10 &&
@@ -29,8 +51,10 @@ partial class Program
         var warn=lobby.Events.Single(x=>x.ID==warningEvent).Instructions;
         foreach(bool clearedCourt in new[]{false,true})
         foreach(bool owned in new[]{false,true})
+        foreach(bool opened in new[]{false,true})
         {
             var state=new HashSet<int>();
+            if(opened) state.Add(bladeSealOpen);
             if(clearedCourt) state.Add(Top(1));
             if(owned) state.Add(bladeTaken);
             bool enabled=false;
@@ -40,9 +64,9 @@ partial class Program
                 if(op.Bank==1003 && op.ID==2 && state.Contains(Int(args,4))==(args[1]==1)) break;
                 if(op.Bank==1003 && op.ID==1 && state.Contains(Int(args,4))==(args[1]==1)) k+=args[0];
                 if(op.Bank==2005 && op.ID==4 && Int(args)==bladePickup) enabled=args[4]==1;
-                if(op.Bank==3 && op.ID==0) break;
+                if(op.Bank==3 && op.ID==0 && !state.Contains(Int(args,4))) break;
             }
-            Check(enabled==(!clearedCourt && !owned),"Katana pickup availability");
+            Check(enabled==(opened && !clearedCourt && !owned),"Katana pickup availability");
         }
         int index=warn.FindIndex(i=>i.Bank==2007 && i.ID==10 && Int(i.ArgData)==bladeWarning);
         Check(index>0 && warn.Take(index).Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==bladeTaken) &&
@@ -59,6 +83,10 @@ partial class Program
         var speaker=classes.Rows.Single(r=>r.ID==npc.CharaInitID);
         var rows=Table("NpcParam",archive).Rows;
         var stats=rows.Single(r=>r.ID==boss.NPCParamID);
+        var spirit=map.Parts.Enemies.Single(e=>e.EntityID==spiritActor);
+        Check(spirit.Position==boss.Position && spirit.TalkID==0 &&
+            V(classes.Rows.Single(r=>r.ID==spirit.CharaInitID),"equip_Wep_Right")==riversOfBlood &&
+            V(rows.Single(r=>r.ID==spirit.NPCParamID),"hp")==2*V(stats,"hp"),"Spirit appearance and balance");
         var last=map.Parts.Enemies.Single(e=>e.EntityID==court.Base+ArenaOffset.Actors+court.Waves.Sum(w=>w.Length)-1);
         Check(npc.Position==boss.Position && npc.CollisionPartName==boss.CollisionPartName && boss.TalkID==0 &&
             boss.ThinkParamID>=thinkBase && boss.CharaInitID==heraldKit && V(kit,"HpEstMax")==0 && V(kit,"equip_Wep_Right")==9000000 &&
@@ -74,12 +102,16 @@ partial class Program
                 watch[0].Bank==2000 && watch[0].ID==2 &&
                 watch.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==partyReady)==online,"Blade observer "+d.Id);
             int hit=watch.FindIndex(i=>i.Bank==4 && i.ID==5 && Int(i.ArgData,4)==10000 && Int(i.ArgData,8)==doomedHit);
+            int message=watch.FindIndex(i=>i.Bank==2007 && i.ID==4 && Int(i.ArgData)==foolText);
+            Check(message>hit && message<watch.FindIndex(i=>i.Bank==1014 && i.ID==0) &&
+                Int(watch[message-1].ArgData,4)==darkPath,"First dark hit only");
             Check(hit>0 && watch.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==darkPath)>hit &&
                 watch.Any(i=>i.Bank==2003 && i.ID==(online?69:66) && Int(i.ArgData,4)==trial)==(t==0),
                 "Hit before curse, encounter only at court");
             if(t!=0) continue;
             var fight=s.Events.Single(e=>e.ID==d.Base+ArenaOffset.Battle);
             CheckBossBars(fight,new[]{heraldEnemy});
+            CheckBossBars(s.Events.Single(e=>e.ID==SpiritEvent(d)),new[]{spiritActor});
             if(online)
             {
                 var gate=s.Events.Single(e=>e.ID==d.Base+ArenaOffset.HeraldDeath).Instructions;
@@ -161,27 +193,33 @@ partial class Program
         var code=fight.Instructions;
         int start=code.FindIndex(i=>i.Bank==1003 && i.ID==101 && Int(i.ArgData,4)==trialWon);
         Check(start>code.FindIndex(i=>i.Bank==1014 && i.ID==15),"Duel before wave 15");
+        int direct=code.FindIndex(i=>i.Bank==1003 && i.ID==101 && Int(i.ArgData,4)==retryRun);
+        Check(direct>=0 && direct<code.FindIndex(i=>i.Bank==1003 && i.ID==101 && Int(i.ArgData,4)==cleared),"Missing direct duel");
+        foreach(bool retry in new[]{false,true})
         foreach(bool cursed in new[]{false,true})
         foreach(bool other in new[]{false,true})
         foreach(bool gone in new[]{false,true})
         foreach(bool wonFight in new[]{false,true})
         {
+            if(retry && (!cursed || gone)) continue;
             bool duelPending=!gone && (cursed || online && other);
             bool spoke=false, hostile=false, bar=false, waited=false, home=false, visible=false;
             var flags=new HashSet<int>{active,cleared+14};
             if(cursed || online && other) flags.Add(trial);
             if(cursed) flags.Add(darkPath);
             if(gone) flags.Add(emptyCourt);
-            for(int j=start;j<code.Count;j++)
+            if(retry){flags.Remove(cleared+14);flags.Add(retryRun);flags.Add(heraldRetry);}
+            for(int j=retry?direct:start;j<code.Count;j++)
             {
                 var i=code[j]; var a=i.ArgData;
+                if(retry) Check(i.Bank!=1014 || i.ID>15,"Wave during rematch");
                 if(i.Bank==1003 && i.ID==101 && flags.Contains(Int(a,4))==(a[1]==1)) j=code.FindIndex(x=>x.Bank==1014 && x.ID==a[0]);
                 if(i.Bank==1003 && i.ID==1 && flags.Contains(Int(a,4))==(a[1]==1)) j+=a[0];
                 if(i.Bank==2004 && i.ID==5 && Int(a)==courtHerald) visible=a[4]==1;
                 if(i.Bank==3 && i.ID==0 && Int(a,4)==(online?courtReturn:leaveCourt)) spoke=visible;
                 if(i.Bank==2004 && i.ID==5 && Int(a)==heraldEnemy && a[4]==1)
                 {
-                    Check(spoke && !visible,"Herald swap before conversation");
+                    Check(spoke!=retry && !visible,"Herald swap before conversation");
                     hostile=true;
                 }
                 if(i.Bank==2003 && i.ID==11 && Int(a,4)==heraldEnemy)
@@ -196,10 +234,13 @@ partial class Program
                     if(!wonFight) break;
                 }
                 if(i.Bank==2003 && i.ID is 66 or 69 && a[8]==1) flags.Add(Int(a,4));
+                if(i.Bank==2003 && i.ID is 66 or 69 && a[8]==0) flags.Remove(Int(a,4));
                 if(i.Bank==2003 && i.ID==14) home=true;
             }
             bool finished=!duelPending || wonFight;
-            Check(spoke==(duelPending || !gone) && hostile==duelPending && waited==duelPending &&
+            Check(flags.Contains(heraldRetry)==(cursed && !gone && !wonFight) &&
+                flags.Contains(retryLinePending)==flags.Contains(heraldRetry),"Retry state");
+            Check(spoke==(!retry && !gone) && hostile==duelPending && waited==duelPending &&
                 bar==!finished && home==finished && flags.Contains(finalClear)==finished &&
                 flags.Contains(Top(1))==finished && flags.Contains(heraldSlain)==(!gone && cursed && wonFight),"Court resolution");
         }

@@ -25,23 +25,23 @@ partial class Program
     }
     const string dialogClosed = "7A4085A64095A1";
 
-    static void AddHeraldGreeting(ESD talk)
+    static void AddGreeting(ESD talk,int met,int textId,int pages)
     {
         var m = talk.StateGroups[2147483644];
         const int first = 30;
         // Branch after the native talk setup, before the menu clears its list.
-        byte[] alreadyMet = [0x4F, 0x82, .. BitConverter.GetBytes(heraldMet), 0x85, 0x41, 0x95, 0xA1];
+        byte[] alreadyMet = [0x4F, 0x82, .. BitConverter.GetBytes(met), 0x85, 0x41, 0x95, 0xA1];
         m[8].Conditions = [new ESD.Condition(1, alreadyMet), new ESD.Condition(first, [0x41, 0xA1])];
-        for (int i = 0; i < heraldLines.Length; i++)
+        for (int i = 0; i < pages; i++)
         {
             m.Add(first + i, new ESD.State {
-                EntryCommands = [new ESD.CommandCall(1, 17, Number(7), Number(heraldText + i), Number(1), Number(0), Number(1))],
+                EntryCommands = [new ESD.CommandCall(1, 17, Number(7), Number(textId + i), Number(1), Number(0), Number(1))],
                 Conditions = [new ESD.Condition(first + i + 1, Convert.FromHexString(dialogClosed))]
             });
         }
         // An interrupted conversation can be retried. Never set an arena request here.
-        m.Add(first + heraldLines.Length, new ESD.State {
-            EntryCommands = [new ESD.CommandCall(1, 11, Number(heraldMet), [0x41, 0xA1])],
+        m.Add(first + pages, new ESD.State {
+            EntryCommands = [new ESD.CommandCall(1, 11, Number(met), [0x41, 0xA1])],
             Conditions = [new ESD.Condition(1, [0x41, 0xA1])]
         });
     }
@@ -80,37 +80,64 @@ partial class Program
         var leave=m[15].EntryCommands.Last();
         var back=m[4].Conditions.Last();
         var first=m[4].Conditions[0];
-        first.TargetState=9;
         bool ash=role==1;
         // Native first choice caches the selection, later conditions read register seven.
-        m[2].EntryCommands=[new ESD.CommandCall(1,19,Number(1),Number(msg+30),Number(-1))];
+        m[2].EntryCommands=[];
         m[2].Conditions[0].TargetState=3;
-        m[4].Conditions=[first];
+        m[4].Conditions=[];
         void Select(int state,int tier)
         {
             m[state].EntryCommands=[TalkFlag(ashRequest,ash && tier>0?1:0),TalkFlag(pickArena+tier),TalkFlag(yes)];
             m[state].Conditions=[new ESD.Condition(24,[0x41,0xA1])];
         }
-        Select(9,0);
-        int[] targets=[5,6,10,11,12,13,14];
-        if(role>=0) for(int t=1;t<stageCount;t++)
+        if(role<0)
         {
-            byte[] visible=[0x4F,0x82,..BitConverter.GetBytes(Access(t,ash)),0x85,0x41,0x95,0xA1];
-            m[2].EntryCommands.Add(new ESD.CommandCall(5,19,visible,Number(t+1),Number(msg+(ash?80:30)+t),Number(-1)));
-            m[4].Conditions.Add(new ESD.Condition(targets[t-1],[0xAF,B(0x41+t),0x95,0xA1]));
-            Select(targets[t-1],t);
+            first.TargetState=9;
+            m[2].EntryCommands.Add(new ESD.CommandCall(1,19,Number(1),Number(msg+30),Number(-1)));
+            m[4].Conditions.Add(first);
+            Select(9,0);
         }
-        // Keep selection ID 1 for the native result cache, but put the optional
-        // courtyard replay below the guide's own destinations.
-        if(role>=0)
+        else
         {
-            var replay=m[2].EntryCommands[0];
-            m[2].EntryCommands.RemoveAt(0);
-            m[2].EntryCommands.Add(replay);
+            int[] targets=[5,6,10,11,12,13,14];
+            for(int t=1;t<stageCount;t++)
+            {
+                int target=targets[t-1];
+                byte[] visible=[0x4F,0x82,..BitConverter.GetBytes(Access(t,ash)),0x85,0x41,0x95,0xA1];
+                m[2].EntryCommands.Add(new ESD.CommandCall(5,19,visible,Number(t),Number(msg+(ash?80:30)+t),Number(-1)));
+                if(t==1) { first.TargetState=target; m[4].Conditions.Add(first); }
+                else m[4].Conditions.Add(new ESD.Condition(target,[0xAF,B(0x40+t),0x95,0xA1]));
+                Select(target,t);
+            }
         }
         m[2].EntryCommands.Add(leave);
         m[4].Conditions.Add(back);
-        if(role<0) AddHeraldGreeting(e);
+        if(role==-1) AddGreeting(e,heraldMet,heraldText,heraldLines.Length);
+        if(role==-2) AddGreeting(e,strangerMet,strangerGreeting,1);
+    }
+    const int retryText=msg+95;
+    static void StrangerRetry(ESD e)
+    {
+        var m=e.StateGroups[2147483644];
+        m[8].Conditions.Insert(0,new ESD.Condition(32,[0x4F,0x82,..BitConverter.GetBytes(retryLinePending),0x85,0x41,0x95,0xA1]));
+        m.Add(32,new ESD.State{
+            EntryCommands=[new ESD.CommandCall(1,17,Number(7),Number(retryText),Number(1),Number(0),Number(1))],
+            Conditions=[new ESD.Condition(33,Convert.FromHexString(dialogClosed))]});
+        m.Add(33,new ESD.State{
+            EntryCommands=[TalkFlag(retryLinePending,0),TalkFlag(strangerMet)],
+            Conditions=[new ESD.Condition(1,[0x41,0xA1])]});
+    }
+    static void StrangerDialogue(BND4 archive,BinderFile source)
+    {
+        var e=ESD.Read(source.Bytes);
+        e.Name="t"+strangerTalk;
+        GuideMenu(e,-2);
+        StrangerRetry(e);
+        StrangerVictory(e);
+        e.StateGroups[2147483647][2].EntryCommands[0].Arguments[0]=Number(strangerButton);
+        var name=source.Name.Replace("600001110",strangerTalk.ToString());
+        Check(!archive.Files.Any(f=>f.Name==name),"Stranger dialogue collision");
+        archive.Files.Add(new BinderFile(source.Flags,archive.Files.Max(f=>f.ID)+1,name,e.Write()));
     }
     static void Vendors()
     {
@@ -119,6 +146,7 @@ partial class Program
         var source = archive.Files.Single(x => x.Name.Contains("600001110"));
         Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
         VictoryDialogue(source);
+        StrangerDialogue(archive,source);
         for (int j = -1; j < guardSlot; j++)
         {
             int tid = 690001110 + j * 1000000;
@@ -193,7 +221,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.33.1";
+    const string titleVersion = "Great Battle 0.34";
     static IEnumerable<(int key,string name)> BossNames(bool ru)
     {
         // Use the same wave keys as the solo and party health bars on both paths.
@@ -203,6 +231,12 @@ partial class Program
             var boss=pool[arena.Waves[wave-1][0]];
             yield return (WaveKey(arena,wave),ru ? boss.Ru : boss.En);
         }
+    }
+    static string ArenaChoice(Arena arena,int tier,bool ru)
+    {
+        var name=ru?arena.Ru:arena.En;
+        if(arena.Id=="limgrave_colosseum") name=ru?"Колизей":"Colosseum";
+        return $"{Math.Max(1,tier)}. {name}";
     }
     static void Localize(bool ru, string suffix = "")
     {
@@ -223,7 +257,7 @@ partial class Program
             }
             if (suffix != "")
                 WriteLine(path + " " + string.Join(", ", b.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Select(x => x.ID + ":" + Path.GetFileName(x.Name))));
-            foreach (int id in file == "menu" ? new[] { 32, 33, 34 } : new[] { 11, 18, 21, 25 })
+            foreach (int id in file == "menu" ? new[] { 32, 33, 34 } : new[] { 10, 20, 24, 11, 18, 21, 25 })
             {
                 var f = b.Files.Single(x => x.ID == id);
                 var fm = FMG.Read(f.Bytes);
@@ -233,17 +267,29 @@ partial class Program
                         throw new Exception("Duplicate message " + key);
                     fm.Entries.Add(new FMG.Entry(fm, key, value));
                 }
+                if(id is 10 or 20 or 24) Add(shadowShard,ShadowText(id,ru));
                 if(id==11) Add(dullBlade,Text("dullBlade",ru));
                 if(id==21) Add(dullBlade,Text("dullInfo",ru));
                 if(id==25) Add(dullBlade,Text("dullLore",ru));
                 if(id==11) Add(doomedKatana,Text("doomedKatana",ru));
                 if(id==21) Add(doomedKatana,Text("doomedInfo",ru));
                 if(id==25) Add(doomedKatana,Text("doomedLore",ru));
+                if(id==11) Add(bloodiedKatana,Text("bloodiedKatana",ru));
+                if(id==21) Add(bloodiedKatana,Text("bloodiedInfo",ru));
+                if(id==25) Add(bloodiedKatana,Text("bloodiedLore",ru));
+                if(id==34) Add(foolText,Text("fool",ru));
+                if(id==34) Add(absorbedText,Text("bladeAbsorbed",ru));
                 if(id==18)
                 {
                     Add(heraldBossName,Text("heraldBoss",ru));
+                    Add(spiritName,Text("heraldSpirit",ru));
                     foreach(var (key,name) in BossNames(ru)) Add(key,name);
                 }
+                if(id==32) Add(strangerName,Text("stranger",ru));
+                if(id==33) Add(strangerGreeting,Text("strangerGreeting",ru));
+                if(id==33) Add(retryText,Text("strangerRetry",ru));
+                if(id==33) Add(victoryText,Text("strangerVictory",ru));
+                if(id==33) Add(spiritName,Text("heraldSpirit",ru));
                 if(id==33) Add(darkLine,Text("darkPath",ru));
                 if(id==34) Add(bladeWarning,Text("bladeWarning",ru));
                 if (id == 32)
@@ -266,7 +312,7 @@ partial class Program
                     for(int i=0;i<victoryLines.Length;i++)
                         Add(msg+74+i,ru? victoryLines[i].Ru : victoryLines[i].En);
                     for(int t=1;t<stageCount;t++)
-                        Add(msg+80+t,ru?$"{t}. {ashPath[t].Ru} · 15 волн":$"{t}. {ashPath[t].En} · 15 waves");
+                        Add(msg+80+t,ArenaChoice(ashPath[t],t,ru));
                     Add(msg + 78, Text("guardWarning",ru));
                     Add(msg + 40, Text("buy",ru));
                     Add(msg + 8, Text("highest",ru));
@@ -298,7 +344,7 @@ partial class Program
                 {
                     var a = stages[t];
                     if (id == 33)
-                        Add(msg + 30 + t, ru ? (t==0?$"{a.Ru} · 15 волн":$"{t}. {a.Ru} · 15 волн") : (t==0?$"{a.En} · 15 waves":$"{t}. {a.En} · 15 waves"));
+                        Add(msg + 30 + t,ArenaChoice(a,t,ru));
                     if (id == 34)
                         Add(msg + 10 + t, ru ? $"Великая битва ждёт тебя, Погасший.\n{t + 1} / {stageCount}  ·  {a.Ru}\nВступить в бой с первой волны?" : $"The Great Battle awaits, Tarnished.\n{t + 1} / {stageCount}  ·  {a.En}\nBegin at wave one?");
                     for (int w = 1; w <= 15; w++)
@@ -320,18 +366,22 @@ partial class Program
             {
                 string ReadText(int fileId,int key) => FMG.Read(check.Files.Single(x=>x.ID==fileId).Bytes).Entries.Single(x=>x.ID==key).Text;
                 Check(ReadText(32,msg+49)==Text("guard",ru) && ReadText(33,msg+78)==Text("guardWarning",ru),"Guard localization "+path);
+                Check(ReadText(32,strangerName)==Text("stranger",ru) && ReadText(33,strangerGreeting)==Text("strangerGreeting",ru),"Stranger localization "+path);
                 var lines = FMG.Read(check.Files.Single(x => x.ID == 200).Bytes).Entries;
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
             }
             else
             {
+                foreach(int id in new[]{10,20,24})
+                    Check(FMG.Read(check.Files.Single(f=>f.ID==id).Bytes).Entries.Single(e=>e.ID==shadowShard).Text==
+                        ShadowText(id,ru),"Shadow text "+path);
                 var names=FMG.Read(check.Files.Single(f=>f.ID==18).Bytes).Entries;
                 foreach(var (key,name) in BossNames(ru))
                     Check(!string.IsNullOrWhiteSpace(name) && names.Single(e=>e.ID==key).Text==name,
                         $"Boss name {key} in {path}");
             }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 660));
-            if (count != (file == "menu" ? 283 + heraldLines.Length + 5 + victoryLines.Length + lastStage * 16 : 1 + Battles().Count() * 3))
+            if (count != (file == "menu" ? 283 + heraldLines.Length + 12 + victoryLines.Length + lastStage * 16 : 2 + Battles().Count() * 3))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

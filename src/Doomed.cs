@@ -45,31 +45,62 @@ partial class Program
         Set(weapon,"spEffectBehaviorId2",doomedHit);
         Lot(doomedLot,doomedKatana,1,2);
         Set(Tab("ItemLotParam_map").Rows.Single(r=>r.ID==doomedLot),"getItemFlagId",bladeTaken);
+        BloodiedWeapon();
     }
 
+    static int bladeSealOpen=>FlagRegistry.Start("story.blade.seal");
+    static int secondSealOpen=>FlagRegistry.Start("story.second.seal");
+    static void SecondBladeSeal(EMEVD script)
+    {
+        // Use the remaining keepsake key. The original open flag 11100575
+        // belongs to a hardcore trophy, so keep this lock independent.
+        Prefix(script.Events.Single(e=>e.ID==0),()=>{
+            I(2000,6,0,90005620,secondSealOpen,11101575,11101576,0,11102575,11102576,11102577);
+            I(2000,6,0,90005621,secondSealOpen,11101578);
+        });
+    }
+    static void FirstBladeSeal(EMEVD script)
+    {
+        // Restore only the first native imp and its fog. Vanilla 11100570
+        // already tracks the first hardcore trophy on existing characters.
+        Prefix(script.Events.Single(e=>e.ID==0),()=>{
+            I(2000,6,0,90005620,bladeSealOpen,11101570,11101571,0,11102570,11102571,11102572);
+            I(2000,6,0,90005621,bladeSealOpen,11101573);
+        });
+    }
+    static Vector3 BladeFloor(MSBE map)
+    {
+        var seal=map.Parts.Assets.Single(x=>x.EntityID==11101570);
+        return seal.Position+Vector3.Transform(new Vector3(-5.35f,.04f,-2.7f),Matrix4x4.CreateRotationY(-MathF.PI/6));
+    }
     static void HideBlade(MSBE map,EMEVD script)
     {
-        // Keep the claim and warning on the original treasure. Use a floor
-        // marker with no corpse animation or dependency on the imp statue.
+        FirstBladeSeal(script);
+        SecondBladeSeal(script);
         var treasure=map.Events.Treasures.Single(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000");
         var item=(MSBE.Part.Asset)Map(chapel).Parts.Assets.Single(a=>a.Name=="AEG099_990_9001").DeepCopy();
         item.InstanceID=9700;
         item.Name="AEG099_990_9700";
         Check(!map.Parts.Assets.Any(a=>a.EntityID==bladePickup),"Duplicate blade pickup");
         item.EntityID=bladePickup;
-        var seal=map.Parts.Assets.Single(x=>x.EntityID==11101570);
-        // Centre of walkable face 57 in n11_10_00_00_017400, on the stairs side.
-        item.Position=seal.Position+Vector3.Transform(new Vector3(2.2f,.04f,-1.5f),Matrix4x4.CreateRotationY(-MathF.PI/6));
+        item.Position=BladeFloor(map);
         item.Rotation=new Vector3(0,-30,0);
         map.Parts.Assets.Add(item);
         treasure.TreasurePartName=item.Name;
         treasure.ItemLotID=doomedLot;
         treasure.StartDisabled=1;
         New(script,warningEvent,restartOnRest:true);
+        BladeWarningEvent();
+    }
+    static void BladeWarningEvent()
+    {
         LocalEvent();
         I(2005,4,bladePickup,B(0));
         EndIf(Top(1));
         EndIf(warned);
+        // Old saves with the weapon can still finish an interrupted warning.
+        I(1003,1,B(1),B(1),B(0),bladeTaken);
+        IfFlag(bladeSealOpen);
         I(1003,1,B(1),B(1),B(0),bladeTaken);
         I(2005,4,bladePickup,B(1));
         IfFlag(bladeTaken);
@@ -100,6 +131,7 @@ partial class Program
         EndIf(death);
         EndIf(finalClear);
         Flag(darkPath);
+        Msg(foolText);
         Save();
         Label(0);
         if(t==0)
@@ -145,15 +177,38 @@ partial class Program
         var last=map.Parts.Enemies.Single(x=>x.EntityID==d.Base+ArenaOffset.Actors+d.Waves.Sum(w=>w.Length)-1);
         int bossHp=Convert.ToInt32(Tab("NpcParam").Rows.Single(r=>r.ID==last.NPCParamID)["hp"].Value);
         Set(row,"hp",HeraldHp(bossHp));
+        PlaceHeraldSpirit(map);
     }
 
     static int HeraldHp(int bossHp) => (bossHp*85+50)/100;
 
+    static int heraldRetry=>FlagRegistry.Start("story.herald.retry");
+    static int retryLinePending=>heraldRetry+1;
+    static int retryRun=>heraldRetry+2;
+    static void SelectHeraldRetry()
+    {
+        Flag(retryRun,0);
+        SkipOff(pickArena,4);
+        SkipOff(darkPath,3);
+        SkipOff(heraldRetry,2);
+        I(1003,1,B(1),B(1),B(0),emptyCourt);
+        Flag(retryRun);
+    }
+    static void RememberHerald()
+    {
+        SkipOff(darkPath,3);
+        Flag(heraldRetry);
+        Flag(retryLinePending);
+        Save();
+        Goto(17,retryRun);
+    }
     static void CourtEnding()
     {
+        Label(16);
         Goto(18,trialWon);
         Goto(18,emptyCourt);
         Goto(18,Top(1));
+        RememberHerald();
         I(2004,29,courtHerald,B(0));
         Enable(courtHerald,1);
         I(2004,15,courtHerald,B(1));
@@ -161,6 +216,7 @@ partial class Program
         IfFlag(leaveCourt);
         Wait(0.65f);
         Goto(18,trial,0);
+        Label(17);
         Enable(courtHerald,0);
         I(2004,29,courtHerald,B(1));
         I(2004,63,heraldEnemy,600f);
@@ -182,6 +238,8 @@ partial class Program
         I(2003,11,(sbyte)0,heraldEnemy,(short)0,heraldBossName);
         SkipOff(darkPath,1);
         Flag(heraldSlain);
+        Flag(heraldRetry,0);
+        Flag(retryLinePending,0);
         Save();
         Wait(2f);
         Label(18);

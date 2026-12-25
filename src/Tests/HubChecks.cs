@@ -45,13 +45,24 @@ partial class Program
             pickup.PartNames.All(string.IsNullOrEmpty) && pickup.EntityGroupIDs.All(g=>g==0),"Story-gated floor pickup");
         var seal=map.Parts.Assets.Single(a=>a.EntityID==11101570);
         var fog=map.Parts.Assets.Single(a=>a.EntityID==11101573);
-        // A clear rectangle inside the lower corridor's walkable polygon.
-        // Distance to the statue alone also admitted the wall on the hall side.
+        var second=map.Parts.Assets.Single(a=>a.EntityID==11101578);
         var local=Vector3.Transform(pickup.Position-seal.Position,Matrix4x4.CreateRotationY(MathF.PI/6));
         var towardStairs=Vector3.Transform(Vector3.UnitZ,Matrix4x4.CreateRotationY(fog.Rotation.Y*MathF.PI/180));
-        Check(local.X is >=1.95f and <=2.50f && local.Z is >=-1.8f and <=-1.25f &&
+        Check(local.X is >=-5.6f and <=-5.1f && local.Z is >=-3f and <=-2.4f &&
             pickup.Position.Y-fog.Position.Y is >0f and <.12f &&
-            Vector3.Dot(pickup.Position-fog.Position,towardStairs)>3f,"Katana on floor before closed first seal");
+            Vector3.Dot(pickup.Position-fog.Position,towardStairs)<-3.5f &&
+            Vector3.Dot(pickup.Position-second.Position,Vector3.Transform(Vector3.UnitZ,Matrix4x4.CreateRotationY(second.Rotation.Y*MathF.PI/180)))>5f,
+            "Katana between the two seals");
+        var calls=script.Events.Single(e=>e.ID==0).Instructions.Where(i=>i.Bank==2000 && i.ID==6);
+        Check(calls.Count(i=>Int(i.ArgData,4)==90005620 && Int(i.ArgData,8)==bladeSealOpen &&
+            Int(i.ArgData,12)==11101570 && Int(i.ArgData,16)==11101571 && Int(i.ArgData,20)==0)==1 &&
+            calls.Count(i=>Int(i.ArgData,4)==90005621 && Int(i.ArgData,8)==bladeSealOpen &&
+            Int(i.ArgData,12)==11101573)==1 && (bladeSealOpen<claimBase || bladeSealOpen>=claimBase+8),"One-key seal and matching fog");
+        Check(secondSealOpen!=bladeSealOpen && (secondSealOpen<claimBase || secondSealOpen>=claimBase+8) &&
+            calls.Count(i=>Int(i.ArgData,4)==90005620 && Int(i.ArgData,8)==secondSealOpen &&
+            Int(i.ArgData,12)==11101575 && Int(i.ArgData,16)==11101576 && Int(i.ArgData,20)==0)==1 &&
+            calls.Count(i=>Int(i.ArgData,4)==90005621 && Int(i.ArgData,8)==secondSealOpen &&
+            Int(i.ArgData,12)==11101578)==1,"Independent second seal and fog");
         Check(!Inside(lowerHall,pickup.Position) && !Inside(balconyLanding,pickup.Position)
             && !Inside(lowerHall,seal.Position) && Inside(lowerHall,new(-315.052f,-31.579f,-262.887f))
             && Inside(lowerHall,new(balcony.Position.X,-32.61f,balcony.Position.Z))
@@ -70,7 +81,7 @@ partial class Program
         Check(!script.Events.Any(e=>e.ID==11102492) && !map.Regions.GetEntries().Any(r=>r.EntityID==11102497)
             && !script.Events.SelectMany(e=>e.Instructions).Any(i=>i.Bank==2003 && i.ID is 66 or 69 &&
                 Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Arena request outside dialogue");
-        WriteLine("VERIFIED katana on the stair side of the first seal, no key required.");
+        WriteLine("VERIFIED katana behind first one-key seal, before second fog.");
         WriteLine("VERIFIED table-facing NPCs, guard, balcony barrier and local recovery on both floors.");
     }
     static void CheckAfterRest(EMEVD script, MSBE map)
@@ -87,9 +98,15 @@ partial class Program
         var hidden=map.Parts.Enemies.Where(n=>n.NPCParamID is >=88100000 and <88110000).Select(n=>(int)n.EntityID).ToArray();
         Check(hidden.Length==25 && route.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==hubReady),"Rest route");
         foreach(bool after in new[]{false,true})
+        foreach(bool struck in new[]{false,true})
+        foreach(bool closed in new[]{false,true})
         for(int mask=0;mask<8;mask++)
         {
+            if(closed && (!after || !struck)) continue;
             var flags=new HashSet<int>{gift,joined,unlocked};
+            if(closed) flags.Add(spiritDefeated);
+            flags.Add(bladeTaken);
+            if(struck) flags.Add(darkPath);
             if(after){flags.Add(Top(1));flags.Add(milestoneBase);} // Already settled first clear.
             if((mask&1)!=0)flags.Add(gear);
             if((mask&2)!=0)flags.Add(smith);
@@ -113,7 +130,8 @@ partial class Program
                 }
                 Check(hidden.All(id=>!enabled[id] && disabled[id]),"Vanilla NPC after rest");
                 Check(enabled[balconyGuard] && !disabled[balconyGuard],"Missing guard after rest");
-                Check(enabled[herald]!=after && disabled[herald]==after && enabled[graceActor],"Herald or table after rest");
+                Check(enabled[herald]==(!after&&!struck) && disabled[herald]==(after||struck) && enabled[graceActor],"Herald or table after rest");
+                Check(enabled[stranger]==(struck&&!closed) && disabled[stranger]!=enabled[stranger],"Stranger after rest");
                 foreach(var id in new[]{guide,guide+1})
                     Check(enabled[id]==after && disabled[id]!=after,"Guide after rest");
                 for(int n=1;n<=vendorCount;n++)
@@ -123,7 +141,7 @@ partial class Program
                 Check(Collect(EventAt(settleRun),flags).Count==0 && flags.Contains(hubReady),"Rest payout or travel lock");
             }
         }
-        WriteLine("VERIFIED 48 Roundtable rest cycles: NPC visibility, no duplicate awards and travel readiness.");
+        WriteLine("VERIFIED 120 Roundtable rest cycles: NPC visibility, no duplicate awards and travel readiness.");
     }
     static void CheckGrace(EMEVD script, MSBE map)
     {
@@ -145,6 +163,42 @@ partial class Program
         Check(init.Any(i => i.Bank == 2004 && i.ID == 5 && Int(i.ArgData) == graceActor && i.ArgData[4] == 1), "Grace disabled");
         WriteLine("VERIFIED Roundtable grace, synchronized table prompt and level-up gates.");
     }
+    static void CheckStranger(MSBE map,BND4 archive,BND4 talks)
+    {
+        var npc=map.Parts.Enemies.Single(n=>n.EntityID==stranger);
+        var original=map.Parts.Enemies.Single(n=>n.EntityID==herald);
+        var kit=Table("CharaInitParam",archive).Rows.Single(r=>r.ID==npc.CharaInitID);
+        var door=map.Parts.Assets.Single(a=>a.EntityID==11101548).Position;
+        Check(Vector3.Distance(npc.Position,StrangerStairs(map))<.02f && npc.Position.Y>original.Position.Y &&
+            Vector3.Distance(npc.Position,door)<Vector3.Distance(original.Position,door)-4f &&
+            npc.Rotation==original.Rotation && npc.TalkID==strangerTalk &&
+            npc.CharaInitID==strangerKit && original.CharaInitID!=strangerKit &&
+            Convert.ToInt32(kit["equip_Helm"].Value)==930000 && Convert.ToInt32(kit["equip_Armer"].Value)==1940100 &&
+            Convert.ToInt32(kit["equip_Subwep_Right"].Value)==-1,"Stranger appearance");
+        var talk=ESD.Read(talks.Files.Single(f=>f.Name.EndsWith("t"+strangerTalk+".esd")).Bytes);
+        var states=talk.StateGroups[2147483644];
+        var gate=states[8].Conditions.Skip(1).ToList();
+        var wonGate=states[8].Conditions.First();
+        Check(wonGate.TargetState==34 && Int(wonGate.Evaluator,2)==heraldSlain &&
+            Int(states[34].Conditions.First().Evaluator,2)==victoryHeard &&
+            Int(states[35].EntryCommands.Single().Arguments[1],1)==victoryText &&
+            Int(states[36].EntryCommands.First().Arguments[0],1)==victoryHeard,"Stranger victory");
+        var options=states[2].EntryCommands;
+        Check(options.Count==3 && Int(options[0].Arguments[2],1)==msg+30 && Int(options[1].Arguments[2],1)==spiritName &&
+            Enumerable.Range(0,2).All(i=>Int(options[i].Arguments[0],2)==heraldSlain && options[i].Arguments[0][7]==0x40+i &&
+            Int(options[i].Arguments[1],1)==1),"Spirit replaces court");
+        var line=states[30].EntryCommands.Single();
+        var mark=states[31].EntryCommands.Single();
+        Check(gate.Count==3 && gate[0].TargetState==32 && Int(gate[0].Evaluator,2)==retryLinePending &&
+            Int(states[32].EntryCommands.Single().Arguments[1],1)==retryText && states[32].Conditions.Single().TargetState==33 &&
+            Int(states[33].EntryCommands[0].Arguments[0],1)==retryLinePending && states[33].Conditions.Single().TargetState==1,"Stranger retry");
+        Check(strangerMet!=heraldMet && gate[1].TargetState==1 && gate[2].TargetState==30 &&
+            Int(gate[1].Evaluator,2)==strangerMet && line.CommandID==17 && Int(line.Arguments[1],1)==strangerGreeting &&
+            states[30].Conditions.Single().TargetState==31 && states[30].Conditions.Single().Evaluator.SequenceEqual(Convert.FromHexString(dialogClosed)) &&
+            mark.CommandID==11 && Int(mark.Arguments[0],1)==strangerMet && states[31].Conditions.Single().TargetState==1 &&
+            Int(talk.StateGroups[2147483647][2].EntryCommands[0].Arguments[0],1)==strangerButton &&
+            Convert.ToInt32(Table("ActionButtonParam",archive).Rows.Single(x=>x.ID==strangerButton)["textId"].Value)==strangerName,"Stranger greeting and courtyard");
+    }
     static void CheckHub()
     {
         var s = Built(hub);
@@ -156,6 +210,7 @@ partial class Program
         Check(a.Regions.GetEntries().Any(r => r.EntityID == Int(n.ArgData) && r.GetType().Name == "SpawnPoint"), "No respawn");
         var es = BND4.Read(target + talkPath);
         var reg2 = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        CheckStranger(a,reg2,es);
         var rows = Table("NpcParam", reg2).Rows.ToDictionary(r => r.ID);
         var hidden = a.Parts.Enemies.Where(x => x.NPCParamID is >= 88100000 and < 88110000).ToList();
         Check(hidden.Count == 25, "Hidden Roundtable actors");
@@ -243,18 +298,19 @@ partial class Program
                     bool ash=role==1;
                     var actor=role<0 ? npc : a.Parts.Enemies.Single(x=>x.EntityID==guide+role);
                     var menu=ESD.Read(es.Files.Single(f=>f.Name.EndsWith("t"+actor.TalkID+".esd")).Bytes).StateGroups[2147483644];
-                    int count=role<0?1:stageCount;
+                    int count=role<0?1:stageCount-1;
                     Check(menu[2].EntryCommands.Count==count+1 && menu[4].Conditions.Count==count+1
                         && menu[4].Conditions.Last().TargetState==7 && menu[7].Conditions[0].TargetState==24,"Guide leave");
-                    for(int t=0;t<count;t++)
+                    for(int index=0;index<count;index++)
                     {
-                        var choice=menu[2].EntryCommands[t==0?count-1:t-1];
+                        int t=role<0?0:index+1;
+                        var choice=menu[2].EntryCommands[index];
                         var args=choice.Arguments;
                         int offset=t==0?0:1;
                         if(t>0) Check(choice.CommandBank==5 && Int(args[0],2)==Access(t,ash),"Guide path gate");
-                        Check(Int(args[offset],1)==t+1 && Int(args[offset+1],1)==msg+(ash&&t>0?80:30)+t,"Guide text");
-                        var selected=menu[4].Conditions[t];
-                        if(t>0) Check(selected.Evaluator.SequenceEqual(new byte[]{0xAF,B(0x41+t),0x95,0xA1}),"Guide selection");
+                        Check(Int(args[offset],1)==index+1 && Int(args[offset+1],1)==msg+(ash&&t>0?80:30)+t,"Guide text");
+                        var selected=menu[4].Conditions[index];
+                        if(index>0) Check(selected.Evaluator.SequenceEqual(new byte[]{0xAF,B(0x41+index),0x95,0xA1}),"Guide selection");
                         var state=menu[selected.TargetState.Value];
                         Check(state.EntryCommands.Select(x=>Int(x.Arguments[0],1)).SequenceEqual(new[]{ashRequest,pickArena+t,yes})
                             && Int(state.EntryCommands[0].Arguments[1],1)==(ash&&t>0?1:0)
@@ -376,7 +432,7 @@ partial class Program
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
         CheckMarket(stock);
-        WriteLine("VERIFIED 17920 hub paths, death reset, 10 NPCs, 6 shop ranges and spawn point.");
+        WriteLine("VERIFIED 17920 hub paths, death reset, 11 NPCs, 6 shop ranges and spawn point.");
     }
 
     static void CheckMarket(List<PARAM.Row> stock)

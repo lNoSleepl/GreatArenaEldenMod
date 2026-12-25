@@ -112,8 +112,8 @@ internal sealed class WaveHud : Form
     static bool Bit(byte[] b,int i){return (b[i/8]&(128>>(i%8)))!=0;}
     static string Count(byte[] s){
         int alive=0,total=0;
-        for(int i=0;i<12;i++)if(Bit(s,770+i)){
-            total++;if(!Bit(s,782+i))alive++;
+        for(int i=0;i<13;i++)if(Bit(s,770+i)){
+            total++;if(!Bit(s,783+i))alive++;
         }
         return total==0?"":alive+"/"+total;
     }
@@ -224,10 +224,10 @@ internal sealed class WaveHud : Form
     [STAThread] static int Main(string[] args){
         if(args.Length==2 && args[0]=="--test"){
             var s=new byte[125];
-            for(int total=0;total<=12;total++)for(int dead=0;dead<=total;dead++){
+            for(int total=0;total<=13;total++)for(int dead=0;dead<=total;dead++){
                 Array.Clear(s,0,s.Length);
                 for(int i=0;i<total;i++)s[(770+i)/8]|=(byte)(128>>((770+i)%8));
-                for(int i=0;i<dead;i++)s[(782+i)/8]|=(byte)(128>>((782+i)%8));
+                for(int i=0;i<dead;i++)s[(783+i)/8]|=(byte)(128>>((783+i)%8));
                 if(Count(s)!=(total==0?"":(total-dead)+"/"+total))return 1;
             }
             using(var preview=Render("2/2",100))preview.Save(args[1],ImageFormat.Png);

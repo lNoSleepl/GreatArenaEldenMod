@@ -137,8 +137,8 @@ partial class Program
         if(online) Goto(17,exitAwarded);
         for(int t=0;t<stageCount;t++)
         {
-            SkipOff(lastTier+t,14*5);
-            for(int w=1;w<15;w++)
+            SkipOff(lastTier+t,ExitWaves(t)*5);
+            for(int w=1;w<=ExitWaves(t);w++)
             {
                 SkipOff(lastWave+w-1,4);
                 SkipOff(insured,1);
@@ -163,8 +163,9 @@ partial class Program
         {
             bool ash=arena.AshTier>0;
             int branch=t==0?0:1;
-            SkipOff(finalClear,4+branch);
-            SkipOff(firstTier+t,3+branch);
+            SkipOff(finalClear,5);
+            SkipOff(firstTier+t,4);
+            if(t==0) I(1003,1,B(2),B(1),B(0),retryRun);
             SkipOff(lastTier+t,2+branch);
             SkipOff(lastWave+14,1+branch);
             if(t!=0) I(1003,1,B(1),B(ash?0:1),B(0),ashRun);
@@ -294,6 +295,7 @@ partial class Program
         for(int n=2;n<=4;n++)
             ctor.Instructions.Insert(init,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Battle+n,0}));
         WatchKills(s,d.Base,online);
+        if(t==0) SpiritFight(s,d,online,true);
         RelicArena(s,ctor,init,t,d);
         var fight=s.Events.Single(e=>e.ID==d.Base + ArenaOffset.Battle);
         var code=fight.Instructions;
@@ -303,6 +305,12 @@ partial class Program
                 (Int(code[i].ArgData,4)>=cleared && Int(code[i].ArgData,4)<cleared+15 ||
                  Int(code[i].ArgData,4)>=spawnSignal && Int(code[i].ArgData,4)<spawnSignal+15))
                 code.Insert(i,new Inst(1003,2,new object[]{B(0),B(1),B(0),retreat}));
+        if(t==0)
+        {
+            int finish=code.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==heraldSlain);
+            Check(finish>0,"Missing Herald victory");
+            code.Insert(finish-1,new Inst(1003,2,new object[]{B(0),B(1),B(0),retreat}));
+        }
         Prefix(fight,()=>{EndIf(retired); EndIf(wiped); EndIf(retreat);});
         Rebuild(s,d.Base + ArenaOffset.Watch);
         LocalEvent();
@@ -343,6 +351,11 @@ partial class Program
             if(online) { EndIf(exitAwarded); EndIf(arrivalCancelled); }
             EndIf(lastStand);
             EndIf(death);
+            if(t==0)
+            {
+                EndIf(trialWon);
+                I(1003,1,B(1),B(1),B(0),heraldRetry);
+            }
             EndIf(cleared+14);
             EndIf(finalClear);
             EndIf(active+t,0);
@@ -357,7 +370,7 @@ partial class Program
                 // Award while all peers are still in the arena. A fast host can
                 // otherwise settle in the hub before a slow guest has arrived.
                 Net(insured,paid?1:0);
-                for(int w=1;w<15;w++)
+                for(int w=1;w<=ExitWaves(t);w++)
                 {
                     SkipOff(lastWave+w-1,1);
                     I(2003,36,ExitLot(t,w,paid));

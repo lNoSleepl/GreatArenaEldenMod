@@ -128,6 +128,8 @@ partial class Program
             Row("NpcParam",543850079);
             Row("NpcThinkParam",543850000);
             Row("CharaInitParam",23180);
+            foreach(int armor in new[]{930000,1940100,880200,880300}) Row("EquipParamProtector",armor);
+            Check(FlagRegistry.Additional.Contains(strangerMet),"Stranger greeting flag");
             var roundtable=Map(hub);
             Check(roundtable.Events.Treasures.Count(t=>t.ItemLotID==11100000 && t.TreasurePartName=="AEG099_600_9000")==1 &&
                 roundtable.Parts.Assets.Count(a=>a.EntityID==11101570)==1 &&

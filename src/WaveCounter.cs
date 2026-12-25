@@ -4,7 +4,7 @@ using Inst = SoulsFormats.EMEVD.Instruction;
 partial class Program
 {
     // Scene-local bits in group 11102, outside the party trace and formation ranges.
-    const int hudSlots=11102770, hudSize=12, hudEvent=2491;
+    const int hudSlots=11102770, hudSize=13, hudEvent=2491;
     static void AttachCounter(EMEVD script,Arena d,bool partyMode)
     {
         int watcher=d.Base+hudEvent;
@@ -41,6 +41,7 @@ partial class Program
                 if(partyMode ? !(i.Bank==2000 && i.ID==0 && Int(a,4)==d.Base+ArenaOffset.Monitor)
                              : !(i.Bank==2004 && i.ID==5 && a[4]==1)) continue;
                 int slot=partyMode ? Int(a,12)-traceSlot : next++;
+                if(partyMode && Int(a,12)==shadowTrace) slot=12;
                 int id=partyMode ? Int(a,8) : Int(a);
                 Check(slot>=0 && slot<hudSize,"HUD slot overflow");
                 extra.Add(j,new Inst(2000,0,new object[]{(w-1)*hudSize+slot,watcher,id,

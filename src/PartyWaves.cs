@@ -8,7 +8,7 @@ partial class Program
     static int CoopZone(Arena d, int k) => d.SpawnBase + d.PartyZones + k % places;
     // Each rotation covers two adjacent host positions. Keep a two-slot buffer on either side.
     static int[] offsets => Content.Online.Offsets;
-    record Fighter(int Id, int Players, int Phase, int Source, int Pick = -1, int Position = -1);
+    record Fighter(int Id, int Players, int Phase, int Source, int Pick = -1, int Position = -1, bool Phantom=false);
     static Fighter[][] PreparePartyMap(Arena d, int t)
     {
         var map = MSBE.Read(target + mapPath(d.Map));
@@ -104,6 +104,20 @@ partial class Program
                     }
                 }
                 team.AddRange(choices);
+                // One extra copy for the entire group. A lone variable slot must mirror its roll.
+                var fixedSlot=team.FirstOrDefault(f=>f.Players==1 && f.Pick<0);
+                var sources=fixedSlot!=null ? new[]{fixedSlot} : team.Where(f=>f.Players==1).ToArray();
+                foreach(var source in sources)
+                {
+                    var unit=(MSBE.Part.Enemy)map.Parts.Enemies.Single(x=>x.EntityID==source.Id).DeepCopy();
+                    Check(free.Count>0,"Phantom IDs "+d.Id);
+                    unit.EntityID=(uint)free.Dequeue();
+                    unit.InstanceID=9800+seq++;
+                    unit.Name=unit.ModelName+"_"+unit.InstanceID;
+                    unit.Position=points[3];
+                    map.Parts.Enemies.Add(unit);
+                    team.Add(new Fighter((int)unit.EntityID,1,0,source.Id,source.Pick,12,true));
+                }
             }
             squads[w - 1] = team.ToArray();
         }
@@ -135,10 +149,12 @@ partial class Program
         // If the host is on the ring, exclude the occupied pair and its neighbours.
         for (int k = 0; k < places; k++)
         {
-            I(1003, 202, B(2), B(0), 10000, CoopZone(d,k), 1);
+            I(1003, 202, B(w%5==0?2:3), B(0), 10000, CoopZone(d,k), 1);
+            if(w%5!=0) Net(ShadowSide(w)+k%2);
             Net(pick + k / 2);
             Jump(5);
         }
+        if(w%5!=0) Net(ShadowSide(w));
         Reset(randomSlot, randomSlot + 7);
         I(2003, 17, randomSlot, randomSlot + 7, B(1));
         for (int k = 0; k < 8; k++)
@@ -147,7 +163,7 @@ partial class Program
             Net(pick + k);
         }
         Label(5);
-        if (w % 5 != 0) AwaitAny(Choice(w), 3);
+        if (w % 5 != 0) { AwaitAny(Choice(w), 3); AwaitAny(ShadowSide(w),2); }
         AwaitAny(size, 4);
         AwaitAny(pick, rotations);
     }
@@ -162,8 +178,13 @@ partial class Program
     }
     static void ForFighter(int w, Fighter f, Action emit)
     {
-        if (f.Pick < 0) ForPlayers(w, f.Players, emit);
-        else WhenSet(Choice(w) + f.Pick, () => ForPlayers(w, f.Players, emit));
+        void SelectedFighter()
+        {
+            if (f.Pick < 0) ForPlayers(w, f.Players, emit);
+            else WhenSet(Choice(w) + f.Pick, () => ForPlayers(w, f.Players, emit));
+        }
+        if(f.Phantom) WhenSet(RedWave(w),SelectedFighter);
+        else SelectedFighter();
     }
     static void SpawnTeam(Arena d, int w, Fighter[] team, int phase)
     {
@@ -176,8 +197,20 @@ partial class Program
                 Enable(f.Id, 1);
                 for (int k = 0; k < rotations; k++)
                 {
-                    SkipOff(Formation(w) + k, 1);
-                    PlaceFighter(f.Id,CoopZone(d, 2 * k + offsets[f.Position < 0 ? j : f.Position]));
+                    if(f.Phantom)
+                    {
+                        // The 13th position is at least three steps away from the host.
+                        SkipOff(Formation(w)+k,4);
+                        SkipOff(ShadowSide(w),1);
+                        PlaceFighter(f.Id,CoopZone(d,2*k+3));
+                        SkipOff(ShadowSide(w)+1,1);
+                        PlaceFighter(f.Id,CoopZone(d,2*k+16));
+                    }
+                    else
+                    {
+                        SkipOff(Formation(w)+k,1);
+                        PlaceFighter(f.Id,CoopZone(d,2*k+offsets[f.Position<0?j:f.Position]));
+                    }
                 }
             });
         }
@@ -186,14 +219,17 @@ partial class Program
             ForFighter(w, f, () =>
             {
                 int slot=f.Position<0?Array.IndexOf(team,f):f.Position;
-                Check(slot>=0 && slot<12,"Trace slot overflow");
+                Check(slot>=0 && (f.Phantom?slot==12:slot<12),"Trace slot overflow");
+                if(f.Phantom) Empower(f.Id);
+                else if(w%5==0 && slot<BossCount(d,w)) WhenSet(RedWave(w),()=>Empower(f.Id));
                 I(2004, 2, f.Id, B(6));
                 I(2004, 63, f.Id, 600f);
                 Brain(f.Id, 1);
                 I(2004, 11, f.Id, 10000);
                 I(2004, 20, f.Id);
-                I(2000,0,(w-1)*12+slot,d.Base + ArenaOffset.Monitor,f.Id,traceSlot+slot,
-                    traceSlot+12+slot,traceSlot+24+slot,complete+w-1);
+                int marker=f.Phantom?shadowTrace:traceSlot+slot, stride=f.Phantom?1:12;
+                I(2000,0,(w-1)*13+slot,d.Base + ArenaOffset.Monitor,f.Id,marker,
+                    marker+stride,marker+2*stride,complete+w-1);
             });
     }
     static void BossPhase(Arena d, Fighter[] team, int phase, float threshold)
@@ -222,6 +258,8 @@ partial class Program
         Rebuild(s, d.Base + ArenaOffset.Position + w);
         IfFlag(spawnSignal + w - 1);
         Reset(traceSlot,traceSlot+35);
+        Reset(shadowTrace,shadowTrace+2);
+        ChooseShadow(w);
         Flag(traceWave+w-1);
         ChooseParty(d, w);
         Flag(traceWave+15+w-1);

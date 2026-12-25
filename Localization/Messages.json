@@ -1,4 +1,24 @@
 {
+  "stranger": {
+    "ru": "Загадочный странник",
+    "en": "Mysterious Wanderer"
+  },
+  "strangerVictory": {
+    "ru": "Ты одолел его, но его дух неутолим",
+    "en": "You have defeated him, yet his spirit remains insatiable."
+  },
+  "heraldSpirit": {
+    "ru": "Дух Глашатая",
+    "en": "Spirit of the Herald"
+  },
+  "strangerRetry": {
+    "ru": "Он не в силах остановить темного",
+    "en": "He cannot stop the dark one."
+  },
+  "strangerGreeting": {
+    "ru": "Ты встал на темный путь, теперь судьба не властна над тобой",
+    "en": "You have taken the dark path. Fate no longer holds sway over you."
+  },
   "herald": {
     "ru": "Глашатай · Великая битва",
     "en": "Herald · The Great Battle"
@@ -126,6 +146,26 @@
   "dullLore": {
     "ru": "На лезвии не осталось ни пяди без зазубрин.\n\nКто-то обмотал рукоять свежей кожей. Видно, верил, что меч ещё послужит.",
     "en": "Not an inch of the blade is free of nicks.\n\nSomeone has wound fresh leather around the grip. They must have thought the sword had a few battles left in it."
+  },
+  "fool": {
+    "ru": "Глупец",
+    "en": "Fool"
+  },
+  "bladeAbsorbed": {
+    "ru": "Клинок впитал душу Глашатая",
+    "en": "The blade has absorbed the Herald's soul"
+  },
+  "bloodiedKatana": {
+    "ru": "Окровавленная катана обречённого",
+    "en": "Bloodied Katana of the Doomed"
+  },
+  "bloodiedInfo": {
+    "ru": "Сила клинка сильнее зависит от ловкости и интеллекта.",
+    "en": "Scales more strongly with Dexterity and Intelligence."
+  },
+  "bloodiedLore": {
+    "ru": "Клинок обречённого, впитавший душу Глашатая. Кровь на стали больше не высыхает.",
+    "en": "The blade of the doomed, imbued with the Herald's soul. The blood on its edge never dries."
   },
   "doomedKatana": {
     "ru": "Катана обречённого",
