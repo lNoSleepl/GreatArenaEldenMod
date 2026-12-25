@@ -47,6 +47,18 @@
     "start": 11100539,
     "count": 1
   },
+  "story.duel": {
+    "start": 11100670,
+    "count": 4
+  },
+  "story.greatrunes": {
+    "start": 11100674,
+    "count": 6
+  },
+  "story.duel.win": {
+    "start": 11100568,
+    "count": 2
+  },
   "story.second.seal": {
     "start": 11100567,
     "count": 1

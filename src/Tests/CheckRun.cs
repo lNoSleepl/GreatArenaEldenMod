@@ -37,6 +37,7 @@ partial class Program
         Check(map.Events.RetryPoints.Count==0,"Unexpected Stake of Marika on "+d.Id);
         if (d.AshTier<=0) return;
         var actors=map.Parts.Enemies.Where(n=>n.EntityGroupIDs.Contains((uint)SpiritTargets(d))).ToArray();
+        if(d==Lake) actors=actors.Where(n=>n.EntityID<DuelActor(0)||n.EntityID>DuelActor(champions.Length-1)).ToArray();
         var ids=actors.Select(a=>(int)a.EntityID).ToHashSet();
         var parts=map.Parts.GetEntries();
         var groups=parts.SelectMany(p=>p.EntityGroupIDs).ToHashSet();
@@ -228,6 +229,9 @@ partial class Program
                         }
                         var fresh = new HashSet<int>(flags){seedEligible};
                         var firstAwards = Collect(e, fresh);
+                        var runeAwards = firstAwards.Where(id => id >= FirstRuneLot(0) && id <= FirstRuneLot(lastStage));
+                        Check(runeAwards.SequenceEqual(outcome == 2 ? new[] { FirstRuneLot(first + (total - 1) / 15) } : Array.Empty<int>()),
+                            "First clear rune payout");
                         Check(firstAwards.Count(x=>x==extra)==(outcome==2?1:0) && !fresh.Contains(seedEligible)
                             && Collect(e,fresh).Count==0,"Seed only on first victory");
                         var got = Collect(e, flags);
@@ -240,6 +244,12 @@ partial class Program
             }
         }
         int v(PARAM.Row r, string key) => Convert.ToInt32(r[key].Value);
+        for (int t = 0; t < stageCount; t++)
+        {
+            var row = items[FirstRuneLot(t)];
+            Check(v(row, "lotItemId01") == 2912 && v(row, "lotItemNum01") == t + 1 &&
+                v(row, "lotItemCategory01") == 1 && v(row, "lotItemBasePoint01") == 1000, "First clear rune stack");
+        }
         foreach (var (key, good) in new[] { (memoryLot, 10030), (tearLot, 8185) })
             Check(v(items[key], "lotItemId01") == good && v(items[key], "lotItemNum01") == 1
                 && v(items[key], "lotItemCategory01") == 1, "First clear goods");

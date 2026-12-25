@@ -268,6 +268,12 @@ partial class Program
         // Add after vanilla suppression is calculated. Party maps inherit the same monument.
         SpiritStone(a,d,Map(haligtree));
         SpiritRow(d);
+        if(d==Lake)
+        {
+            PlaceChampions(a);
+            AttachDuels(s);
+            DuelFights(s,false,false);
+        }
         WriteMap(d.Map, a);
         AttachCounter(s,d,false);
         if(t==0) AttachSpirit(s,d);

@@ -51,7 +51,9 @@ partial class Program
             if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==hardWatch));
             var settlement=h.Events.Single(x=>x.ID==settleRun);
             var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");
+            CheckRuneTrials(root,archive,online,true);
             CheckDeathFade(archive,true);
+            CheckLevelCost(archive);
             if(online) { CheckShadowItems(archive); CheckShadowOwner(h,shadowHoldEvent); }
             VerifyStory(root,archive);
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
@@ -164,7 +166,7 @@ partial class Program
                             Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
                         var expected=w==15?new[]{PartialLot(t,w),TrophyLot(t,d.AshTier>0)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
                         if(w==15)
-                            Check(Collect(settlement,new HashSet<int>(flags){seedEligible}).SequenceEqual(expected.Prepend(extra)),"First clear seed");
+                            Check(Collect(settlement,new HashSet<int>(flags){seedEligible}).SequenceEqual(expected.Prepend(FirstRuneLot(t)).Prepend(extra)),"First clear seed and runes");
                         Check(Collect(settlement,flags).SequenceEqual(expected) && Collect(settlement,flags).Count==0 && !flags.Contains(retreat),"Exit payout");
                         if(w>0 && w<15)
                         {

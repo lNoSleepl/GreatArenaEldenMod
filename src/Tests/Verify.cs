@@ -29,6 +29,13 @@ partial class Program
             HasBell(give+1,0) && code[give+2].Bank==2003 && code[give+2].ID==66 &&
             Int(code[give+2].ArgData,4)==bellReceived && code[give+2].ArgData[8]==1,"Missing bell ownership or receipt");
     }
+    static void CheckLevelCost(BND4 archive)
+    {
+        var curve=Table("CalcCorrectGraph",archive).Rows.Single(r=>r.ID==200);
+        float Value(string field)=>Convert.ToSingle(curve[field].Value);
+        Check(Value("init_inclination_soul")==0.06f && Value("adjustment_value")==0.6f &&
+            Value("boundry_inclination_soul")==0.012f && Value("boundry_value")==92f,"Level cost curve");
+    }
     static void CheckDeathFade(BND4 archive,bool hard)
     {
         var menu=Table("MenuCommonParam",archive).Rows.Single(r=>r.ID==0);
@@ -61,6 +68,7 @@ partial class Program
         Inspect(Built(chapel).Events.Single(e => e.ID == 10012609));
         var param = SFUtil.DecryptERRegulation(target + "regulation.bin");
         CheckDeathFade(param,false);
+        CheckLevelCost(param);
         Check(Table("TutorialParam",param).Rows.All(r=>Convert.ToInt32(r["triggerType"].Value)==0 &&
             Convert.ToInt32(r["unlockEventFlagId"].Value)==FlagRegistry.Start("ui.tutorials")),"Base tutorial popups");
         var classes = Table("CharaInitParam", param).Rows.ToDictionary(x => x.ID);
@@ -243,6 +251,7 @@ partial class Program
                 scenarios++;
             }
         }
+        CheckRuneTrials(target,param,false,false);
         TestSettlement(n, items);
         WriteLine($"VERIFIED {count} instruction layouts, {mobs} enemies, {bcount} boss bars, {scenarios} checkpoint paths (assuming victory).");
     }

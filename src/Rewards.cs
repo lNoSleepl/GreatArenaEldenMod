@@ -17,8 +17,26 @@ partial class Program
         }
     }
     static void SkipOff(int id, int steps) => I(1003, 1, checked((byte)steps), B(0), B(0), id);
+    static int FirstRuneLot(int t) => extra + 100 + 10 * t;
+    static void FirstRuneLots()
+    {
+        for (int t = 0; t < stageCount; t++)
+            Lot(FirstRuneLot(t), 2912, t + 1); // Golden Rune [13], 10,000 each.
+    }
+    static void FirstClearRewards()
+    {
+        SkipOff(finalClear, 2 + 2 * stageCount);
+        SkipOff(seedEligible, 1 + 2 * stageCount);
+        Give(extra);
+        for (int t = 0; t < stageCount; t++)
+        {
+            SkipOff(lastTier + t, 1);
+            Give(FirstRuneLot(t));
+        }
+    }
     static void Settlement()
     {
+        FirstRuneLots();
         Lot(extra, 10010);
         Lot(extra + 10, 10020);
         Lot(memoryLot, 10030);
@@ -51,9 +69,7 @@ partial class Program
             }
             Label(3 + t);
         }
-        SkipOff(finalClear,2);
-        SkipOff(seedEligible,1);
-        Give(extra);
+        FirstClearRewards();
         for (int t = 0; t < stageCount; t++)
         {
             SkipOff(lastTier + t, 45);

@@ -147,6 +147,7 @@ partial class Program
         Directory.CreateDirectory(Path.GetDirectoryName(target + talkPath));
         VictoryDialogue(source);
         StrangerDialogue(archive,source);
+        RuneDialogue(archive);
         for (int j = -1; j < guardSlot; j++)
         {
             int tid = 690001110 + j * 1000000;
@@ -221,7 +222,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.35";
+    const string titleVersion = "Great Battle 0.36";
     static IEnumerable<(int key,string name)> BossNames(bool ru)
     {
         // Use the same wave keys as the solo and party health bars on both paths.
@@ -285,6 +286,7 @@ partial class Program
                     Add(spiritName,Text("heraldSpirit",ru));
                     foreach(var (key,name) in BossNames(ru)) Add(key,name);
                 }
+                RuneText(fm,id,ru);
                 if(id==32) Add(strangerName,Text("stranger",ru));
                 if(id==33) Add(strangerGreeting,Text("strangerGreeting",ru));
                 if(id==33) Add(retryText,Text("strangerRetry",ru));

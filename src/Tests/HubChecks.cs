@@ -87,6 +87,9 @@ partial class Program
     static void CheckAfterRest(EMEVD script, MSBE map)
     {
         CheckBalcony(script,map);
+        var keeper=map.Parts.Enemies.Single(n=>n.EntityID==runeGuide);
+        var traveler=map.Parts.Enemies.Single(n=>n.EntityID==stranger);
+        Check(keeper.Position==traveler.Position && keeper.Rotation==traveler.Rotation,"Shared stairs placement");
         EMEVD.Event EventAt(long id) => script.Events.Single(e=>e.ID==id);
         foreach(int id in new[]{enterHub,launchArena,returnFromHall,returnFromLanding,settleRun})
         {
@@ -129,6 +132,7 @@ partial class Program
                     if(op.Bank==2004 && op.ID==29)disabled[Int(a)]=a[4]==1;
                 }
                 Check(hidden.All(id=>!enabled[id] && disabled[id]),"Vanilla NPC after rest");
+                Check(enabled[runeGuide]==(after&&!struck) && disabled[runeGuide]!=(after&&!struck),"Rune guide after rest");
                 Check(enabled[balconyGuard] && !disabled[balconyGuard],"Missing guard after rest");
                 Check(enabled[herald]==(!after&&!struck) && disabled[herald]==(after||struck) && enabled[graceActor],"Herald or table after rest");
                 Check(enabled[stranger]==(struck&&!closed) && disabled[stranger]!=enabled[stranger],"Stranger after rest");
@@ -268,6 +272,10 @@ partial class Program
         foreach (var x in traders)
         foreach (var y in traders.Where(y => y.EntityID > x.EntityID))
             Check(System.Numerics.Vector3.Distance(x.Position, y.Position) >= 3, "Vendor spacing");
+        var arc=stock.Single(x=>x.ID==arcShop);
+        Check(Convert.ToInt32(arc["equipId"].Value)==190 && Convert.ToInt32(arc["eventFlag_forRelease"].Value)==arcOpen
+            && Convert.ToInt32(arc["sellQuantity"].Value)==-1,"Rune Arc stock");
+        stock.Remove(arc);
         Check(stock.Count == stockList.Length, "Shop count");
         for (int j = 0; j <= vendorCount; j++)
         {
@@ -432,7 +440,7 @@ partial class Program
             Check(entry.Any(i => i.Bank == 1003 && i.ID == 101 && Int(i.ArgData, 4) == flag), "Gate");
         }
         CheckMarket(stock);
-        WriteLine("VERIFIED 17920 hub paths, death reset, 11 NPCs, 6 shop ranges and spawn point.");
+        WriteLine("VERIFIED 17920 hub paths, death reset, 12 NPCs, 6 shop ranges and spawn point.");
     }
 
     static void CheckMarket(List<PARAM.Row> stock)

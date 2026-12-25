@@ -395,6 +395,7 @@ partial class Program
         Check(replaced == 15 && !inCombat, "Coop wave conversion");
         AttachCounter(s,d,true);
         if(t==0) SpiritFight(s,d,true,false);
+        if(d==Lake) DuelFights(s,true,false);
         ShadowOwner(s,d.Base+2492);
         s.Write(party + evPath(d.Map));
     }
@@ -417,7 +418,9 @@ partial class Program
     {
         Check(File.ReadAllBytes(target + "regulation.bin").SequenceEqual(File.ReadAllBytes(party + "regulation.bin")), "Coop balance");
         var s = EMEVD.Read(party + evPath(hub));
-        CheckShadowItems(SFUtil.DecryptERRegulation(party+"regulation.bin"));
+        var archive=SFUtil.DecryptERRegulation(party+"regulation.bin");
+        CheckShadowItems(archive);
+        CheckRuneTrials(party,archive,true,false);
         CheckShadowOwner(s,shadowHoldEvent);
         VerifyStory(party,SFUtil.DecryptERRegulation(party+"regulation.bin"));
         CheckGrace(s, MSBE.Read(party + mapPath(hub)));

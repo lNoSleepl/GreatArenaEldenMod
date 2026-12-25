@@ -44,9 +44,18 @@ partial class Program
     {
         Tab("MenuCommonParam").Rows.Single(r=>r.ID==0)["soloPlayDeath_ToFadeOutTime"].Value=seconds;
     }
+    static void SetLevelCost()
+    {
+        // Scale both slopes and the constant by 60%, preserving the level breakpoint.
+        var curve=Tab("CalcCorrectGraph").Rows.Single(r=>r.ID==200);
+        curve["init_inclination_soul"].Value=0.06f;
+        curve["adjustment_value"].Value=0.6f;
+        curve["boundry_inclination_soul"].Value=0.012f;
+    }
     static void Economy()
     {
         SetDeathFade(soloDeathFade);
+        SetLevelCost();
         DisableBaseTutorials();
         var it = BND4.Read(Get("msg/rusru/item.msgbnd.dcx"));
         foreach (var (typ, num) in new[] { (0, 11), (1, 12), (2, 13), (3, 10), (4, 35) })

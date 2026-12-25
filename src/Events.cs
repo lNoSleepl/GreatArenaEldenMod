@@ -154,6 +154,7 @@ partial class Program
             a.Parts.Enemies.Add(npc);
         }
         PlaceStranger(a);
+        PlaceRuneGuide(a);
         foreach (var extra in inactive)
         {
             extra.TalkID = 0;
@@ -197,6 +198,7 @@ partial class Program
         Flag(trial,0);
         Flag(trialWon,0);
         ShowGuides();
+        RuneEntry();
         I(2005, 3, balconyBarrier, B(1));
         I(2004, 29, balconyGuard, B(0));
         Enable(balconyGuard, 1);
@@ -254,6 +256,7 @@ partial class Program
         SelectHeraldRetry();
         GuardClosedCourt();
         SelectSpirit();
+        DuelRoute();
         Flag(ashRun,0);
         SkipOff(ashRequest,1);
         Flag(ashRun);
@@ -293,8 +296,10 @@ partial class Program
             Go(t);
         }
         Label(8);
+        Flag(runeDuel,0);
         Reset(pickArena, pickArena + lastStage);
         Stop(1);
+        ArcUnlock(s);
         SpiritBell(s);
         SpiritReset(s);
         WriteMap(hub, a);

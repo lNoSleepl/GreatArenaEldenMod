@@ -297,6 +297,7 @@ partial class Program
             ctor.Instructions.Insert(init,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Battle+n,0}));
         WatchKills(s,d.Base,online);
         if(t==0) SpiritFight(s,d,online,true);
+        if(d==Lake) DuelFights(s,online,true);
         RelicArena(s,ctor,init,t,d);
         var fight=s.Events.Single(e=>e.ID==d.Base + ArenaOffset.Battle);
         var code=fight.Instructions;
