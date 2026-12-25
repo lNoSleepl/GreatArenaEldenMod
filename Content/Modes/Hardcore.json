@@ -1,5 +1,5 @@
 {
   "shardPrice": 500,
-  "retainedTenths": 3,
-  "insuredTenths": 7
+  "retainedPercent": 50,
+  "insuredPercent": 85
 }

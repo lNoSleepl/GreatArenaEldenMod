@@ -48,7 +48,7 @@ internal static class Content
     public record Item(int Type,int Id);
     public record Row(string Item,string Vendor,int Rank,int Price,bool BossWeapon);
     public record Party(float ArrivalSeconds,float FirstPhase,float SecondPhase,int[] Offsets);
-    public record Hardcore(int ShardPrice,int RetainedTenths,int InsuredTenths);
+    public record Hardcore(int ShardPrice,int RetainedPercent,int InsuredPercent);
     public record Compatibility(string Version,string RegulationSHA256,string ExecutableVersion,string ExecutableSHA256,string[] Areas);
     public const string Game = "GameData/11730034/";
     public static readonly Compatibility Build = Read<Compatibility>(Game+"Compatibility");
@@ -57,7 +57,7 @@ internal static class Content
     public static readonly Combat Health = Read<Combat>("Content/Balance/Combat");
     public static readonly Dialogue Story = Read<Dialogue>("Content/Story/Herald");
     public static readonly Dictionary<string,Message> Messages = Read<Dictionary<string,Message>>("Localization/Messages");
-    public static int Keep(bool paid) => paid ? Hard.InsuredTenths : Hard.RetainedTenths;
+    public static int Keep(bool paid) => paid ? Hard.InsuredPercent : Hard.RetainedPercent;
     public static void Require(bool ok,string message)
     {
         if (!ok) throw new InvalidDataException(message);
@@ -68,7 +68,7 @@ internal static class Content
             Online.FirstPhase > Online.SecondPhase && Online.SecondPhase > 0 &&
             Online.Offsets.Length == 12 && Online.Offsets.Distinct().Count()==12 &&
             Online.Offsets.All(i=>i is >= 0 and < 18), "Modes/Party: invalid timing or formation");
-        Require(Hard.ShardPrice>0 && Keep(false)>0 && Keep(false)<Keep(true) && Keep(true)<=10,
+        Require(Hard.ShardPrice>0 && Keep(false)>0 && Keep(false)<Keep(true) && Keep(true)<=100,
             "Modes/Hardcore: invalid retreat rules");
         Require(Health.Minimum>0 && Health.OpeningDivisor>0 && Health.WaveGrowth>=0 &&
             new[]{Health.BossHealth,Health.RegularHealth,Health.Health,Health.BossMultiplier,Health.MinibossMultiplier}

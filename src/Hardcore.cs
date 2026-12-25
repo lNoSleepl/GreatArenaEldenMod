@@ -87,16 +87,17 @@ partial class Program
         void Stack(int item,int number)
         {
             int n = number * keep;
-            if (n >= 10) Lot(key++,item,n/10);
-            if (n%10 != 0) Lot(key++,item,1,1,n%10 * 100);
+            if (n >= 100) Lot(key++,item,n/100);
+            if (n%100 != 0) Lot(key++,item,1,1,n%100 * 10);
         }
         Stack(runes[t],Amount(w));
         Stack(loot.Tiers[t].Stone,w/5);
         if(w==15) Stack(loot.Tiers[t].Somber,1);
         for (int b=5;b<=w;b+=5)
         {
-            Lot(key++,Rare(t,b),1,2,Chance(b)*keep/10);
-            Lot(key++,Bonus(t,b),1,2,bonusOdds*keep/10);
+            // 2,000 points represent half-per-mille chances such as 0.85% exactly.
+            Lot(key++,Rare(t,b),1,2,Chance(b)*keep/50,2000);
+            Lot(key++,Bonus(t,b),1,2,bonusOdds*keep/50,2000);
         }
         // The extra Herald exit occupies the unused gap before tier 1.
         Check(key < (w==15?ExitLot(1,1,paid):ExitLot(t,w,paid)+10),"Exit lot collision");
@@ -134,17 +135,17 @@ partial class Program
                     Change(200,id,"HARDCORE · "+old);
                 }
                 Change(33,msg+8,ru ? "Последняя открытая арена" : "Highest arena");
-                Change(34,msg+3,ru ? $"ХАРДКОР  |  Одна жизнь. Воспоминание о благодати сохраняет в среднем {Content.Keep(false)*10}% добычи" : $"HARDCORE  |  One life. Memory of Grace retains {Content.Keep(false)*10}% of loot");
+                Change(34,msg+3,ru ? $"ХАРДКОР  |  Одна жизнь. Воспоминание о благодати сохраняет в среднем {Content.Keep(false)}% добычи" : $"HARDCORE  |  One life. Memory of Grace retains {Content.Keep(false)}% of loot");
                 Change(34,msg+50,ru ? "ХАРДКОР  |  Герой погиб. Возвращение в главное меню…" : "HARDCORE  |  Character lost. Returning to the title screen…");
-                Change(34,msg+51,ru ? $"Воспоминание о благодати  |  Сохранено {Content.Keep(false)*10}% добычи в среднем" : $"Memory of Grace  |  {Content.Keep(false)*10}% of loot retained on average");
+                Change(34,msg+51,ru ? $"Воспоминание о благодати  |  Сохранено {Content.Keep(false)}% добычи в среднем" : $"Memory of Grace  |  {Content.Keep(false)}% of loot retained on average");
                 Change(34,msg+53,ru ? "Перо последнего вздоха  |  Защита на 3 секунды" : "Feather of the Last Breath  |  Protected for 3 seconds");
-                Change(34,msg+52,ru ? $"Осколок святости  |  Сохранено {Content.Keep(true)*10}% добычи в среднем" : $"Shard of Sanctity  |  {Content.Keep(true)*10}% of loot retained on average");
+                Change(34,msg+52,ru ? $"Осколок святости  |  Сохранено {Content.Keep(true)}% добычи в среднем" : $"Shard of Sanctity  |  {Content.Keep(true)}% of loot retained on average");
             }
             else foreach(bool paid in new[]{false,true})
             {
                 int id=paid?shard:memoryOfGrace;
                 string title=paid ? (ru?"Осколок святости":"Shard of Sanctity") : (ru?"Воспоминание о благодати":"Memory of Grace");
-                int keep=Content.Keep(paid)*10;
+                int keep=Content.Keep(paid);
                 string desc=ru ? $"Вернуться к Круглому столу, сохранив в среднем {keep}% добычи"
                     : $"Return to Roundtable Hold, keeping {keep}% of loot on average";
                 string cost=paid ? (ru?"При отступлении расходуется один осколок.":"Consumes one shard.")

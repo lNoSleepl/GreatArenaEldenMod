@@ -115,15 +115,15 @@ partial class Program
         Set(r, "hp", hp);
         return id;
     }
-    static void Lot(int id, int good, int count = 1, int type = 1, int odds = 1000)
+    static void Lot(int id, int good, int count = 1, int type = 1, int odds = 1000, int total = 1000)
     {
         var r = CopyRow("ItemLotParam_map", -1, id);
         Set(r, "lotItemId01", good);
         Set(r, "lotItemCategory01", type);
         Set(r, "lotItemNum01", count);
         Set(r, "lotItemBasePoint01", odds);
-        if (odds < 1000)
-            Set(r, "lotItemBasePoint02", 1000 - odds);
+        if (odds < total)
+            Set(r, "lotItemBasePoint02", total - odds);
     }
     // Seamless crashed before the title screen with the 6176-row normal table.
     // Reserve the unused wave-zero ID. No event awards this empty lot.

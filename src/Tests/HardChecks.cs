@@ -102,7 +102,7 @@ partial class Program
                 Check(Text(10,memoryOfGrace)==(lang=="rusru"?"Воспоминание о благодати":"Memory of Grace")
                     && Text(10,shard)==(lang=="rusru"?"Осколок святости":"Shard of Sanctity"),"Retreat names");
                 foreach(int file in new[]{20,24})
-                    Check(Text(file,memoryOfGrace).Contains($"{Content.Keep(false)*10}%") && Text(file,shard).Contains($"{Content.Keep(true)*10}%"),"Retreat descriptions");
+                    Check(Text(file,memoryOfGrace).Contains($"{Content.Keep(false)}%") && Text(file,shard).Contains($"{Content.Keep(true)}%"),"Retreat descriptions");
             }
             WriteLine("VERIFIED Memory of Grace, legacy removal, Shard of Sanctity and localized descriptions.");
             Check(h.Events.Single(x=>x.ID==launchArena).Instructions.Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)==singleArena && i.ArgData[8]==1),"Hardcore route");
@@ -174,9 +174,11 @@ partial class Program
                             var bundle=lots.Values.Where(r=>r.ID>=key && r.ID<key+10).ToList();
                             int Weight(int id)=>bundle.Where(r=>V(r,"lotItemId01")==id).Sum(r=>V(r,"lotItemNum01")*V(r,"lotItemBasePoint01"));
                             int rate=Content.Keep(paid);
-                            Check(Weight(runes[t])==Amount(w)*rate*100 && Weight(loot.Tiers[t].Stone)==w/5*rate*100,"Exit materials");
+                            Check(Weight(runes[t])==Amount(w)*rate*10 && Weight(loot.Tiers[t].Stone)==w/5*rate*10,"Exit materials");
                             for(int b=5;b<=w;b+=5)
-                                Check(Weight(Rare(t,b))==Chance(b)*rate/10 && Weight(Bonus(t,b))==bonusOdds*rate/10,"Exit drop odds");
+                                Check(Weight(Rare(t,b))*50==Chance(b)*rate && Weight(Bonus(t,b))*50==bonusOdds*rate,"Exit drop odds");
+                            Check(bundle.All(r=>V(r,"lotItemBasePoint01")+V(r,"lotItemBasePoint02")==
+                                (V(r,"lotItemCategory01")==2?2000:1000)),"Exit weight totals");
                         }
                         scenarios++;
                     }
