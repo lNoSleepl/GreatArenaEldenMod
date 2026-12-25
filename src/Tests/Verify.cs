@@ -29,6 +29,12 @@ partial class Program
             HasBell(give+1,0) && code[give+2].Bank==2003 && code[give+2].ID==66 &&
             Int(code[give+2].ArgData,4)==bellReceived && code[give+2].ArgData[8]==1,"Missing bell ownership or receipt");
     }
+    static void CheckDeathFade(BND4 archive,bool hard)
+    {
+        var menu=Table("MenuCommonParam",archive).Rows.Single(r=>r.ID==0);
+        Check(Convert.ToSingle(menu["soloPlayDeath_ToFadeOutTime"].Value)==(hard?originalDeathFade:soloDeathFade) &&
+            Convert.ToSingle(menu["partyGhostDeath_ToFadeOutTime"].Value)==3.3f,"Death fade timings");
+    }
     static void Verify()
     {
         var layout = JsonDocument.Parse(File.ReadAllText(sb + "EMEVD/Layouts/ER.json"));
@@ -54,6 +60,7 @@ partial class Program
         Inspect(n.Events.Single(e => e.ID == enterHub));
         Inspect(Built(chapel).Events.Single(e => e.ID == 10012609));
         var param = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        CheckDeathFade(param,false);
         Check(Table("TutorialParam",param).Rows.All(r=>Convert.ToInt32(r["triggerType"].Value)==0 &&
             Convert.ToInt32(r["unlockEventFlagId"].Value)==FlagRegistry.Start("ui.tutorials")),"Base tutorial popups");
         var classes = Table("CharaInitParam", param).Rows.ToDictionary(x => x.ID);

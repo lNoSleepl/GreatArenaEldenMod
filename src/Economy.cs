@@ -39,8 +39,14 @@ partial class Program
             Set(row,"unlockEventFlagId",gate);
         }
     }
+    const float soloDeathFade=1f, originalDeathFade=3.8f;
+    static void SetDeathFade(float seconds)
+    {
+        Tab("MenuCommonParam").Rows.Single(r=>r.ID==0)["soloPlayDeath_ToFadeOutTime"].Value=seconds;
+    }
     static void Economy()
     {
+        SetDeathFade(soloDeathFade);
         DisableBaseTutorials();
         var it = BND4.Read(Get("msg/rusru/item.msgbnd.dcx"));
         foreach (var (typ, num) in new[] { (0, 11), (1, 12), (2, 13), (3, 10), (4, 35) })

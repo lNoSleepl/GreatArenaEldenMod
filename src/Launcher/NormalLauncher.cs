@@ -10,7 +10,7 @@ internal static class NormalLauncher
 {
     const string Profile = "GreatBattle.me3";
     const string Settings = @"SeamlessCoop\ersc_settings.ini";
-    const string Title = "Great Battle 0.34  |  Обычный режим";
+    const string Title = "Great Battle 0.35  |  Обычный режим";
 
     static void Require(bool ok, string message)
     {
@@ -75,6 +75,7 @@ internal static class NormalLauncher
         info.UseShellExecute = false;
         info.CreateNoWindow = true;
         BattleGuard.Log("normal-exe-start");
+        var started=DateTime.UtcNow;
         using (var loader=Process.Start(info))
         using (var game=WaitForGame(loader))
         {
@@ -91,6 +92,7 @@ internal static class NormalLauncher
             }
             string status="0x"+game.ExitCode.ToString("X8");
             BattleGuard.Log("normal-game-exit "+status+" ms="+timer.ElapsedMilliseconds);
+            LoadTimings.AfterExit(started);
             if (game.ExitCode!=0 && timer.ElapsedMilliseconds<30000)
                 throw new InvalidOperationException("Игра закрылась при запуске. Код " + status);
         }

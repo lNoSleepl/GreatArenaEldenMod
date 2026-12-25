@@ -1,6 +1,7 @@
 // Counter producer and windowed fallback for Great Battle's offline profiles. Same read-only flag
 // layout and ER version as src/CoopLog.c. Never opens a handle for writing.
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO.MemoryMappedFiles;
 using System.Drawing;
@@ -40,6 +41,29 @@ internal sealed class WaveHud : Form
     MemoryMappedViewAccessor view;
     readonly byte[] pixels=new byte[330*110*4];
     int serial;
+    // Keep a small set of recent labels, including the common 1/1 and 0/1 pair.
+    readonly Dictionary<string,Bitmap> labels=new Dictionary<string,Bitmap>();
+    int labelHeight;
+    long firstSend;
+    void ClearLabels(){
+        foreach(var image in labels.Values)image.Dispose();
+        labels.Clear();
+    }
+    Bitmap LabelImage(string text,int h){
+        if(h!=labelHeight){ClearLabels();labelHeight=h;}
+        Bitmap image;
+        if(!labels.TryGetValue(text,out image)){
+            if(labels.Count>=16)ClearLabels();
+            image=Render(text,h);
+            labels.Add(text,image);
+        }
+        return image;
+    }
+    static bool UseFallback(bool connected,int tick,int ack,long age){
+        // DX12 cannot acknowledge hidden frames. Let it submit the first visible
+        // frame before creating a separate topmost window at each wave.
+        return !connected || (age>=350 && (ack==0 || unchecked((uint)(tick-ack))>=350));
+    }
     void Connect(int pid){
         try{
             bus=MemoryMappedFile.CreateOrOpen(@"Local\GreatBattle.WaveDX."+pid,32+pixels.Length);
@@ -84,7 +108,7 @@ internal sealed class WaveHud : Form
         clock.Start();
     }
     protected override void Dispose(bool disposing){
-        if(disposing){clock.Dispose();if(view!=null){view.Write(16,0);view.Dispose();}if(bus!=null)bus.Dispose();if(game!=null)game.Dispose();}
+        if(disposing){clock.Dispose();ClearLabels();if(view!=null){view.Write(16,0);view.Dispose();}if(bus!=null)bus.Dispose();if(game!=null)game.Dispose();}
         if(handle!=IntPtr.Zero){CloseHandle(handle);handle=IntPtr.Zero;}
         base.Dispose(disposing);
     }
@@ -155,18 +179,24 @@ internal sealed class WaveHud : Form
         int h=Math.Max(32,Math.Min(110,rect.Bottom/21));
         pos.X+=rect.Right/2-3*h/2;
         pos.Y+=rect.Bottom/10;
-        bool same=shown==next&&alpha==opacity&&lastPos==pos&&lastHeight==h;
-        int ack=view==null?0:view.ReadInt32(20);
-        bool native=ack!=0 && unchecked((uint)(Environment.TickCount-ack))<350;
-        if(same && view!=null)view.Write(4,Environment.TickCount);
-        if(native && Visible)Hide();
-        if(same && (native || Visible))return;
-        shown=next;alpha=opacity;lastPos=pos;lastHeight=h;
-        using(var image=Render(next,h)){
-            if(!same)Send(image,alpha);
-            if(native)return;
-            Present(image,pos,(byte)alpha);
+        if(alpha==0)firstSend=now;
+        bool newPixels=shown!=next || lastHeight!=h;
+        bool same=!newPixels && alpha==opacity && lastPos==pos;
+        if(view!=null){
+            if(newPixels)Send(LabelImage(next,h),opacity);
+            else{
+                if(alpha!=opacity)view.Write(16,opacity);
+                view.Write(4,Environment.TickCount);
+            }
         }
+        shown=next;alpha=opacity;lastPos=pos;lastHeight=h;
+        int ack=view==null?0:view.ReadInt32(20);
+        if(!UseFallback(view!=null,Environment.TickCount,ack,now-firstSend)){
+            if(Visible)Hide();
+            return;
+        }
+        if(same && Visible)return;
+        Present(LabelImage(next,h),pos,(byte)alpha);
         if(!Visible)Show();
     }
     static Bitmap Render(string text,int height){
@@ -223,6 +253,15 @@ internal sealed class WaveHud : Form
     }
     [STAThread] static int Main(string[] args){
         if(args.Length==2 && args[0]=="--test"){
+            if(UseFallback(true,5000,1000,0)||UseFallback(true,5349,0,349)||
+                UseFallback(true,5400,5390,400)||!UseFallback(true,5400,1000,400)||
+                !UseFallback(true,5400,0,400)||!UseFallback(false,5000,0,0))return 2;
+            using(var test=new WaveHud()){
+                var firstImage=test.LabelImage("1/1",60);
+                test.LabelImage("0/1",60);
+                if(test.LabelImage("1/1",60)!=firstImage || test.LabelImage("1/1",75).Height!=75 ||
+                    test.labels.Count!=1)return 3;
+            }
             var s=new byte[125];
             for(int total=0;total<=13;total++)for(int dead=0;dead<=total;dead++){
                 Array.Clear(s,0,s.Length);

@@ -129,7 +129,8 @@ partial class Program
         EndIf(wiped);
         EndIf(death);
         Goto(19,retreat,0);
-        Wait(online ? 3.1f : 1.1f);
+        if(online) PartyDelay(2f);
+        Wait(1.1f);
         I(1003,1,B(2),B(1),B(0),60000);
         Give(2000);
         Flag(60000);

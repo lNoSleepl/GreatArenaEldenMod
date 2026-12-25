@@ -12,6 +12,33 @@ partial class Program
                 n:i.GetProperty("ID").GetInt32(), sizes:i.GetProperty("Lengths").EnumerateArray().Select(l => l.GetInt32()).ToArray())))
             .ToDictionary(x => (x.b, x.n), x => x.sizes);
     });
+    static void CheckWaveDelay(Event battle)
+    {
+        var code=battle.Instructions;
+        int count=0;
+        for(int at=0;at<code.Count;at++)
+        {
+            var op=code[at];
+            if(op.Bank!=1001 || op.ID!=0 || BitConverter.ToSingle(op.ArgData)!=1.4f) continue;
+            count++;
+            foreach(bool guest in new[]{false,true})
+            foreach(bool solo in new[]{false,true})
+            foreach(bool expected in new[]{false,true})
+            {
+                float seconds=0;
+                for(int k=at-1;k<at+4;k++)
+                {
+                    var i=code[k];var a=i.ArgData;
+                    if(i.Bank==1001 && i.ID==0) seconds+=BitConverter.ToSingle(a);
+                    if(i.Bank==1003 && i.ID==1 && Int(a,4)==expectedGuests && expected==(a[1]==1)) k+=a[0];
+                    if(i.Bank==1003 && i.ID==5 && (a[1]==1?guest:a[1]==4 && solo)) k+=a[0];
+                    Check(k<at+4,"Delay skips next instruction");
+                }
+                Check(Math.Abs(seconds-(guest?0:solo&&!expected?1.4f:2.2f))<.001f,"Intermission duration");
+            }
+        }
+        Check(count==14,"Only shorten intervals between waves");
+    }
     static void CheckArrival(EMEVD s,MSBE map,int t,Arena d,bool hardcore)
     {
         var area=map.Regions.Others.Single(x=>x.EntityID==ArrivalZone(d));
@@ -43,6 +70,7 @@ partial class Program
         bool Waits(EMEVD.Instruction i,int flag)=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==flag && i.ArgData[1]==1;
         bool Publishes(EMEVD.Instruction i,int flag,int value)=>i.Bank==2003 && i.ID==69 && Int(i.ArgData,4)==flag && i.ArgData[8]==value;
         var fight=Code(ArenaOffset.Battle);
+        CheckWaveDelay(s.Events.Single(e=>e.ID==d.Base+ArenaOffset.Battle));
         int first=ctor.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+ArenaOffset.Arrival);
         Check(first>=5 && !fight.Any(i=>i.Bank==2007 && i.ID==4 && Int(i.ArgData)==msg+66),"Unconditional arrival prompt");
         foreach(bool guest in new[]{false,true})

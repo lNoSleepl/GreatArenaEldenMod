@@ -34,6 +34,7 @@ partial class Program
     }
     static void CheckAshSpawns(EMEVD s, MSBE map, Arena d)
     {
+        Check(map.Events.RetryPoints.Count==0,"Unexpected Stake of Marika on "+d.Id);
         if (d.AshTier<=0) return;
         var actors=map.Parts.Enemies.Where(n=>n.EntityGroupIDs.Contains((uint)SpiritTargets(d))).ToArray();
         var ids=actors.Select(a=>(int)a.EntityID).ToHashSet();

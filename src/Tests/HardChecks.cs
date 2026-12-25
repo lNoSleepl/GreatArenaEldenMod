@@ -51,6 +51,7 @@ partial class Program
             if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==hardWatch));
             var settlement=h.Events.Single(x=>x.ID==settleRun);
             var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");
+            CheckDeathFade(archive,true);
             if(online) { CheckShadowItems(archive); CheckShadowOwner(h,shadowHoldEvent); }
             VerifyStory(root,archive);
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);

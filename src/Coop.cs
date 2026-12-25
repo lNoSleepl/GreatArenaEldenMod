@@ -8,6 +8,20 @@ partial class Program
     static void Net(int id, int on = 1) => I(2003, 69, B(0), id, B(on));
     static void ToGuest(int label) => I(1003, 105, B(label), (sbyte)1);
     static void HostOnly() => I(1003, 6, B(0), (sbyte)1);
+    // A disconnected or still-loading guest must keep the full grace period.
+    // Shorten only when the departure snapshot and live session agree.
+    static void PartyDelay(float seconds)
+    {
+        I(1003,1,B(1),B(1),B(0),expectedGuests);
+        I(1003,5,B(1),(sbyte)4);
+        Wait(seconds);
+    }
+    static void BetweenWaves()
+    {
+        I(1003,5,B(4),(sbyte)1); // guests already wait on the next host signal
+        Wait(1.4f);
+        PartyDelay(.8f);
+    }
     static void AwaitAny(int start, int count)
     {
         for (int k = 0; k < count; k++)
@@ -204,7 +218,7 @@ partial class Program
             if (i.Bank == 2003 && i.ID == 22)
                 Share(i);
         }
-        Prefix(settle, () => { HostOnly(); Wait(2.0f); });
+        Prefix(settle, () => { HostOnly(); PartyDelay(2f); });
         var lobby = s.Events.Single(x => x.ID == launchArena);
         foreach (var i in lobby.Instructions)
         {
@@ -359,7 +373,8 @@ partial class Program
                 // Move the warning window to the wave event. Guests await
                 // host selection instead of accumulating inter-wave drift.
                 if(delay==2.5f || delay==1.3f) continue;
-                if(replaced<15 && (delay==2.2f || delay==1f)) I(1003,5,B(1),(sbyte)1);
+                if(replaced<15 && delay==2.2f) { BetweenWaves(); continue; }
+                if(replaced<15 && delay==1f) I(1003,5,B(1),(sbyte)1);
             }
             if(i.Bank==2007 && i.ID==4 && Int(arg)>WaveKey(d,0) && Int(arg)<=WaveKey(d,15)) continue;
             if (i.Bank == 2003 && i.ID == 66)

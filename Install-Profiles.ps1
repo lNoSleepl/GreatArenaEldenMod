@@ -45,6 +45,7 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     [IO.File]::WriteAllText((Join-Path $hardCoop 'ersc_settings.ini'),$hardIni,[Text.Encoding]::ASCII)
     $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     $launcher = Join-Path $PSScriptRoot 'HardcoreLauncher.cs'
+    $timings = Join-Path $PSScriptRoot 'src\Launcher\LoadTimings.cs'
     $stamp = Join-Path $PSScriptRoot 'src\DeathCode.cs'
     $guard = Join-Path $PSScriptRoot 'BattleGuard.cs'
     $manifest = Join-Path $PSScriptRoot 'work\battle.files'
@@ -71,13 +72,13 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
             $kind = 'exe'
             $output = Join-Path $PSScriptRoot 'work\Hardcore-Test.exe'
         }
-        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $launcher $stamp $guard (Join-Path $PSScriptRoot 'TitleWatch.cs')
+        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $launcher $stamp $guard $timings (Join-Path $PSScriptRoot 'TitleWatch.cs')
         if ($LASTEXITCODE -ne 0) {throw "Hardcore launcher compilation failed: $mode"}
     }
     & $output
     if ($LASTEXITCODE -ne 0) {throw 'Hardcore synthetic save tests failed'}
     $normal = Join-Path $OutDir 'GreatBattle.exe'
-    & $csc /nologo /optimize+ /codepage:65001 /target:winexe "/out:$normal" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" (Join-Path $PSScriptRoot 'src\Launcher\NormalLauncher.cs') $guard
+    & $csc /nologo /optimize+ /codepage:65001 /target:winexe "/out:$normal" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" (Join-Path $PSScriptRoot 'src\Launcher\NormalLauncher.cs') $guard $timings
     if ($LASTEXITCODE -ne 0) {throw 'Normal launcher compilation failed'}
     $probe = Start-Process -FilePath $normal -ArgumentList 'check' -WindowStyle Hidden -Wait -PassThru
     if ($probe.ExitCode -ne 0) {throw 'Normal launcher verification failed'}

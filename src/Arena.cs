@@ -32,9 +32,16 @@ partial class Program
             p.InstructionIndex += e.Instructions.Count;
         e.Instructions.AddRange(old);
     }
+    static void UseHoldRespawn(MSBE map)
+    {
+        // The host and guests bind to tableSpawn before travel. A native
+        // Stake of Marika can override that destination after a defeat.
+        map.Events.RetryPoints.Clear();
+    }
     static void BuildArena(int t,Arena d)
     {
         var a = Map(d.Map);
+        UseHoldRespawn(a);
         var s = Script(d.Map);
         int seq = 0;
         var anchor = a.Parts.Enemies.Single(x => x.EntityID == d.Anchor);

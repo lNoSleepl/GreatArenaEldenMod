@@ -25,6 +25,7 @@ partial class Program
     {
         reg = SFUtil.DecryptERRegulation(target + "regulation.bin");
         tables.Clear();
+        SetDeathFade(originalDeathFade);
         Tab("ItemLotParam_map").Rows.RemoveAll(row => row.ID == normalEmptyLot);
         AddPumpkinHelm();
         AddRelics();
