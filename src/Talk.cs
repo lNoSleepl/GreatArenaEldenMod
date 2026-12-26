@@ -245,7 +245,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.38";
+    const string titleVersion = "Great Battle 0.38.1";
     static IEnumerable<(int key,string name)> BossNames(bool ru)
     {
         // Use the same wave keys as the solo and party health bars on both paths.

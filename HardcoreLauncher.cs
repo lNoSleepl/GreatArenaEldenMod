@@ -12,7 +12,7 @@ using System.Windows.Forms;
 internal static partial class HardcoreLauncher
 {
     const string FileName = "ER0000.gbh", Profile = "Hardcore.me3", Package = "hardcore-coop";
-    const string Title = "Great Battle 0.38  |  ХАРДКОР";
+    const string Title = "Great Battle 0.38.1  |  ХАРДКОР";
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
     static int At(int index) { return 0x310 + index * (Slot + 16); }
     static void Require(bool ok, string reason) { if (!ok) throw new InvalidDataException(reason); }
@@ -199,6 +199,7 @@ internal static partial class HardcoreLauncher
             var started=DateTime.UtcNow;
             info.UseShellExecute=false;
             info.CreateNoWindow=true;
+            using(HudScreen.Begin())
             using(var loader=Process.Start(info))
             {
                 for(int n=0;n<360 && !IsRunning();n++)
@@ -207,8 +208,10 @@ internal static partial class HardcoreLauncher
                     Thread.Sleep(500);
                 }
                 Require(IsRunning(),"Elden Ring не запустился. Проверьте Steam.");
-                try { Process.Start(new ProcessStartInfo(Path.GetFullPath("WaveHud.exe")) { UseShellExecute=false }); }
-                catch(System.ComponentModel.Win32Exception) { BattleGuard.Log("wave-hud-unavailable"); }
+                foreach(var process in Process.GetProcessesByName("eldenring")){
+                    using(process)WaveHud.Start(process.Id);
+                    break;
+                }
                 try { WatchTitle(account,save); }
                 catch(Exception ex) {
                     BattleGuard.Log("title-fallback");

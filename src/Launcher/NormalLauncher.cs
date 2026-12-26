@@ -10,7 +10,7 @@ internal static class NormalLauncher
 {
     const string Profile = "GreatBattle.me3";
     const string Settings = @"SeamlessCoop\ersc_settings.ini";
-    const string Title = "Great Battle 0.38  |  Обычный режим";
+    const string Title = "Great Battle 0.38.1  |  Обычный режим";
 
     static void Require(bool ok, string message)
     {
@@ -82,14 +82,8 @@ internal static class NormalLauncher
             game.EnableRaisingEvents=true;
             BattleGuard.Log("normal-game-start");
             var timer=Stopwatch.StartNew();
-            if (!game.WaitForExit(20000))
-            {
-                try {
-                    using (Process.Start(new ProcessStartInfo(Path.GetFullPath("WaveHud.exe")) { UseShellExecute=false })) {}
-                    BattleGuard.Log("normal-hud-start");
-                } catch (System.ComponentModel.Win32Exception) { BattleGuard.Log("wave-hud-unavailable"); }
-                game.WaitForExit();
-            }
+            WaveHud.Start(game.Id);
+            game.WaitForExit();
             string status="0x"+game.ExitCode.ToString("X8");
             BattleGuard.Log("normal-game-exit "+status+" ms="+timer.ElapsedMilliseconds);
             LoadTimings.AfterExit(started);
@@ -109,7 +103,7 @@ internal static class NormalLauncher
             Require(acquired && Process.GetProcessesByName("eldenring").Length==0, "Сначала закройте игру и предыдущий запуск.");
             Prepare();
             Backup();
-            Launch();
+            using(HudScreen.Begin())Launch();
             return 0;
         } catch(Exception error) {
             BattleGuard.Log("normal-stop "+error.GetType().Name);

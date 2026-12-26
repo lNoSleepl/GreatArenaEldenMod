@@ -1,8 +1,9 @@
-// Counter producer and windowed fallback for Great Battle's offline profiles. Same read-only flag
-// layout and ER version as src/CoopLog.c. Never opens a handle for writing.
+// The launcher owns the counter window. The game publishes a single read-only
+// sample through CoopLog. No game process handles or DXGI callbacks are needed.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -12,10 +13,8 @@ using System.Windows.Forms;
 
 internal sealed class WaveHud : Form
 {
-    [DllImport("kernel32")] static extern IntPtr OpenProcess(int access,bool inherit,int id);
-    [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
-    [DllImport("kernel32")] static extern bool ReadProcessMemory(IntPtr h,IntPtr p,byte[] bytes,IntPtr size,out IntPtr got);
-    [DllImport("user32")] static extern bool SetProcessDPIAware();
+    [DllImport("user32")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [DllImport("user32")] static extern bool SetWindowPos(IntPtr hwnd,IntPtr after,int x,int y,int w,int h,uint flags);
     [DllImport("user32")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32")] static extern int GetWindowThreadProcessId(IntPtr h,out int id);
     [DllImport("user32")] static extern bool GetClientRect(IntPtr h,out Rect r);
@@ -26,25 +25,63 @@ internal sealed class WaveHud : Form
     [DllImport("gdi32")] static extern bool DeleteDC(IntPtr dc);
     [DllImport("gdi32")] static extern IntPtr SelectObject(IntPtr dc,IntPtr obj);
     [DllImport("gdi32")] static extern bool DeleteObject(IntPtr obj);
-    [DllImport("user32")] static extern bool UpdateLayeredWindow(IntPtr hwnd,IntPtr dc,ref Point pos,ref Size size,
+    [DllImport("user32",SetLastError=true)] static extern bool UpdateLayeredWindow(IntPtr hwnd,IntPtr dc,ref Point pos,ref Size size,
         IntPtr source,ref Point origin,int key,ref Blend blend,int mode);
     struct Rect { public int Left,Top,Right,Bottom; }
     [StructLayout(LayoutKind.Sequential,Pack=1)] struct Blend { public byte Op,Flags,Alpha,Format; }
-    IntPtr handle;
-    long address;
-    Process game;
+    readonly int pid;
     readonly Timer clock=new Timer();
     readonly Stopwatch elapsed=Stopwatch.StartNew();
-    readonly byte[] scene=new byte[125],persistent=new byte[125],buf=new byte[12];
-    // One writer. The DX12 module acknowledges only submitted frames.
     MemoryMappedFile bus;
     MemoryMappedViewAccessor view;
-    readonly byte[] pixels=new byte[330*110*4];
-    int serial;
+    bool warned,painted;
+    long reconnect;
+    internal static void Start(int gameId){
+        try{
+            var thread=new System.Threading.Thread(delegate(){
+                try{
+                    try{SetThreadDpiAwarenessContext(new IntPtr(-4));}catch(EntryPointNotFoundException){}
+                    using(var hud=new WaveHud(gameId)){
+                        BattleGuard.Log("counter-start");
+                        Application.Run();
+                    }
+                }catch(Exception e){BattleGuard.Log("counter-stop "+e.GetType().Name);}
+            });
+            thread.IsBackground=true;
+            thread.SetApartmentState(System.Threading.ApartmentState.STA);
+            thread.Start();
+        }catch(Exception e){BattleGuard.Log("counter-thread "+e.GetType().Name);}
+    }
+    static string Decode(long packet,int tick){
+        uint data=unchecked((uint)packet);
+        if((data>>16)!=0x4742 || unchecked((uint)(tick-(int)(packet>>32)))>1500)return "";
+        int total=(int)(data>>8)&255,alive=(int)data&255;
+        return total<1||total>13||alive>total?"":alive+"/"+total;
+    }
+    void Disconnect(){
+        if(view!=null){view.Dispose();view=null;}
+        if(bus!=null){bus.Dispose();bus=null;}
+    }
+    string Sample(){
+        if(view==null){
+            if(elapsed.ElapsedMilliseconds<reconnect)return "";
+            reconnect=elapsed.ElapsedMilliseconds+1000;
+            try{
+                bus=MemoryMappedFile.OpenExisting(@"Local\GreatBattle.Counter.1."+pid,MemoryMappedFileRights.Read);
+                view=bus.CreateViewAccessor(0,8,MemoryMappedFileAccess.Read);
+                BattleGuard.Log("counter-connected");
+            }catch(FileNotFoundException){
+                if(!warned && elapsed.ElapsedMilliseconds>=30000){
+                    warned=true;BattleGuard.Log("counter-no-signal");
+                }
+                return "";
+            }catch{Disconnect();throw;}
+        }
+        return Decode(view.ReadInt64(0),Environment.TickCount);
+    }
     // Keep a small set of recent labels, including the common 1/1 and 0/1 pair.
     readonly Dictionary<string,Bitmap> labels=new Dictionary<string,Bitmap>();
     int labelHeight;
-    long firstSend;
     void ClearLabels(){
         foreach(var image in labels.Values)image.Dispose();
         labels.Clear();
@@ -59,33 +96,7 @@ internal sealed class WaveHud : Form
         }
         return image;
     }
-    static bool UseFallback(bool connected,int tick,int ack,long age){
-        // DX12 cannot acknowledge hidden frames. Let it submit the first visible
-        // frame before creating a separate topmost window at each wave.
-        return !connected || (age>=350 && (ack==0 || unchecked((uint)(tick-ack))>=350));
-    }
-    void Connect(int pid){
-        try{
-            bus=MemoryMappedFile.CreateOrOpen(@"Local\GreatBattle.WaveDX."+pid,32+pixels.Length);
-            view=bus.CreateViewAccessor();
-            view.Write(16,0);
-        }catch(System.IO.IOException){}catch(UnauthorizedAccessException){}
-    }
-    void Send(Bitmap bitmap,int opacity){
-        if(view==null)return;
-        int length=bitmap.Width*bitmap.Height*4;
-        var data=bitmap.LockBits(new Rectangle(Point.Empty,bitmap.Size),ImageLockMode.ReadOnly,PixelFormat.Format32bppPArgb);
-        try{Marshal.Copy(data.Scan0,pixels,0,length);}finally{bitmap.UnlockBits(data);}
-        view.Write(0,++serial);
-        System.Threading.Thread.MemoryBarrier();
-        view.Write(8,bitmap.Width);view.Write(12,bitmap.Height);
-        view.WriteArray(32,pixels,0,length);
-        view.Write(16,opacity);view.Write(4,Environment.TickCount);
-        System.Threading.Thread.MemoryBarrier();
-        view.Write(0,++serial);
-    }
     void Blank(){
-        if(view!=null)view.Write(16,0);
         if(Visible)Hide();
         alpha=0;
     }
@@ -98,78 +109,36 @@ internal sealed class WaveHud : Form
     protected override CreateParams CreateParams {
         get {var p=base.CreateParams;p.ExStyle|=0x80000|0x20|0x80|0x08000000;return p;}
     }
-    WaveHud(){
+    WaveHud(int gameId){
+        pid=gameId;
         StartPosition=FormStartPosition.Manual;
         FormBorderStyle=FormBorderStyle.None;
+        AutoScaleMode=AutoScaleMode.None;
         ShowInTaskbar=false;
         TopMost=true;
-        clock.Interval=300;
-        clock.Tick+=delegate {try{Poll();}catch(Exception){Application.ExitThread();}};
+        clock.Interval=50;
+        clock.Tick+=delegate {
+            try{Poll();clock.Interval=50;}
+            catch(Exception e){
+                clock.Interval=1000;
+                if(!warned){warned=true;BattleGuard.Log("counter-retry "+e.GetType().Name);}
+                Disconnect();ClearHud();
+            }
+        };
         clock.Start();
     }
     protected override void Dispose(bool disposing){
-        if(disposing){clock.Dispose();ClearLabels();if(view!=null){view.Write(16,0);view.Dispose();}if(bus!=null)bus.Dispose();if(game!=null)game.Dispose();}
-        if(handle!=IntPtr.Zero){CloseHandle(handle);handle=IntPtr.Zero;}
+        if(disposing){clock.Dispose();ClearLabels();Disconnect();}
         base.Dispose(disposing);
-    }
-    bool Read(long p,byte[] dst,int n){
-        IntPtr got;
-        return p>=65536 && ReadProcessMemory(handle,new IntPtr(p),dst,new IntPtr(n),out got) && got.ToInt64()==n;
-    }
-    long Ptr(long p){return Read(p,buf,8)?BitConverter.ToInt64(buf,0):0;}
-    int Num(long p){return Read(p,buf,4)?BitConverter.ToInt32(buf,0):-1;}
-    bool Block(long m,int key,byte[] dst){
-        if(!Read(m+28,buf,12)||BitConverter.ToInt32(buf,0)!=1000||BitConverter.ToInt32(buf,4)!=125)return false;
-        int count=BitConverter.ToInt32(buf,8);
-        long head=Ptr(m+56),node=Ptr(head+8);
-        for(int depth=0;depth<48 && node!=0 && node!=head;depth++){
-            int id=Num(node+32);
-            if(id!=key){node=Ptr(node+(key<id?0:16));continue;}
-            int mode=Num(node+40);
-            if(mode==2)return Read(Ptr(node+48),dst,125);
-            int index=Num(node+48);
-            long start=Ptr(m+40);
-            return mode==1 && start!=0 && index>=0 && index<count && Read(start+125L*index,dst,125);
-        }
-        return false;
-    }
-    static bool Bit(byte[] b,int i){return (b[i/8]&(128>>(i%8)))!=0;}
-    static string Count(byte[] s){
-        int alive=0,total=0;
-        for(int i=0;i<13;i++)if(Bit(s,770+i)){
-            total++;if(!Bit(s,783+i))alive++;
-        }
-        return total==0?"":alive+"/"+total;
     }
     void ClearHud(){Blank();shown="";zeroUntil=0;}
     void Poll(){
-        if(game==null){
-            if(elapsed.ElapsedMilliseconds>180000){Application.ExitThread();return;}
-            var list=Process.GetProcessesByName("eldenring");
-            if(list.Length==0)return;
-            game=list[0];
-            var v=game.MainModule.FileVersionInfo;
-            if(v.FileMajorPart!=2||v.FileMinorPart!=7||v.FileBuildPart!=2||v.FilePrivatePart!=0){Application.ExitThread();return;}
-            address=game.MainModule.BaseAddress.ToInt64()+0x3d6f4d8;
-            handle=OpenProcess(0x10,false,game.Id);
-            if(handle==IntPtr.Zero){Application.ExitThread();return;}
-            Connect(game.Id);
-            clock.Interval=50;
-        }
-        if(game.HasExited){Application.ExitThread();return;}
-        IntPtr window=GetForegroundWindow();int pid;Rect rect;var pos=Point.Empty;
-        GetWindowThreadProcessId(window,out pid);
-        if(pid!=game.Id||!GetClientRect(window,out rect)||rect.Bottom<300||!ClientToScreen(window,ref pos)){ClearHud();return;}
-        long m=Ptr(address);
-        if(m==0||!Block(m,11100,persistent)||!Block(m,11102,scene)||Ptr(address)!=m||
-            Bit(persistent,444)||Bit(persistent,455)||Bit(persistent,550)||Bit(persistent,552)){
-            ClearHud();return;
-        }
-        bool battle=false;
-        for(int i=410;i<418;i++)battle|=Bit(persistent,i);
-        if(!battle){ClearHud();return;}
-        string next=Count(scene);
+        string next=Sample();
         if(next.Length==0){ClearHud();return;}
+        IntPtr window=GetForegroundWindow();int owner;Rect rect;var pos=Point.Empty;
+        GetWindowThreadProcessId(window,out owner);
+        if(owner!=pid||!GetClientRect(window,out rect)||rect.Bottom<300||rect.Right<150||
+           !ClientToScreen(window,ref pos)){ClearHud();return;}
         long now=elapsed.ElapsedMilliseconds;
         bool zero=next.StartsWith("0/");
         if(!zero)zeroUntil=0;
@@ -179,25 +148,15 @@ internal sealed class WaveHud : Form
         int h=Math.Max(32,Math.Min(110,rect.Bottom/21));
         pos.X+=rect.Right/2-3*h/2;
         pos.Y+=rect.Bottom/10;
-        if(alpha==0)firstSend=now;
-        bool newPixels=shown!=next || lastHeight!=h;
-        bool same=!newPixels && alpha==opacity && lastPos==pos;
-        if(view!=null){
-            if(newPixels)Send(LabelImage(next,h),opacity);
-            else{
-                if(alpha!=opacity)view.Write(16,opacity);
-                view.Write(4,Environment.TickCount);
-            }
+        bool same=shown==next && lastHeight==h && alpha==opacity && lastPos==pos;
+        if(same && Visible)return;
+        Present(LabelImage(next,h),pos,(byte)opacity);
+        if(!Visible){
+            Show();
+            SetWindowPos(Handle,new IntPtr(-1),pos.X,pos.Y,3*h,h,0x0010);
+            if(!painted){BattleGuard.Log("counter-visible");painted=true;}
         }
         shown=next;alpha=opacity;lastPos=pos;lastHeight=h;
-        int ack=view==null?0:view.ReadInt32(20);
-        if(!UseFallback(view!=null,Environment.TickCount,ack,now-firstSend)){
-            if(Visible)Hide();
-            return;
-        }
-        if(same && Visible)return;
-        Present(LabelImage(next,h),pos,(byte)alpha);
-        if(!Visible)Show();
     }
     static Bitmap Render(string text,int height){
         var image=new Bitmap(height*3,height,PixelFormat.Format32bppPArgb);
@@ -241,43 +200,120 @@ internal sealed class WaveHud : Form
         return image;
     }
     void Present(Bitmap image,Point pos,byte opacity){
-        IntPtr dc=GetDC(IntPtr.Zero),mem=CreateCompatibleDC(dc);
-        IntPtr bitmap=image.GetHbitmap(Color.FromArgb(0)),old=SelectObject(mem,bitmap);
+        IntPtr dc=GetDC(IntPtr.Zero),mem=IntPtr.Zero,bitmap=IntPtr.Zero,old=IntPtr.Zero;
         try{
+            mem=CreateCompatibleDC(dc);
+            bitmap=image.GetHbitmap(Color.FromArgb(0));
+            old=SelectObject(mem,bitmap);
             Size size=image.Size;Point origin=Point.Empty;
             var blend=new Blend{Alpha=opacity,Format=1};
-            UpdateLayeredWindow(Handle,dc,ref pos,ref size,mem,ref origin,0,ref blend,2);
+            if(!UpdateLayeredWindow(Handle,dc,ref pos,ref size,mem,ref origin,0,ref blend,2))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
         }finally{
-            SelectObject(mem,old);DeleteObject(bitmap);DeleteDC(mem);ReleaseDC(IntPtr.Zero,dc);
+            if(old!=IntPtr.Zero)SelectObject(mem,old);
+            if(bitmap!=IntPtr.Zero)DeleteObject(bitmap);
+            if(mem!=IntPtr.Zero)DeleteDC(mem);
+            if(dc!=IntPtr.Zero)ReleaseDC(IntPtr.Zero,dc);
         }
     }
+#if HUD_TEST
     [STAThread] static int Main(string[] args){
-        if(args.Length==2 && args[0]=="--test"){
-            if(UseFallback(true,5000,1000,0)||UseFallback(true,5349,0,349)||
-                UseFallback(true,5400,5390,400)||!UseFallback(true,5400,1000,400)||
-                !UseFallback(true,5400,0,400)||!UseFallback(false,5000,0,0))return 2;
-            using(var test=new WaveHud()){
-                var firstImage=test.LabelImage("1/1",60);
-                test.LabelImage("0/1",60);
-                if(test.LabelImage("1/1",60)!=firstImage || test.LabelImage("1/1",75).Height!=75 ||
-                    test.labels.Count!=1)return 3;
-            }
-            var s=new byte[125];
-            for(int total=0;total<=13;total++)for(int dead=0;dead<=total;dead++){
-                Array.Clear(s,0,s.Length);
-                for(int i=0;i<total;i++)s[(770+i)/8]|=(byte)(128>>((770+i)%8));
-                for(int i=0;i<dead;i++)s[(783+i)/8]|=(byte)(128>>((783+i)%8));
-                if(Count(s)!=(total==0?"":(total-dead)+"/"+total))return 1;
-            }
-            using(var preview=Render("2/2",100))preview.Save(args[1],ImageFormat.Png);
-            return 0;
+        const long tag=0x47420000;
+        for(int n=0;n<=13;n++)for(int a=0;a<=n;a++){
+            if(Decode(tag|(long)(n<<8|a),0)!=(n==0?"":a+"/"+n))return 1;
         }
-        bool first;
-        using(var mutex=new System.Threading.Mutex(true,@"Local\GreatBattle.WaveHud",out first)){
-            if(!first)return 0;
-            SetProcessDPIAware();
-            using(var hud=new WaveHud())Application.Run();
+        if(Decode(tag|0x0304,0)!="" || Decode(tag|0x0201,1501)!="" ||
+           Decode(unchecked((long)0xffffffff47420201UL),2)!="1/2" || Decode(0,0)!="")return 2;
+        int id=Process.GetCurrentProcess().Id;
+        using(var map=MemoryMappedFile.CreateNew(@"Local\GreatBattle.Counter.1."+id,8))
+        using(var writer=map.CreateViewAccessor())
+        using(var hud=new WaveHud(id)){
+            writer.Write(0,((long)Environment.TickCount<<32)|tag|0x0503);
+            if(hud.Sample()!="3/5")return 3;
+            foreach(int h in new[]{32,51,68,102,110}){
+                var picture=hud.LabelImage("3/5",h);
+                if(hud.LabelImage("3/5",h)!=picture||picture.Height!=h)return 4;
+                hud.Present(picture,new Point(-500,-500),255);
+            }
+            hud.LabelImage("3/5",102).Save(args[0],ImageFormat.Png);
         }
+        string path=args[0]+".xml";
+        const string full="<ScreenMode>FULLSCREEN</ScreenMode>",window="<ScreenMode>WINDOWED</ScreenMode>";
+        foreach(var enc in new System.Text.Encoding[]{System.Text.Encoding.Unicode,new System.Text.UTF8Encoding(false)}){
+            string initial="<config>"+full+"<Other>1</Other></config>";
+            File.WriteAllText(path,initial,enc);
+            var original=File.ReadAllBytes(path);
+            using(var screen=new HudScreen()){
+                screen.Enable(path);
+                if(!File.ReadAllText(path).Contains(">BORDERLESS<") ||
+                    !System.Linq.Enumerable.SequenceEqual(original,File.ReadAllBytes(path+".GreatBattle.bak")))return 5;
+            }
+            if(!System.Linq.Enumerable.SequenceEqual(original,File.ReadAllBytes(path)))return 6;
+            using(var screen=new HudScreen()){
+                screen.Enable(path);
+                File.WriteAllText(path,File.ReadAllText(path).Replace(">1<",">2<"),enc);
+            }
+            if(File.ReadAllText(path)!=initial.Replace(">1<",">2<"))return 7;
+            File.WriteAllText(path,window,enc);
+            using(var screen=new HudScreen()){screen.Enable(path);}
+            if(File.ReadAllText(path)!=window)return 8;
+        }
+        Console.WriteLine("PASS counter IPC, counts, wrap, stale data, DPI, layered window");
         return 0;
+    }
+#endif
+}
+
+// Only change ScreenMode with the player's agreement, and only for this session.
+// Reread the file on exit so adjustments made in the game are preserved.
+internal sealed class HudScreen : IDisposable
+{
+    const string Full="<ScreenMode>FULLSCREEN</ScreenMode>";
+    const string Borderless="<ScreenMode>BORDERLESS</ScreenMode>";
+    string path;
+    static bool Switch(string file,string from,string to,string backup){
+        if(!File.Exists(file) || new FileInfo(file).Length>1048576 ||
+            (File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)return false;
+        byte[] bytes=File.ReadAllBytes(file);
+        System.Text.Encoding enc;
+        if(bytes.Length>=2 && bytes[0]==255 && bytes[1]==254)enc=new System.Text.UnicodeEncoding(false,false,true);
+        else enc=new System.Text.UTF8Encoding(false,true);
+        string text=enc.GetString(bytes);
+        if(!text.Contains(from))return false;
+        string tmp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try{
+            File.WriteAllBytes(tmp,enc.GetBytes(text.Replace(from,to)));
+            if(!System.Linq.Enumerable.SequenceEqual(bytes,File.ReadAllBytes(file)))return false;
+            File.Replace(tmp,file,backup);
+            return true;
+        }finally{if(File.Exists(tmp))File.Delete(tmp);}
+    }
+    internal static HudScreen Begin(){
+        var session=new HudScreen();
+        try{
+            string cfg=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                                    "EldenRing","GraphicsConfig.xml");
+            if(File.Exists(cfg) && new FileInfo(cfg).Length<=1048576 && File.ReadAllText(cfg).Contains(Full)){
+                if(MessageBox.Show("В полноэкранном режиме счётчик может быть скрыт. Перейти на время игры в режим без рамки?\n\nПосле выхода лаунчер вернёт полноэкранный режим.",
+                    "Great Battle  |  Счётчик врагов",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes){
+                    session.Enable(cfg);
+                }
+            }
+        }catch(Exception e){BattleGuard.Log("counter-mode-unavailable "+e.GetType().Name);}
+        return session;
+    }
+    internal void Enable(string cfg){
+        string backup=cfg+".GreatBattle.bak";
+        if(Switch(cfg,Full,Borderless,backup)){
+            path=cfg;
+            BattleGuard.Log("counter-borderless");
+        }else BattleGuard.Log("counter-mode-unchanged");
+    }
+    public void Dispose(){
+        if(path==null)return;
+        try{
+            if(Switch(path,Borderless,Full,null))BattleGuard.Log("counter-fullscreen-restored");
+        }catch(Exception e){BattleGuard.Log("counter-restore-error "+e.GetType().Name);}
+        path=null;
     }
 }

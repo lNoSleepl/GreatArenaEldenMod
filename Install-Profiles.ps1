@@ -49,10 +49,8 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     $stamp = Join-Path $PSScriptRoot 'src\DeathCode.cs'
     $guard = Join-Path $PSScriptRoot 'BattleGuard.cs'
     $manifest = Join-Path $PSScriptRoot 'work\battle.files'
-    $hud = Join-Path $OutDir 'WaveHud.exe'
-    & $csc /nologo /optimize+ /platform:x64 /target:winexe "/out:$hud" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll (Join-Path $PSScriptRoot 'src\Hud\WaveHud.cs')
-    if ($LASTEXITCODE -ne 0) {throw 'Wave HUD compilation failed'}
-    $files = @('WaveHud.exe','WaveDX.dll','CoopLog.dll','TitleBridge.dll','loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
+    $hud = Join-Path $PSScriptRoot 'src\Hud\WaveHud.cs'
+    $files = @('CoopLog.dll','TitleBridge.dll','loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
         'GreatBattle.me3','Hardcore.me3')
     foreach ($folder in 'SeamlessCoop','HardcoreSeamless') {
         $files += "$folder\ersc.dll","$folder\crashpad\crashpad_handler.exe"
@@ -72,13 +70,13 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
             $kind = 'exe'
             $output = Join-Path $PSScriptRoot 'work\Hardcore-Test.exe'
         }
-        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $launcher $stamp $guard $timings (Join-Path $PSScriptRoot 'TitleWatch.cs')
+        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /platform:x64 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $hud $launcher $stamp $guard $timings (Join-Path $PSScriptRoot 'TitleWatch.cs')
         if ($LASTEXITCODE -ne 0) {throw "Hardcore launcher compilation failed: $mode"}
     }
     & $output
     if ($LASTEXITCODE -ne 0) {throw 'Hardcore synthetic save tests failed'}
     $normal = Join-Path $OutDir 'GreatBattle.exe'
-    & $csc /nologo /optimize+ /codepage:65001 /target:winexe "/out:$normal" /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" (Join-Path $PSScriptRoot 'src\Launcher\NormalLauncher.cs') $guard $timings
+    & $csc /nologo /optimize+ /codepage:65001 /target:winexe "/out:$normal" /platform:x64 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $hud (Join-Path $PSScriptRoot 'src\Launcher\NormalLauncher.cs') $guard $timings
     if ($LASTEXITCODE -ne 0) {throw 'Normal launcher compilation failed'}
     $probe = Start-Process -FilePath $normal -ArgumentList 'check' -WindowStyle Hidden -Wait -PassThru
     if ($probe.ExitCode -ne 0) {throw 'Normal launcher verification failed'}

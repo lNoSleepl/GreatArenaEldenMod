@@ -83,6 +83,34 @@ static void describe(const Flags *f,char *line,size_t cap,int *arena,int *wave) 
         bit(p,551),bit(p,550),bit(p,597),bit(s,636),bit(p,556),bit(p,552),bit(p,444),bit(s,428),selection(p,476,15,1),bit(p,455),bit(p,554),
         t==1?"court":t<1?"none":bit(p,646)?"ash":"memory",bit(p,648),bit(p,649));
 }
+// One atomic snapshot per sample. No graphics calls, window handles or pointers
+// cross the process boundary. Zero counts mean the launcher should hide the HUD.
+static unsigned counter(const Flags *f){
+    const BYTE *p=f->persistent,*s=f->scene;
+    if(!bits(p,410,8)||bit(p,444)||bit(p,455)||bit(p,550)||bit(p,552))return 0;
+    unsigned total=0,alive=0;
+    for(int i=0;i<13;i++)if(bit(s,770+i)){
+        ++total;
+        if(!bit(s,783+i))++alive;
+    }
+    return (total<<8)|alive;
+}
+// Keep the named section handle until process exit. A mapped view alone
+// can remain usable locally while the launcher can no longer open its name.
+static HANDLE counter_mapping;
+static volatile LONG64 *counter_view(void){
+    WCHAR name[80];
+    swprintf_s(name,80,L"Local\\GreatBattle.Counter.1.%lu",GetCurrentProcessId());
+    HANDLE mapping=CreateFileMappingW(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,8,name);
+    if(!mapping)return NULL;
+    volatile LONG64 *view=(volatile LONG64*)MapViewOfFile(mapping,FILE_MAP_WRITE,0,0,8);
+    if(view)counter_mapping=mapping;
+    else CloseHandle(mapping);
+    return view;
+}
+static void publish(volatile LONG64 *view,unsigned value){
+    if(view)InterlockedExchange64(view,((uint64_t)GetTickCount()<<32)|0x47420000u|value);
+}
 #ifndef LOG_TEST
 static int supported(void){
     WCHAR exe[MAX_PATH];
@@ -127,37 +155,45 @@ static int append(HANDLE file,ULONGLONG elapsed,ULONGLONG wave_ms,const char *mo
 #ifndef LOG_TEST
 static DWORD WINAPI monitor(void *unused) {
     HANDLE file=new_log();
-    if(file==INVALID_HANDLE_VALUE)return 0;
     if(!supported()){
-        append(file,0,0,"unknown","logger=unsupported_game_version");
-        CloseHandle(file);
+        if(file!=INVALID_HANDLE_VALUE){
+            append(file,0,0,"unknown","logger=unsupported_game_version");
+            CloseHandle(file);
+        }
         return 0;
     }
     uintptr_t address=(uintptr_t)GetModuleHandleW(NULL)+0x3d6f4d8;
     ULONGLONG start=GetTickCount64(),last=0,begin=start;
     int prevWave=0,prevArena=0;
     char previous[800]="";
-    for(unsigned rows=0;rows<16000;Sleep(100)){
+    volatile LONG64 *view=counter_view();
+    unsigned rows=0;
+    for(;;Sleep(100)){
         ULONGLONG now=GetTickCount64();
         Flags f;
         uintptr_t manager=pointer(address);
         char state[800];
         int arena=0,wave=0;
-        if(manager && block(manager,11100,f.persistent) && block(manager,11102,f.scene) && pointer(address)==manager)
-            describe(&f,state,sizeof state,&arena,&wave);
+        int ready=manager && block(manager,11100,f.persistent) && block(manager,11102,f.scene) && pointer(address)==manager;
+        publish(view,ready?counter(&f):0);
+        if(file==INVALID_HANDLE_VALUE)continue;
+        if(ready)describe(&f,state,sizeof state,&arena,&wave);
         else strcpy(state,"logger=waiting_for_event_flags");
         if(wave!=prevWave || arena!=prevArena) begin=now;
         prevWave=wave;prevArena=arena;
         if(!strcmp(previous,state) && now-last<10000)continue;
         const char *mode=GetModuleHandleW(L"TitleBridge.dll")?"hardcore":"coop";
-        if(!append(file,now-start,wave?now-begin:0,mode,state))break;
+        if(!append(file,now-start,wave?now-begin:0,mode,state)){
+            CloseHandle(file);file=INVALID_HANDLE_VALUE;continue;
+        }
         strcpy(previous,state);
         last=now;
         rows++;
-        if(rows==16000)append(file,now-start,0,mode,"logger=session_limit");
+        if(rows==16000){
+            append(file,now-start,0,mode,"logger=session_limit");
+            CloseHandle(file);file=INVALID_HANDLE_VALUE;
+        }
     }
-    CloseHandle(file);
-    return 0;
 }
 BOOL WINAPI DllMain(HINSTANCE self,DWORD reason,LPVOID reserved){
     if(reason==DLL_PROCESS_ATTACH){
@@ -170,6 +206,31 @@ BOOL WINAPI DllMain(HINSTANCE self,DWORD reason,LPVOID reserved){
 #else
 static void set(BYTE *p,int n){p[n/8]|=128>>(n%8);}
 int main(void){
+    Flags sample={0};
+    set(sample.persistent,417);
+    for(int n=0;n<=13;n++){
+        if(n)set(sample.scene,770+n-1);
+        for(int dead=0;dead<=n;dead++){
+            if(dead)set(sample.scene,783+dead-1);
+            if(counter(&sample)!=((n<<8)|(n-dead)))return 11;
+        }
+        memset(sample.scene,0,sizeof sample.scene);
+        for(int i=0;i<n;i++)set(sample.scene,770+i);
+    }
+    set(sample.persistent,550);
+    if(counter(&sample))return 12;
+    volatile LONG64 *view=counter_view();
+    if(!view)return 13;
+    publish(view,0x0d07);
+    if((DWORD)*view!=0x47420d07u)return 14;
+    WCHAR channel[80];
+    swprintf_s(channel,80,L"Local\\GreatBattle.Counter.1.%lu",GetCurrentProcessId());
+    HANDLE reader=OpenFileMappingW(FILE_MAP_READ,FALSE,channel);
+    if(!reader)return 15;
+    CloseHandle(reader);
+    UnmapViewOfFile((void*)view);
+    CloseHandle(counter_mapping);
+    puts("PASS counter: all 105 states, retreat and shared snapshot");
     uintptr_t manager[12]={0},head[8]={0},a[8]={0},b[8]={0};
     Flags flags={0},data={0};
     uint32_t info[]={1000,125,1};
