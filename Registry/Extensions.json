@@ -67,6 +67,34 @@
     "start": 11100568,
     "count": 2
   },
+  "story.inquisition": {
+    "start": 11100953,
+    "count": 2
+  },
+  "story.purified": {
+    "start": 11100951,
+    "count": 2
+  },
+  "story.priest": {
+    "start": 11100928,
+    "count": 8
+  },
+  "story.bearers.memory": {
+    "start": 11100936,
+    "count": 7
+  },
+  "story.bearers.ash": {
+    "start": 11100943,
+    "count": 7
+  },
+  "story.hall": {
+    "start": 11100977,
+    "count": 2
+  },
+  "story.balcony": {
+    "start": 11100976,
+    "count": 1
+  },
   "story.second.seal": {
     "start": 11100567,
     "count": 1

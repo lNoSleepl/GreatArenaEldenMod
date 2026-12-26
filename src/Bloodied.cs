@@ -40,15 +40,48 @@ partial class Program
     {
         New(s,exchangeEvent,restartOnRest:true);
         LocalEvent();
-        EndIf(bladeExchanged);
+        // Serialize the two gifts, even if both victories arrived while the blade was stored.
+        Goto(0,bladeExchanged);
+        Goto(1,darkExchanged);
+        IfFlag(spiritDefeated,1,-1);
+        IfFlag(inquisitionWon,1,-1);
+        I(0,0,(sbyte)0,B(1),(sbyte)-1);
+        Goto(2,spiritDefeated);
+        Init(exchangeBase+1);
+        IfFlag(darkExchanged);
+        Stop(1);
+        Label(2);
+        Init(exchangeBase);
+        IfFlag(bladeExchanged);
+        Stop(1);
+        Label(0);
+        EndIf(darkExchanged);
+        IfFlag(inquisitionWon);
+        Init(exchangeBase+2);
+        Stop();
+        Label(1);
         IfFlag(spiritDefeated);
-        Wait(3.1f);
+        Init(exchangeBase+3);
+        Stop();
+
+        ExchangeBlade(s,0,doomedKatana,bloodiedKatana,true);
+        ExchangeBlade(s,1,doomedKatana,darkKatana,false);
+        ExchangeBlade(s,2,bloodiedKatana,bloodDarkKatana,false);
+        ExchangeBlade(s,3,darkKatana,bloodDarkKatana,true);
+    }
+
+    static void ExchangeBlade(EMEVD s,int route,int source,int targetBlade,bool spirit)
+    {
+        New(s,exchangeBase+route,false);
+        LocalEvent();
+        EndIf(spirit?bladeExchanged:darkExchanged);
+        Wait(spirit?3.1f:1.5f);
         // Wait for the weapon to be in the backpack, including after storage.
-        for(int n=10;n>=0;n--) I(3,4,(sbyte)-1,B(0),doomedKatana+n,B(1));
+        for(int n=10;n>=0;n--) I(3,4,(sbyte)-1,B(0),source+n,B(1));
         I(0,0,(sbyte)0,B(1),(sbyte)-1);
         for(int n=10;n>=0;n--)
         {
-            I(3,4,(sbyte)(n+1),B(0),doomedKatana+n,B(1));
+            I(3,4,(sbyte)(n+1),B(0),source+n,B(1));
             I(1000,101,B(n),B(1),(sbyte)(n+1));
         }
         Stop(1);
@@ -57,17 +90,17 @@ partial class Program
             Label(n);
             // On an interrupted exchange, finish removing the old weapon
             // only once the matching replacement is in this player's inventory.
-            I(3,4,(sbyte)12,B(0),bloodiedKatana+n,B(1));
+            I(3,4,(sbyte)12,B(0),targetBlade+n,B(1));
             I(1000,1,B(1),B(1),(sbyte)12);
-            Give(BloodiedLot(n));
-            I(3,4,(sbyte)0,B(0),bloodiedKatana+n,B(1));
-            I(2003,24,B(0),doomedKatana+n,1);
+            Give(targetBlade==bloodiedKatana?BloodiedLot(n):DarkLot(n,targetBlade==bloodDarkKatana));
+            I(3,4,(sbyte)0,B(0),targetBlade+n,B(1));
+            I(2003,24,B(0),source+n,1);
             Jump(11);
         }
         Label(11);
-        Flag(bladeExchanged);
+        Flag(spirit?bladeExchanged:darkExchanged);
         Save();
-        Msg(absorbedText);
+        Msg(spirit?absorbedText:inquisitionText+5);
         Stop();
     }
 }

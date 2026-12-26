@@ -48,9 +48,13 @@ partial class Program
             TitleMenus(online,true);
             var h=EMEVD.Read(root+evPath(hub));
             CheckAfterRest(h,MSBE.Read(root+mapPath(hub)));
-            if(online) CheckPartyLoss(h.Events.Single(x=>x.ID==hardWatch));
+            if(online) {
+                CheckPartyLoss(h.Events.Single(x=>x.ID==hardWatch));
+                CheckPriest(root,true);
+            }
             var settlement=h.Events.Single(x=>x.ID==settleRun);
             var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");
+            if(online) CheckPurification(h,archive);
             CheckRuneTrials(root,archive,online,true);
             CheckDeathFade(archive,true);
             CheckLevelCost(archive);
@@ -113,7 +117,11 @@ partial class Program
             {
                 var arena=EMEVD.Read(root+evPath(d.Map));
                 CheckFireEvent(arena,d);
-                if(online) CheckArrival(arena,MSBE.Read(root+mapPath(d.Map)),t,d,true);
+                if(online){
+                    var arenaMap=MSBE.Read(root+mapPath(d.Map));
+                    CheckArrival(arena,arenaMap,t,d,true);
+                    if(t>0) CheckBearer(arena,arenaMap,d);
+                }
                 CheckRelicEvents(arena,d.Base);
                 if(online) CheckShadowOwner(arena,d.Base+2492);
                 var fight=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Battle);

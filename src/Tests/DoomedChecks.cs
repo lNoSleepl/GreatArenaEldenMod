@@ -16,7 +16,7 @@ partial class Program
             .All(k=>V(blade,k)==V(bloodied,k)),"Bloodied blade identity");
         var rates=Table("ReinforceParamWeapon",archive).Rows;
         var lots=Table("ItemLotParam_map",archive).Rows;
-        var exchange=lobby.Events.Single(x=>x.ID==exchangeEvent).Instructions;
+        var exchange=lobby.Events.Single(x=>x.ID==exchangeBase).Instructions;
         for(int n=0;n<=10;n++)
         {
             int Grade(PARAM.Row weapon,string stat)

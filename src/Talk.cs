@@ -140,6 +140,28 @@ partial class Program
         Check(!archive.Files.Any(f=>f.Name==name),"Stranger dialogue collision");
         archive.Files.Add(new BinderFile(source.Flags,archive.Files.Max(f=>f.ID)+1,name,e.Write()));
     }
+    static void GuardDialogue(ESD talk)
+    {
+        var m=talk.StateGroups[2147483644];
+        static ESD.Condition Won(int flag,int next) =>
+            new(next,[0x4F,0x82,..BitConverter.GetBytes(flag),0x85,0x41,0x95,0xA1]);
+        static ESD.Condition GoTo(int next) => new(next,[0x41,0xA1]);
+        // The Court plus two distinct clears on either path, or one on each.
+        m[8].Conditions=[Won(Top(1),31),GoTo(30)];
+        m[31]=new ESD.State { Conditions=[Won(Access(3,false),35),Won(Access(3,true),35),
+            Won(Access(2,false),32),GoTo(30)] };
+        m[32]=new ESD.State { Conditions=[Won(Access(2,true),35),GoTo(30)] };
+        m[35]=new ESD.State { Conditions=[Won(darkPath,36),GoTo(33)] };
+        m[36]=new ESD.State {
+            EntryCommands=[new ESD.CommandCall(1,17,Number(7),Number(inquisitionText),Number(1),Number(0),Number(1))],
+            Conditions=[new ESD.Condition(34,Convert.FromHexString(dialogClosed))]
+        };
+        m[33]=new ESD.State {
+            EntryCommands=[new ESD.CommandCall(1,17,Number(7),Number(msg+79),Number(1),Number(0),Number(1))],
+            Conditions=[new ESD.Condition(34,Convert.FromHexString(dialogClosed))]
+        };
+        m[34]=new ESD.State { EntryCommands=[TalkFlag(balconyOpen)],Conditions=[GoTo(24)] };
+    }
     static void Vendors()
     {
         RemoveEmptyGraceChoice();
@@ -149,6 +171,7 @@ partial class Program
         VictoryDialogue(source);
         StrangerDialogue(archive,source);
         RuneDialogue(archive);
+        PriestDialogue(archive);
         for (int j = -1; j < guardSlot; j++)
         {
             int tid = 690001110 + j * 1000000;
@@ -157,8 +180,7 @@ partial class Program
             var machine = e.StateGroups[2147483644];
             if (j + 1 == guardSlot)
             {
-                // Native talk setup, one repeatable line, then close without a menu.
-                machine[8].Conditions = [new ESD.Condition(30, [0x41, 0xA1])];
+                GuardDialogue(e);
                 machine.Add(30, new ESD.State {
                     EntryCommands = [new ESD.CommandCall(1, 17, Number(7), Number(msg + 78), Number(1), Number(0), Number(1))],
                     Conditions = [new ESD.Condition(24, Convert.FromHexString(dialogClosed))]
@@ -223,7 +245,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.37";
+    const string titleVersion = "Great Battle 0.38";
     static IEnumerable<(int key,string name)> BossNames(bool ru)
     {
         // Use the same wave keys as the solo and party health bars on both paths.
@@ -274,6 +296,9 @@ partial class Program
                     Add(shadowShard,ShadowText(id,ru));
                     for(int t=1;t<=lastStage;t++) Add(FireItem(t),FireText(id,t,ru));
                 }
+                HallText(id,ru,Add);
+                InquisitionText(id,ru,Add);
+                PriestText(id,ru,Add);
                 if(id==11) Add(dullBlade,Text("dullBlade",ru));
                 if(id==21) Add(dullBlade,Text("dullInfo",ru));
                 if(id==25) Add(dullBlade,Text("dullLore",ru));
@@ -322,6 +347,7 @@ partial class Program
                     for(int t=1;t<stageCount;t++)
                         Add(msg+80+t,ArenaChoice(ashPath[t],t,ru));
                     Add(msg + 78, Text("guardWarning",ru));
+                    Add(msg + 79, Text("guardFarewell",ru));
                     Add(msg + 40, Text("buy",ru));
                     Add(msg + 8, Text("highest",ru));
                 }
@@ -373,7 +399,7 @@ partial class Program
             if (file == "menu")
             {
                 string ReadText(int fileId,int key) => FMG.Read(check.Files.Single(x=>x.ID==fileId).Bytes).Entries.Single(x=>x.ID==key).Text;
-                Check(ReadText(32,msg+49)==Text("guard",ru) && ReadText(33,msg+78)==Text("guardWarning",ru),"Guard localization "+path);
+                Check(ReadText(32,msg+49)==Text("guard",ru) && ReadText(33,msg+78)==Text("guardWarning",ru) && ReadText(33,msg+79)==Text("guardFarewell",ru),"Guard localization "+path);
                 Check(ReadText(32,strangerName)==Text("stranger",ru) && ReadText(33,strangerGreeting)==Text("strangerGreeting",ru),"Stranger localization "+path);
                 var lines = FMG.Read(check.Files.Single(x => x.ID == 200).Bytes).Entries;
                 Check(lines.Count(x => (x.ID is 401001 or 401002) && x.Text.StartsWith(titleVersion)) == 2, "Title version " + path);
@@ -389,7 +415,7 @@ partial class Program
                         $"Boss name {key} in {path}");
             }
             int count = check.Files.Where(x => x.ID == 18 || x.ID == 32 || x.ID == 33 || x.ID == 34).Sum(x => FMG.Read(x.Bytes).Entries.Count(e => e.ID >= msg && e.ID < msg + 660));
-            if (count != (file == "menu" ? 283 + heraldLines.Length + 12 + victoryLines.Length + lastStage * 16 : 2 + Battles().Count() * 3))
+            if (count != (file == "menu" ? 284 + heraldLines.Length + 12 + victoryLines.Length + lastStage * 16 : 2 + Battles().Count() * 3))
                 throw new Exception("Locale " + path + " " + count);
             WriteLine($"OK {path} {count}");
         }

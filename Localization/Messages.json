@@ -107,6 +107,30 @@
     "ru": "Страж балкона",
     "en": "Balcony Guard"
   },
+  "twistedHerald": {
+    "ru": "Искажённый Глашатай",
+    "en": "Twisted Herald"
+  },
+  "twistedCry": {
+    "ru": "Я поддался искушению, я больше не властен над своим телом.\nОн управляет мной, беги!",
+    "en": "I yielded to temptation. My body is no longer my own.\nHe controls me. Run!"
+  },
+  "darkSoul": {
+    "ru": "Тёмная душа",
+    "en": "Dark Soul"
+  },
+  "darkSoulInfo": {
+    "ru": "Душа павшего",
+    "en": "Soul of a fallen warrior"
+  },
+  "darkSoulLore": {
+    "ru": "Душа павшего, слитая с частичкой древнейшего тёмного бога.",
+    "en": "The soul of a fallen warrior fused with a fragment of the most ancient dark god."
+  },
+  "guardFarewell": {
+    "ru": "Ну я тебя предупреждала",
+    "en": "Well, I warned you."
+  },
   "guardWarning": {
     "ru": "Ты пока не готов к этому павший",
     "en": "You are not ready for this yet, fallen one."
@@ -176,8 +200,8 @@
     "en": "Striking a foe with this blade costs the wielder their humanity."
   },
   "doomedLore": {
-    "ru": "Клинок павшего, который первым попытался покинуть Крепость Круглого стола.\n\nЕго тело давно обратилось в прах, но отчаяние навеки пропитало сталь.\n\nПервый удар по врагу лишает владельца человечности.",
-    "en": "Blade of the first fallen warrior to try to escape Roundtable Hold.\n\nHis body has long since turned to dust, yet his despair lingers in the steel.\n\nThe first blow struck against a foe costs the wielder their humanity."
+    "ru": "Клинок павшего, который первым попытался покинуть Крепость Круглого стола.\n\nЕго тело давно обратилось в прах, но отчаяние навеки пропитало сталь.\n\nСталь этого древнего оружия пропитана энергией Древнейшего тёмного бога, в войне с которым пали сотни светлых богов и десятки империй. Холодный металл искажает всё, к чему прикоснётся.\n\nПервый удар по врагу лишает владельца человечности.",
+    "en": "Blade of the first fallen warrior to try to escape Roundtable Hold.\n\nHis body has long since turned to dust, yet his despair lingers in the steel.\n\nThe steel of this ancient weapon is steeped in the power of the most ancient dark god. Hundreds of gods of light and dozens of empires fell in the war against him. The cold metal twists all it touches.\n\nThe first blow struck against a foe costs the wielder their humanity."
   },
   "heraldBoss": {
     "ru": "Глашатай",

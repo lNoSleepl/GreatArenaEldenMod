@@ -249,6 +249,11 @@ partial class Program
             Wait(0.25f);
             WarpPath(t);
         }
+        var hall=MSBE.Read(party+mapPath(hub));
+        PlacePriest(hall);
+        hall.Write(party+mapPath(hub));
+        PriestHub(s);
+        PriestRewards(s,false);
         s.Write(party + evPath(hub));
     }
     static void CoopArena(int t,Arena d)
@@ -397,6 +402,13 @@ partial class Program
         if(t==0) SpiritFight(s,d,true,false);
         if(d==Lake) DuelFights(s,true,false);
         ShadowOwner(s,d.Base+2492);
+        if(t>0)
+        {
+            var map=MSBE.Read(party+mapPath(d.Map));
+            BearerMap(map,d,MSBE.Read(party+mapPath(stages[0].Map)));
+            map.Write(party+mapPath(d.Map));
+            BearerWaves(s,d);
+        }
         s.Write(party + evPath(d.Map));
     }
     static void BuildCoop()
@@ -428,7 +440,13 @@ partial class Program
         Check(File.ReadAllBytes(target + talkPath).SequenceEqual(File.ReadAllBytes(party + talkPath)), "Party level-up dialogue");
         var awards = s.Events.Single(e => e.ID == settleRun).Instructions;
         Check(awards[0].Bank == 1003 && awards[0].ID == 6 && awards[0].ArgData[1] == 1, "Host payout guard");
-        Check(!awards.Any(i => i.Bank == 2003 && i.ID == 4) && awards.Count(i => i.Bank == 2003 && i.ID == 36) == Built(hub).Events.Single(e => e.ID == settleRun).Instructions.Count(i => i.Bank == 2003 && i.ID == 4), "Party rewards");
+        CheckPriest(party,false);
+        CheckPurification(s,archive);
+        var ordinary=Built(hub).Events.Single(e=>e.ID==settleRun).Instructions.Where(i=>i.Bank==2003 && i.ID==4).Select(i=>Int(i.ArgData));
+        var sharedAwards=awards.Where(i=>i.Bank==2003 && i.ID==36).Select(i=>Int(i.ArgData)).ToList();
+        Check(!awards.Any(i=>i.Bank==2003 && i.ID==4) &&
+            sharedAwards.Where(id=>id<ShadeLot(1,1,0)||id>ShadeLot(7,15,0)).SequenceEqual(ordinary) &&
+            sharedAwards.Count==ordinary.Count()+7*15,"Party rewards");
         var lobby = s.Events.Single(e => e.ID == launchArena).Instructions;
         foreach (var (t,d) in Battles())
         {
@@ -438,10 +456,12 @@ partial class Program
             Check(!s.Events.Single(e => e.ID == d.Base + ArenaOffset.Battle).Instructions.Any(i => i.Bank == 1003 && i.ID == 2 && Int(i.ArgData, 4) == death), "Spectator stall");
             var map = MSBE.Read(party + mapPath(d.Map));
             CheckArrival(s,map,t,d,false);
+            if(t>0) CheckBearer(s,map,d);
             for (int w = 1; w <= 15; w++)
             {
                 var moves = s.Events.Single(e => e.ID == d.Base + ArenaOffset.Position + w);
                 CheckPartyWave(s, map, moves, d, w);
+                if(t>0 && w is 1 or 5 or 14) CheckPartyWave(s,map,moves,d,w,darkWaves:true);
             }
         }
         WriteLine($"Simulated {partyChecks} co-op encounters with host and guest.");

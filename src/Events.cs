@@ -74,11 +74,26 @@ partial class Program
         if (back.Parts.Enemies.Count != a.Parts.Enemies.Count || !back.Parts.Enemies.Select(x => (x.EntityID, x.ModelName, x.NPCParamID, x.Position, x.CollisionPartName)).SequenceEqual(a.Parts.Enemies.Select(x => (x.EntityID, x.ModelName, x.NPCParamID, x.Position, x.CollisionPartName))))
             throw new Exception("Map " + m);
     }
+    static int balconyOpen => FlagRegistry.Start("story.balcony");
+    const int balconyExit = 11102626;
+    static void BalconyExit(EMEVD script)
+    {
+        New(script, balconyExit, restartOnRest: true);
+        LocalEvent();
+        Goto(0, balconyOpen);
+        IfFlag(balconyOpen);
+        Save();
+        Label(0);
+        Enable(balconyGuard, 0);
+        I(2004, 29, balconyGuard, B(1));
+        I(2005, 3, balconyBarrier, B(0));
+    }
     static void SecureBalcony(MSBE map, EMEVD script)
     {
         // Keep the native invasion barrier in its doorway. Also recover players
         // who loaded beyond it or downstairs in a save made before this patch.
         HideBlade(map,script);
+        BalconyExit(script);
         var gate = map.Parts.Assets.Single(a => a.EntityID == balconyBarrier);
         // Vanilla only loads this asset in the invasion layer (0x04).
         gate.MapStudioLayer = map.Parts.Assets.Single(a => a.EntityID == graceAsset).MapStudioLayer;
@@ -93,9 +108,11 @@ partial class Program
             area.Shape = new MSB.Shape.Box { Width = width, Depth = depth, Height = 8f };
             map.Regions.Others.Add(area);
 
+            if(id==lowerHall) return; // Landing trigger only. Leaving the hall requires the sign.
             New(script, eventId, restartOnRest: true);
             LocalEvent();
             I(3, 2, (sbyte)0, B(1), 10000, id, 1);
+            if (id == balconyLanding) EndIf(balconyOpen);
             // Same in-map warp as native event 11100690. The guard is always
             // on the table floor, including after the Herald leaves the hub.
             I(2004, 42, 10000, B(1), tableSpawn, -1, balconyGuard);
@@ -199,6 +216,7 @@ partial class Program
         Flag(trialWon,0);
         ShowGuides();
         RuneEntry();
+        I(1003, 1, B(4), B(1), B(0), balconyOpen);
         I(2005, 3, balconyBarrier, B(1));
         I(2004, 29, balconyGuard, B(0));
         Enable(balconyGuard, 1);
@@ -303,6 +321,9 @@ partial class Program
         SpiritBell(s);
         SpiritReset(s);
         FireHeart(s);
+        HallActors(a,WaveBrain(543850000));
+        InquisitionActors(a);
+        HallEvents(s);
         WriteMap(hub, a);
         WriteEvents(hub, s);
     }

@@ -8,7 +8,7 @@ partial class Program
     {
         var f = archive.Files.Single(x => Path.GetFileNameWithoutExtension(x.Name) == name);
         var p = PARAM.Read(f.Bytes);
-        var d = PARAMDEF.XmlDeserialize(sb + "PARAM/ER/Defs/" + (name == "SpEffectParam" ? "SpEffect" : name == "Magic" ? "MagicParam" : name.Split('_')[0]) + ".xml", true);
+        var d = PARAMDEF.XmlDeserialize(sb + "PARAM/ER/Defs/" + (name == "SpEffectParam" ? "SpEffect" : name == "SpEffectVfxParam" ? "SpEffectVfx" : name == "Magic" ? "MagicParam" : name.Split('_')[0]) + ".xml", true);
         p.ApplyParamdef(d.GetFilteredParamdefForRegulationVersion(ulong.Parse(archive.Version)));
         return p;
     }

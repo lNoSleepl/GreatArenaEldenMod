@@ -61,7 +61,7 @@ partial class Program
         {
             int r=v>>11, g=(v>>5)&63, b=v&31;
             int light=(r+g+b)/4;
-            return (ushort)(((r+light)*30/100<<11) | ((g+2*light)*24/100<<5) | ((b+light)*40/100));
+            return (ushort)(((r+light)*26/100<<11) | ((g+2*light)*21/100<<5) | ((b+light)*33/100));
         }
         int a=BinaryPrimitives.ReadUInt16LittleEndian(block);
         int b=BinaryPrimitives.ReadUInt16LittleEndian(block[2..]);
@@ -145,7 +145,7 @@ partial class Program
                 var pair=block[(bit/8)..];
                 int v=BinaryPrimitives.ReadUInt16LittleEndian(pair);
                 int original=(v>>shift)&mask;
-                int value=original*(channel==1?64:channel==2?52:89)/100;
+                int value=original*(channel==1?55:channel==2?45:74)/100;
                 BinaryPrimitives.WriteUInt16LittleEndian(pair,(ushort)((v&~(mask<<shift))|(value<<shift)));
             }
         }

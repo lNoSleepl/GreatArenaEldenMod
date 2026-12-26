@@ -62,6 +62,7 @@ partial class Program
         var lobby = n.Events.Single(e => e.ID == launchArena);
         Inspect(lobby);
         Inspect(n.Events.Single(e => e.ID == settleRun));
+        Inspect(n.Events.Single(e => e.ID == balconyExit));
         Inspect(n.Events.Single(e => e.ID == returnFromLanding));
         Inspect(n.Events.Single(e => e.ID == returnFromHall));
         Inspect(n.Events.Single(e => e.ID == enterHub));

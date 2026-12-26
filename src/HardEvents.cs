@@ -38,6 +38,7 @@ partial class Program
                 launch.Instructions.Insert(at++,new Inst(2003,66,new object[]{B(0),initialGuests+n,B(1)}));
             }
         }
+        if(online) HardHall(s);
         Prefix(launch,()=>{EndIf(retired);EndIf(wiped);});
         New(s,hardWatch);
         LocalEvent();
@@ -183,6 +184,7 @@ partial class Program
                 if(i.Bank==2003 && i.ID==4) i.ID=36;
                 if(i.Bank==2003 && (i.ID==66 && Int(i.ArgData,4)!=hubReady || i.ID==22)) Share(i);
             }
+        if(online) PriestRewards(s,true);
         s.Write(path);
     }
     static void WatchKills(EMEVD s,int start,bool online)

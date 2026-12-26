@@ -140,7 +140,7 @@ partial class Program
             Check(started==(before>=expected && after>=expected && mask==3),"Party loading race");
         }
     }
-    static void CheckPartyWave(EMEVD s, MSBE map, Event moves, Arena d, int w, int? forcedShadow=null)
+    static void CheckPartyWave(EMEVD s, MSBE map, Event moves, Arena d, int w, int? forcedShadow=null, bool darkWaves=false)
     {
         string where = d.Map + "/" + w;
         void Test(bool ok, string reason) => Check(ok, $"{where}: {reason}");
@@ -211,6 +211,9 @@ partial class Program
                 if(!guest && roll>=0) flags.Add(heraldSlain);
                 var red=new HashSet<int>();
                 var filled=new HashSet<int>();
+                var darkUnits=new HashSet<int>();
+                var darkHeals=new HashSet<int>();
+                if(darkWaves) flags.Add(shadeRun);
                 var hud=new Dictionary<int,int>();
                 var coords = new Dictionary<int,(int point,int phase)>();
                 var enabled = new HashSet<int>();
@@ -291,7 +294,11 @@ partial class Program
                             break;
                         case (2004,8):
                             if(Int(a,4)==redPower) Test(red.Add(Int(a)),"double red");
-                            if(Int(a,4)==redFill) Test(filled.Add(Int(a)),"double heal");
+                            if(Int(a,4)==shadePower) Test(darkUnits.Add(Int(a)),"duplicate dark effect");
+                            if(Int(a,4)==redFill){
+                                bool dark=k>0 && ins[k-1].Bank==2004 && ins[k-1].ID==8 && Int(ins[k-1].ArgData,4)==shadePower;
+                                Test((dark?darkHeals:filled).Add(Int(a)),"double heal");
+                            }
                             break;
                         case (2004, 28): Test(!guest && authority.Add(Int(a)), "guest authority"); break;
                         case (2004, 63): if(BitConverter.ToSingle(a,4)==600f) ranged.Add(Int(a)); break;
@@ -332,6 +339,7 @@ partial class Program
                 }
                 Test(enabled.SetEquals(monitored.Values),"Missing observer or duplicate slot");
                 Test(enabled.SetEquals(hud.Values) && red.SetEquals(filled) && red.IsSubsetOf(enabled),"shadow HUD");
+                Test(darkUnits.SetEquals(darkHeals) && (darkWaves?enabled.SetEquals(darkUnits):darkUnits.Count==0),"dark wave isolation");
                 Test(red.Count==(empowered?(w%5==0?BossCount(d,w):1):0),"shadow count");
                 if(guest) Test(red.SetEquals(boosted),"shadow sync"); else boosted.UnionWith(red);
                 if(empowered && w%5==0) Test(red.SetEquals(Selected(d,w,0).Take(BossCount(d,w))),"boosted escorts");

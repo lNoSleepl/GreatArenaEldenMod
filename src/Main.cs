@@ -54,6 +54,11 @@ partial class Program
         Sources();
         foreach (var (t,d) in Battles())
             BuildArena(t,d);
+        HallStats();
+        InquisitionStats();
+        PriestOutfit();
+        PriestGoods();
+        PurifiedWeapon();
         SaveReg();
         Verify();
         CheckHub();

@@ -13,6 +13,14 @@ partial class Program
             return Math.Abs(d.X)<=box.Width/2 && Math.Abs(d.Z)<=box.Depth/2 && d.Y>=0 && d.Y<=box.Height;
         }
         var entry = script.Events.Single(e => e.ID == enterHub).Instructions;
+        var skip=entry.Single(i=>i.Bank==1003 && i.ID==1 && Int(i.ArgData,4)==balconyOpen);
+        var exit=script.Events.Single(e=>e.ID==balconyExit).Instructions;
+        Check(skip.ArgData[0]==4 && skip.ArgData[1]==1 && Int(entry[entry.IndexOf(skip)+1].ArgData)==balconyBarrier &&
+            exit.Select(i=>(i.Bank,i.ID)).SequenceEqual(new[]{(2000,2),(1003,101),(3,0),(2000,5),(1014,0),(2004,5),(2004,29),(2005,3)}) &&
+            Int(exit[1].ArgData,4)==balconyOpen && Int(exit[2].ArgData,4)==balconyOpen &&
+            Int(exit[5].ArgData)==balconyGuard && exit[5].ArgData[4]==0 &&
+            Int(exit[6].ArgData)==balconyGuard && exit[6].ArgData[4]==1 &&
+            Int(exit[7].ArgData)==balconyBarrier && exit[7].ArgData[4]==0,"Balcony stays open on reload");
         var gate = map.Parts.Assets.Single(a => a.EntityID == balconyBarrier);
         var guard = map.Parts.Enemies.Single(n => n.EntityID == balconyGuard);
         var center = map.Parts.Assets.Single(a => a.EntityID == graceAsset).Position;
@@ -72,7 +80,20 @@ partial class Program
         {
             var index=map.Regions.Others.Single(r=>r.EntityID==area).RegionID;
             Check(map.Regions.GetEntries().Count(r=>r.RegionID==index)==1,"Duplicate recovery region");
-            var code=script.Events.Single(x=>x.ID==id).Instructions;
+            var code=script.Events.Single(x=>x.ID==id).Instructions.ToList();
+            if(id==returnFromHall)
+            {
+                Check(code.Any(x=>x.Bank==3 && x.ID==24 && Int(x.ArgData,4)==9290 && Int(x.ArgData,8)==hallSign)
+                    && !code.Any(x=>x.Bank==3 && x.ID==2),"Manual hall exit only");
+                continue;
+            }
+            if(id==returnFromLanding)
+            {
+                var stop=code[2];
+                Check(stop.Bank==1003 && stop.ID==2 && stop.ArgData[0]==0 && stop.ArgData[1]==1 &&
+                    Int(stop.ArgData,4)==balconyOpen,"Free balcony after farewell");
+                code.RemoveAt(2);
+            }
             Check(code.Select(i=>(i.Bank,i.ID)).SequenceEqual(new[]{(2000,2),(3,2),(2004,42),(1001,0),(1000,4)}) &&
                 code[0].ArgData[0]==0 && code[1].ArgData[1]==1 && Int(code[1].ArgData,4)==10000 && Int(code[1].ArgData,8)==area &&
                 Int(code[2].ArgData)==10000 && code[2].ArgData[4]==1 && Int(code[2].ArgData,8)==tableSpawn &&
@@ -82,7 +103,7 @@ partial class Program
             && !script.Events.SelectMany(e=>e.Instructions).Any(i=>i.Bank==2003 && i.ID is 66 or 69 &&
                 Int(i.ArgData,4)==yes && i.ArgData[8]==1),"Arena request outside dialogue");
         WriteLine("VERIFIED katana behind first one-key seal, before second fog.");
-        WriteLine("VERIFIED table-facing NPCs, guard, balcony barrier and local recovery on both floors.");
+        WriteLine("VERIFIED table-facing NPCs, guard, balcony barrier and manual hall exit.");
     }
     static void CheckAfterRest(EMEVD script, MSBE map)
     {
@@ -91,7 +112,7 @@ partial class Program
         var traveler=map.Parts.Enemies.Single(n=>n.EntityID==stranger);
         Check(keeper.Position==traveler.Position && keeper.Rotation==traveler.Rotation,"Shared stairs placement");
         EMEVD.Event EventAt(long id) => script.Events.Single(e=>e.ID==id);
-        foreach(int id in new[]{enterHub,launchArena,returnFromHall,returnFromLanding,settleRun})
+        foreach(int id in new[]{enterHub,launchArena,returnFromHall,returnFromLanding,balconyExit,settleRun})
         {
             Check(EventAt(id).RestBehavior==EMEVD.Event.RestBehaviorType.Restart, "Rest handler "+id);
             Check(EventAt(0).Instructions.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==id)==1, "Hub initialization "+id);
@@ -203,6 +224,36 @@ partial class Program
             Int(talk.StateGroups[2147483647][2].EntryCommands[0].Arguments[0],1)==strangerButton &&
             Convert.ToInt32(Table("ActionButtonParam",archive).Rows.Single(x=>x.ID==strangerButton)["textId"].Value)==strangerName,"Stranger greeting and courtyard");
     }
+    static void CheckGuardDialogue(ESD talk)
+    {
+        var m=talk.StateGroups[2147483644];
+        for(int memory=0;memory<=lastStage;memory++)
+        for(int ash=0;ash<=lastStage;ash++)
+        {
+            var flags=new HashSet<int>{Top(1)};
+            for(int t=1;t<=memory;t++)flags.Add(Access(t+1,false));
+            for(int t=1;t<=ash;t++)flags.Add(Access(t+1,true));
+            for(int visit=0;visit<2;visit++)
+            {
+                if(visit==1 && memory+ash==0)flags.Clear();
+                if(visit==1)flags.Add(darkPath);
+                int state=8;
+                for(int n=0;n<4 && state!=30 && state!=33 && state!=36;n++)
+                    state=(int)m[state].Conditions.First(c=>c.Evaluator.Length==2 ||
+                        flags.Contains(Int(c.Evaluator,2))).TargetState.Value;
+                bool ready=memory+ash>=2;
+                Check(state==(ready?(visit==1?36:33):30) && Int(m[state].EntryCommands.Single().Arguments[1],1)==
+                    (ready && visit==1?inquisitionText:msg+(ready?79:78)),
+                    "Balcony threshold");
+                var close=m[state].Conditions.Single();
+                Check(close.Evaluator.SequenceEqual(Convert.FromHexString(dialogClosed)) &&
+                    close.TargetState==(ready?34:24),"Guard waits for dialogue close");
+            }
+        }
+        var mark=m[34].EntryCommands.Single();
+        Check(mark.CommandID==11 && Int(mark.Arguments[0],1)==balconyOpen && Int(mark.Arguments[1],1)==1 &&
+            m[34].Conditions.Single().TargetState==24,"Guard farewell flag");
+    }
     static void CheckHub()
     {
         var s = Built(hub);
@@ -214,6 +265,7 @@ partial class Program
         Check(a.Regions.GetEntries().Any(r => r.EntityID == Int(n.ArgData) && r.GetType().Name == "SpawnPoint"), "No respawn");
         var es = BND4.Read(target + talkPath);
         var reg2 = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        CheckHall(s,a,reg2);
         CheckStranger(a,reg2,es);
         var rows = Table("NpcParam", reg2).Rows.ToDictionary(r => r.ID);
         var hidden = a.Parts.Enemies.Where(x => x.NPCParamID is >= 88100000 and < 88110000).ToList();
@@ -242,7 +294,8 @@ partial class Program
         var guard = a.Parts.Enemies.Single(x=>x.EntityID==balconyGuard);
         var talkGuard = ESD.Read(es.Files.Single(x=>x.Name.EndsWith("t"+guard.TalkID+".esd")).Bytes);
         var statesGuard = talkGuard.StateGroups[2147483644];
-        var warning = statesGuard[statesGuard[8].Conditions.Single().TargetState.Value];
+        CheckGuardDialogue(talkGuard);
+        var warning = statesGuard[30];
         var showWarning = warning.EntryCommands.Single();
         Check(statesGuard[0].Conditions.Single().TargetState==8 && showWarning.CommandID==17 &&
             Int(showWarning.Arguments[1],1)==msg+78 && warning.Conditions.Single().TargetState==24 &&
