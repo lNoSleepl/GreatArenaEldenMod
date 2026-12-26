@@ -102,6 +102,91 @@ partial class Program
         Flag(expectedGuests);
         ev.Instructions.Insert(start,new Inst(1003,5,new object[]{checked((byte)(ev.Instructions.Count-start)),(sbyte)1}));
     }
+    // Scene flags immediately after the last ShadowSide pair, before partyFlags.
+    // A stuck AllPlayersInArea check must not be replaced by a fixed start timer.
+    const int arrivalRequest=11102883,arrivalReply=arrivalRequest+1;
+    static void PartyConfirm(EMEVD s,Arena d)
+    {
+        New(s,d.Base+ArenaOffset.Confirm,false);
+        LocalEvent();
+        void Pending(){
+            EndIf(partyReady);
+            EndIf(arrivalCancelled);
+            EndIf(retreat);
+            EndIf(cleared);
+        }
+        void Inside(){
+            I(1003,202,B(1),B(1),10000,ArrivalZone(d),1);
+            Stop(1);
+        }
+        // Seamless may finish assigning the client role well after the warp.
+        // A former host must restart as a responder instead of ending this event.
+        void StillHost(){
+            Pending();
+            I(1003,6,B(1),(sbyte)1); // restart if now a client
+            EndIf(active+Tier(d),0,1);
+            EndIf(expectedGuests,0,1);
+            I(1003,5,B(1),(sbyte)2);
+            Stop(1);
+        }
+        Wait(.25f);
+        Pending();
+        ToGuest(0);
+        StillHost();
+        // Each retry starts with a low request interval so a guest can
+        // acknowledge once per round, even if two replies previously collided.
+        Net(arrivalRequest,0);
+        Wait(2f);
+        StillHost();
+        Inside();
+        I(2003,63,arrivalReply,arrivalReply+2,B(0));
+        Wait(.5f);
+        StillHost();
+        Net(arrivalRequest);
+        Wait(4f);
+        void VerifyReplies(){
+            StillHost();
+            Inside();
+            EndIf(arrivalReply,0,1);
+            for(int n=2;n<=3;n++){
+                SkipOff(expectedGuests+n-1,4);
+                EndIf(arrivalReply+n-1,0,1);
+                I(1003,9,B(1),B(3),B(n));
+                I(1000,3,B(1));
+                Stop(1);
+            }
+        }
+        VerifyReplies();
+        Wait(1f);
+        VerifyReplies();
+        Net(partyReady);
+        Stop();
+
+        Label(0);
+        EndIf(arrivalRequest,0,1);
+        // Spread responses; a collision loses one vote, never adds one.
+        I(1001,2,.15f,2.5f);
+        Pending();
+        EndIf(arrivalRequest,0,1);
+        I(1003,5,B(1),(sbyte)1);
+        Stop(1);
+        I(1003,202,B(1),B(1),10000,ArrivalZone(d),1);
+        Jump(4);
+        for(int i=0;i<3;i++)Goto(1+i,arrivalReply+i,0);
+        Jump(4);
+        for(int i=0;i<3;i++){
+            Label(1+i);
+            Net(arrivalReply+i);
+            Jump(4);
+        }
+        Label(4);
+        IfFlag(arrivalRequest,0,-1);
+        IfFlag(partyReady,1,-1);
+        IfFlag(arrivalCancelled,1,-1);
+        I(3,6,(sbyte)-1,(sbyte)0);
+        I(0,0,(sbyte)0,B(1),(sbyte)-1);
+        Stop(1);
+    }
     static void DispatchArrival(Event ctor,Arena d)
     {
         int at=ctor.Instructions.FindIndex(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+ArenaOffset.Arrival);
@@ -113,7 +198,7 @@ partial class Program
             new(1003,5,new object[]{B(3),(sbyte)1}), // guest -> group
             new(1003,1,new object[]{B(2),B(1),B(0),expectedGuests}), // host with guests -> group
             new(2003,66,new object[]{B(0),partyReady,B(1)}),
-            new(1000,3,new object[]{B(4)}), // solo skips the prompt and all three arrival events
+            new(1000,3,new object[]{B(5)}), // solo skips the prompt and all four arrival events
             new(2007,4,new object[]{msg+66})
         };
         foreach(var p in ctor.Parameters.Where(p=>p.InstructionIndex>=at)) p.InstructionIndex+=gate.Length;
@@ -126,6 +211,9 @@ partial class Program
         for(int j=0;j<3;j++)
             ctor.Instructions.Insert(at+j,new Inst(2000,0,new object[]{0,d.Base + ArenaOffset.Arrival+j,0}));
 
+        ctor.Instructions.Insert(at+3,new Inst(2000,0,new object[]{0,d.Base+ArenaOffset.Confirm,0}));
+        PartyConfirm(s,d);
+
         // Poll both client count and native all-player presence. Empty slots
         // during loading must not be mistaken for a solo run.
         New(s,d.Base + ArenaOffset.Arrival,false);
@@ -134,7 +222,9 @@ partial class Program
         Wait(0.25f);
         void RequireParty()
         {
+            HostOnly();
             EndIf(arrivalCancelled);
+            EndIf(partyReady);
             Flag(trace+7,0); // enough connected guests
             Flag(trace+8,0); // everyone inside the arrival zone
             for(int n=1;n<=3;n++)
@@ -163,6 +253,7 @@ partial class Program
         IfFlag(partyReady,1,-1);
         I(1,0,(sbyte)-1,Content.Online.ArrivalSeconds);
         I(0,0,(sbyte)0,B(1),(sbyte)-1);
+        HostOnly(); // a loading guest may also have started this timer
         EndIf(partyReady);
         EndIf(arrivalCancelled);
         EndIf(active+Tier(d),0);
@@ -431,6 +522,7 @@ partial class Program
         Check(File.ReadAllBytes(target + "regulation.bin").SequenceEqual(File.ReadAllBytes(party + "regulation.bin")), "Coop balance");
         var s = EMEVD.Read(party + evPath(hub));
         var archive=SFUtil.DecryptERRegulation(party+"regulation.bin");
+        CheckControls(archive);
         CheckShadowItems(archive);
         CheckRuneTrials(party,archive,true,false);
         CheckShadowOwner(s,shadowHoldEvent);

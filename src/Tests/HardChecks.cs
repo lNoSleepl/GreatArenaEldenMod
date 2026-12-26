@@ -56,6 +56,7 @@ partial class Program
             var archive=SFUtil.DecryptERRegulation(root+"regulation.bin");
             if(online) CheckPurification(h,archive);
             CheckRuneTrials(root,archive,online,true);
+            CheckControls(archive);
             CheckDeathFade(archive,true);
             CheckLevelCost(archive);
             CheckFireGoods(archive);

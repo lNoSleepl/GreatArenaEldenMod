@@ -1,5 +1,6 @@
 * text=auto
 /native/*.dll binary
+/native/*.ico binary
 Setup.sha256 text eol=lf
 *.cs text eol=lf
 *.cmd text eol=crlf

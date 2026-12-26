@@ -8,9 +8,9 @@ using Microsoft.Win32;
 
 internal static class NormalLauncher
 {
-    const string Profile = "GreatBattle.me3";
+    const string Profile = "profiles/GreatBattle.me3";
     const string Settings = @"SeamlessCoop\ersc_settings.ini";
-    const string Title = "Great Battle 0.38.1  |  Обычный режим";
+    const string Title = "Great Battle 0.38.2  |  Обычный режим";
 
     static void Require(bool ok, string message)
     {
@@ -21,7 +21,7 @@ internal static class NormalLauncher
     {
         BattleGuard.Verify();
         string profile = File.ReadAllText(Profile);
-        Require(profile.Contains("start_online = false") && profile.Contains("path = \"coop\"")
+        Require(profile.Contains("start_online = false") && profile.Contains("path = \"../coop\"")
             && profile.Contains("SeamlessCoop/ersc.dll") && File.Exists(@"coop\regulation.bin")
             && File.Exists(@"coop\event\m11_10_00_00.emevd.dcx"), "Проверьте установку обычного режима.");
         string config = File.ReadAllText(Settings);
@@ -54,6 +54,7 @@ internal static class NormalLauncher
         }
         Require(owner==id,"Проверьте владельца обычного сохранения.");
         BattleGuard.Snapshot(id,name,data,"session");
+        ClassicKeys.Upgrade(path,id);
     }
 
     static Process WaitForGame(Process loader)
@@ -71,7 +72,8 @@ internal static class NormalLauncher
 
     static void Launch()
     {
-        var info = new ProcessStartInfo(@"loader\bin\me3.exe", "launch -p " + Profile);
+        var info = new ProcessStartInfo(Path.GetFullPath(@"loader\bin\me3.exe"), "launch -p " + Path.GetFileName(Profile));
+        info.WorkingDirectory = Path.GetDirectoryName(Path.GetFullPath(Profile));
         info.UseShellExecute = false;
         info.CreateNoWindow = true;
         BattleGuard.Log("normal-exe-start");

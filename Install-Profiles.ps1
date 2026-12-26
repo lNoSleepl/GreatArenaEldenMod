@@ -1,5 +1,13 @@
 function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$SeamlessDir) {
     $ErrorActionPreference = 'Stop'
+    $icon = Join-Path $PSScriptRoot 'native\GreatBattle.ico'
+    if (!(Test-Path -LiteralPath $icon -PathType Leaf) -or (Get-BattleDigest $icon) -ne 'CCACBC40AD827148E65A7C5931FF4CEE757F074ECE7231088A3E1B463FC054A6') {
+        throw 'Missing or modified launcher icon. Extract the full Great Battle archive.'
+    }
+    $hardcoreIcon = Join-Path $PSScriptRoot 'native\Hardcore.ico'
+    if (!(Test-Path -LiteralPath $hardcoreIcon -PathType Leaf) -or (Get-BattleDigest $hardcoreIcon) -ne '89257960CAFC068E2301973B86BFD9DA64B606121B0BEADFC3463771FA5C6C3D') {
+        throw 'Missing or modified hardcore icon. Extract the full Great Battle archive.'
+    }
     $settings = Join-Path $OutDir 'SeamlessCoop\ersc_settings.ini'
     $password = [Guid]::NewGuid().ToString('N').Substring(0,20)
     if (Test-Path -LiteralPath $settings) {
@@ -31,10 +39,12 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
         $normalIni = $ini -replace '(?m)^mod_language_override[ \t]*=[ \t]*(?=\r?$)', 'mod_language_override = english'
     }
     [IO.File]::WriteAllText($settings,$normalIni,[Text.Encoding]::ASCII)
+    $profiles = Join-Path $OutDir 'profiles'
+    [void][IO.Directory]::CreateDirectory($profiles)
     foreach ($name in 'GreatBattle.me3','Hardcore.me3') {
         $source = Join-Path $PSScriptRoot "package\$name"
         $content = [IO.File]::ReadAllText($source) -replace '\r?\n', [Environment]::NewLine
-        [IO.File]::WriteAllText((Join-Path $OutDir $name),$content,[Text.Encoding]::ASCII)
+        [IO.File]::WriteAllText((Join-Path $profiles $name),$content,[Text.Encoding]::ASCII)
     }
     $hardCoop = Join-Path $OutDir 'HardcoreSeamless'
     [void][IO.Directory]::CreateDirectory($hardCoop)
@@ -49,9 +59,10 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     $stamp = Join-Path $PSScriptRoot 'src\DeathCode.cs'
     $guard = Join-Path $PSScriptRoot 'BattleGuard.cs'
     $manifest = Join-Path $PSScriptRoot 'work\battle.files'
+    $keys = Join-Path $PSScriptRoot 'src\Launcher\ClassicKeys.cs'
     $hud = Join-Path $PSScriptRoot 'src\Hud\WaveHud.cs'
     $files = @('CoopLog.dll','TitleBridge.dll','loader\bin\me3.exe','loader\bin\me3-launcher.exe','loader\bin\me3_mod_host.dll',
-        'GreatBattle.me3','Hardcore.me3')
+        'profiles\GreatBattle.me3','profiles\Hardcore.me3')
     foreach ($folder in 'SeamlessCoop','HardcoreSeamless') {
         $files += "$folder\ersc.dll","$folder\crashpad\crashpad_handler.exe"
     }
@@ -70,13 +81,13 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
             $kind = 'exe'
             $output = Join-Path $PSScriptRoot 'work\Hardcore-Test.exe'
         }
-        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" /platform:x64 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $hud $launcher $stamp $guard $timings (Join-Path $PSScriptRoot 'TitleWatch.cs')
+        & $csc /nologo /optimize+ /codepage:65001 "/define:$($mode.ToUpperInvariant())" "/target:$kind" "/out:$output" "/win32icon:$hardcoreIcon" /platform:x64 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $keys $hud $launcher $stamp $guard $timings (Join-Path $PSScriptRoot 'TitleWatch.cs')
         if ($LASTEXITCODE -ne 0) {throw "Hardcore launcher compilation failed: $mode"}
     }
     & $output
     if ($LASTEXITCODE -ne 0) {throw 'Hardcore synthetic save tests failed'}
     $normal = Join-Path $OutDir 'GreatBattle.exe'
-    & $csc /nologo /optimize+ /codepage:65001 /target:winexe "/out:$normal" /platform:x64 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $hud (Join-Path $PSScriptRoot 'src\Launcher\NormalLauncher.cs') $guard $timings
+    & $csc /nologo /optimize+ /codepage:65001 /target:winexe "/out:$normal" "/win32icon:$icon" /platform:x64 /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/resource:$manifest,battle.files" $keys $hud (Join-Path $PSScriptRoot 'src\Launcher\NormalLauncher.cs') $guard $timings
     if ($LASTEXITCODE -ne 0) {throw 'Normal launcher compilation failed'}
     $probe = Start-Process -FilePath $normal -ArgumentList 'check' -WindowStyle Hidden -Wait -PassThru
     if ($probe.ExitCode -ne 0) {throw 'Normal launcher verification failed'}
@@ -87,12 +98,25 @@ function Install-BattleProfiles([string]$OutDir, [string]$LoaderDir, [string]$Se
     if ($LASTEXITCODE -ne 0) {throw 'Post-install integrity verification failed'}
     $me3 = Join-Path $loader 'bin\me3.exe'
     foreach ($file in 'GreatBattle.me3','Hardcore.me3') {
-        & $me3 profile show -f (Join-Path $OutDir $file)
+        $profile = Join-Path $profiles $file
+        foreach ($line in [IO.File]::ReadAllLines($profile)) {
+            if ($line -match '^path = "([^"]+)"$' -and !(Test-Path -LiteralPath (Join-Path $profiles $Matches[1]))) {
+                throw "Missing mod file in $file. Check $line"
+            }
+        }
+        & $me3 profile show -f $profile
         if ($LASTEXITCODE -ne 0) {throw "Invalid profile: $file"}
     }
     # Retire only obsolete launch files, keeping backups outside the game folder.
     $archive = Join-Path $PSScriptRoot ("work\old-launchers-" + [Guid]::NewGuid().ToString("N"))
-    foreach ($name in 'Start-GreatBattle.cmd','Start-Coop.cmd','Hardcore-Solo.exe','Hardcore-Party.exe','Hardcore-Solo.me3','Hardcore-Party.me3','GreatBattle-Coop.me3') {
+    $obsolete = @('GreatBattle.me3','Hardcore.me3','Start-GreatBattle.cmd','Start-Coop.cmd',
+        'Hardcore-Solo.exe','Hardcore-Party.exe','Hardcore-Solo.me3','Hardcore-Party.me3','GreatBattle-Coop.me3',
+        'Prepare-Party.cmd','Prepare-Party2.cmd')
+    foreach ($test in 'GreatBattle-PartyFix','Hardcore-PartyFix','GreatBattle-PartyFix2','Hardcore-PartyFix2',
+                       'GreatBattle-Counter','Hardcore-Counter','GreatBattle-Native') {
+        $obsolete += "$test.me3","$test.exe"
+    }
+    foreach ($name in $obsolete) {
         $old = Join-Path $OutDir $name
         if (Test-Path -LiteralPath $old -PathType Leaf) {
             [void][IO.Directory]::CreateDirectory($archive)

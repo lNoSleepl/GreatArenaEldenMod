@@ -6,16 +6,16 @@ game = "eldenring"
 
 [[packages]]
 id = "great-battle-hc-party"
-path = "hardcore-coop"
+path = "../hardcore-coop"
 
 [[natives]]
-path = "HardcoreSeamless/ersc.dll"
+path = "../HardcoreSeamless/ersc.dll"
 optional = false
 
 [[natives]]
-path = "TitleBridge.dll"
+path = "../TitleBridge.dll"
 optional = false
 
 [[natives]]
-path = "CoopLog.dll"
+path = "../CoopLog.dll"
 optional = false

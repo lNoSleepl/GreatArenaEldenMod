@@ -15,7 +15,7 @@ partial class Program
         var points = Ring(d, t, places);
         var template = map.Regions.Others.Single(x => x.EntityID == Zone(d, 0));
         var arrival=(MSBE.Region.Other)template.DeepCopy();
-        if (d.AshTier>0) arrival.RegionID=map.Regions.GetEntries().Max(x=>x.RegionID)+1;
+        arrival.RegionID=map.Regions.GetEntries().Max(x=>x.RegionID)+1;
         arrival.Name="GB_PartyArrival";
         arrival.EntityID=(uint)ArrivalZone(d);
         arrival.Position=d.Start;

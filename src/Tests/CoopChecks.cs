@@ -42,10 +42,11 @@ partial class Program
     static void CheckArrival(EMEVD s,MSBE map,int t,Arena d,bool hardcore)
     {
         var area=map.Regions.Others.Single(x=>x.EntityID==ArrivalZone(d));
+        Check(map.Regions.GetEntries().Count(r=>r.RegionID==area.RegionID)==1,"Unique arrival region "+d.Id);
         Check(area.Position==d.Start && area.Shape is MSB.Shape.Sphere sphere && sphere.Radius>=40f,"Arrival area");
         var ctor=s.Events.Single(x=>x.ID==0).Instructions;
         List<EMEVD.Instruction> Code(int offset)=>s.Events.Single(x=>x.ID==d.Base+offset).Instructions;
-        foreach(int n in new[]{ArenaOffset.Arrival,ArenaOffset.Timeout,ArenaOffset.Cancel,ArenaOffset.Trace})
+        foreach(int n in new[]{ArenaOffset.Arrival,ArenaOffset.Timeout,ArenaOffset.Cancel,ArenaOffset.Trace,ArenaOffset.Confirm})
         {
             Check(ctor.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+n)==1,"Arrival initializer");
             foreach(var i in Code(n))
@@ -80,7 +81,7 @@ partial class Program
             int prompts=0;
             var calls=new List<int>();
             int k=first-5;
-            for(;k<first+3;k++){
+            for(;k<first+4;k++){
                 var i=ctor[k];var a=i.ArgData;
                 Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var sizes) && sizes.Contains(a.Length),"Arrival dispatch layout");
                 if(i.Bank==1003 && i.ID==5 && a[1]==1 && guest) k+=a[0];
@@ -90,9 +91,10 @@ partial class Program
                 if(i.Bank==2007 && i.ID==4 && Int(a)==msg+66) prompts++;
                 if(i.Bank==2000 && i.ID==0) calls.Add(Int(a,4));
             }
-            Check(k==first+3 && soloReady==!group && prompts==(group?1:0) &&
-                calls.SequenceEqual(Enumerable.Range(d.Base+ArenaOffset.Arrival,group?3:0)),"Solo/party arrival routing");
+            Check(k==first+4 && soloReady==!group && prompts==(group?1:0) &&
+                calls.SequenceEqual(group?Enumerable.Range(d.Base+ArenaOffset.Arrival,3).Append(d.Base+ArenaOffset.Confirm):Array.Empty<int>()),"Solo/party arrival routing");
         }
+        CheckConfirmation(Code(ArenaOffset.Confirm),d);
         int gate=fight.FindIndex(i=>Waits(i,partyReady));
         Check(gate>=0 && gate<fight.FindIndex(i=>i.Bank==2003 && i.ID==66 && Int(i.ArgData,4)==spawnSignal),"Early start");
         Check(Code(ArenaOffset.Watch).Any(i=>Waits(i,partyReady)),"Loss before party ready");
@@ -101,6 +103,14 @@ partial class Program
             && timer.Any(i=>Waits(i,partyReady)) && timer.Any(i=>Publishes(i,attempt,0))
             && timer.Any(i=>Publishes(i,arrivalCancelled,1)) && cancel.Any(i=>Waits(i,arrivalCancelled))
             && cancel.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==homePlayer),"Timeout must return without loss");
+        // A guest may have been treated as host when the map loaded.
+        bool HostGuard(EMEVD.Instruction i)=>i.Bank==1003 && i.ID==6 && i.ArgData[0]==0 && i.ArgData[1]==1;
+        int elapsed=timer.FindIndex(i=>i.Bank==0 && i.ID==0);
+        int cancelAt=timer.FindIndex(i=>Publishes(i,attempt,0));
+        Check(elapsed>=0 && cancelAt>elapsed && timer.Skip(elapsed+1).Take(cancelAt-elapsed-1).Any(HostGuard),
+            "Guest timer cannot cancel the party after a role change");
+        foreach(int wait in Enumerable.Range(0,poll.Count).Where(k=>poll[k].Bank==1001 && poll[k].ID==0))
+            Check(HostGuard(poll[wait+1]),"Recheck host after each arrival wait");
         Check(!timer.Concat(cancel).Any(i=>i.Bank==2003 && i.ID is 66 or 69 && Int(i.ArgData,4)!=attempt &&
             Int(i.ArgData,4)!=arrivalCancelled),"Timeout cannot publish defeat or rewards");
         foreach(int guard in new[]{partyReady,retreat,cleared})

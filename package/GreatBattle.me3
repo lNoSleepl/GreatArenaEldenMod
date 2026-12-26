@@ -6,12 +6,12 @@ game = "eldenring"
 
 [[packages]]
 id = "great-battle-coop"
-path = "coop"
+path = "../coop"
 
 [[natives]]
-path = "SeamlessCoop/ersc.dll"
+path = "../SeamlessCoop/ersc.dll"
 optional = false
 
 [[natives]]
-path = "CoopLog.dll"
+path = "../CoopLog.dll"
 optional = false

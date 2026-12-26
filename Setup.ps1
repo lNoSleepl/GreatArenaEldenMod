@@ -21,7 +21,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 function Install-BattleNativeModules([string]$source,[string]$destination) {
     $expected = @{
         'TitleBridge.dll' = '890E883903716BEFF7EF25BBFD885313202EDEB5893CEBDE71A52F08302A41D1'
-        'CoopLog.dll' = '17BBE54035F43E5A861F19CF75E8E6148910C9A6166814D1CC6D0C2C7F149F62'
+        'CoopLog.dll' = '75AD943494E2970B358281B47EC8E69F21C6A4D4A7B9F68CD7C794B460F9DB43'
     }
     foreach ($name in $expected.Keys) {
         $path = Join-Path $source $name

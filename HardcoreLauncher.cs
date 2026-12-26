@@ -11,8 +11,8 @@ using System.Windows.Forms;
 
 internal static partial class HardcoreLauncher
 {
-    const string FileName = "ER0000.gbh", Profile = "Hardcore.me3", Package = "hardcore-coop";
-    const string Title = "Great Battle 0.38.1  |  ХАРДКОР";
+    const string FileName = "ER0000.gbh", Profile = "profiles/Hardcore.me3", Package = "hardcore-coop";
+    const string Title = "Great Battle 0.38.2  |  ХАРДКОР";
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
     static int At(int index) { return 0x310 + index * (Slot + 16); }
     static void Require(bool ok, string reason) { if (!ok) throw new InvalidDataException(reason); }
@@ -118,7 +118,7 @@ internal static partial class HardcoreLauncher
     static void Prepare()
     {
         string profile=File.ReadAllText(Profile);
-        Require(profile.Contains("start_online = false") && profile.Contains("path = \""+Package+"\"") &&
+        Require(profile.Contains("start_online = false") && profile.Contains("path = \"../"+Package+"\"") &&
             File.Exists(Package+"/regulation.bin") && File.Exists(Package+"/event/m11_10_00_00.emevd.dcx"),"Переустановите мод через Setup.cmd.");
         const string cfg="HardcoreSeamless/ersc_settings.ini";
         string settings=File.ReadAllText(cfg);
@@ -192,10 +192,12 @@ internal static partial class HardcoreLauncher
             string appData=Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             string seen=Path.Combine(appData,"GreatBattle",account.ToString(),Package+".title-seen");
             string save=Path.Combine(appData,"EldenRing",account.ToString(),FileName);
+            ClassicKeys.Upgrade(save,account);
             bool first=!File.Exists(seen);
             DateTime beforeLaunch=File.GetLastWriteTimeUtc(save);
             SelectTitle(first);
-            var info=new ProcessStartInfo(@"loader\bin\me3.exe","launch -p "+Profile);
+            var info=new ProcessStartInfo(Path.GetFullPath(@"loader\bin\me3.exe"),"launch -p "+Path.GetFileName(Profile));
+            info.WorkingDirectory=Path.GetDirectoryName(Path.GetFullPath(Profile));
             var started=DateTime.UtcNow;
             info.UseShellExecute=false;
             info.CreateNoWindow=true;

@@ -54,6 +54,7 @@ partial class Program
     }
     static void Economy()
     {
+        ClassicControls();
         SetDeathFade(soloDeathFade);
         SetLevelCost();
         DisableBaseTutorials();

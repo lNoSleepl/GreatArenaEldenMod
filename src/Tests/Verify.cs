@@ -68,6 +68,7 @@ partial class Program
         Inspect(n.Events.Single(e => e.ID == enterHub));
         Inspect(Built(chapel).Events.Single(e => e.ID == 10012609));
         var param = SFUtil.DecryptERRegulation(target + "regulation.bin");
+        CheckControls(param);
         CheckDeathFade(param,false);
         CheckLevelCost(param);
         CheckFireGoods(param);

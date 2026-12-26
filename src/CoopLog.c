@@ -75,13 +75,13 @@ static void describe(const Flags *f,char *line,size_t cap,int *arena,int *wave) 
         "run=%s role=%s arena=%d wave=%d stage=%s active=%d expectedGuests=%d countOK=%u zoneOK=%u confirming=%u ready=%u "
         "players=%d variant=%d formation=%d reveal=%u spawned=%03X loaded=%03X combat=%03X "
         "bossPhase=%X complete=%u cleared=%d timeout=%u memory=%u shard=%u insured=%u "
-        "retreat=%u awardSent=%u return=%u lastStand=%u wiped=%u death=%u hubReady=%u rewardWave=%d finalClear=%u retired=%u path=%s courtTalk=%u courtReturn=%u",
+        "retreat=%u awardSent=%u return=%u lastStand=%u wiped=%u death=%u hubReady=%u rewardWave=%d finalClear=%u retired=%u path=%s courtTalk=%u courtReturn=%u arrivalRequest=%u arrivalReplies=%X",
         key,role,t,w,stage,selection(p,410,8,0),bit(s,630)?selection(p,592,3,1):-1,bit(s,637),bit(s,638),bit(s,639),bit(p,596),
         w?selection(s,900+4*i,4,0):0,w?selection(s,340+3*i,3,0):0,w?selection(s,200+9*i,9,0):0,
         w?bit(s,510+i):0,bits(s,540,12),bits(s,552,12),bits(s,564,12),
         bits(s,975,4),w?bit(s,960+i):0,selection(p,420,15,1),bit(p,595),bit(s,634),bit(s,635),
         bit(p,551),bit(p,550),bit(p,597),bit(s,636),bit(p,556),bit(p,552),bit(p,444),bit(s,428),selection(p,476,15,1),bit(p,455),bit(p,554),
-        t==1?"court":t<1?"none":bit(p,646)?"ash":"memory",bit(p,648),bit(p,649));
+        t==1?"court":t<1?"none":bit(p,646)?"ash":"memory",bit(p,648),bit(p,649),bit(s,883),bits(s,884,3));
 }
 // One atomic snapshot per sample. No graphics calls, window handles or pointers
 // cross the process boundary. Zero counts mean the launcher should hide the HUD.
@@ -241,9 +241,11 @@ int main(void){
     set(data.persistent,610);set(data.persistent,619);set(data.persistent,628);set(data.persistent,637);
     int markers[]={630,631,633,640,690,735,900,340,200,540,541,552,564};
     for(int j=0;j<13;j++)set(data.scene,markers[j]);
+    set(data.scene,883);set(data.scene,884);set(data.scene,885);
     if(!block((uintptr_t)manager,11100,flags.persistent)||!block((uintptr_t)manager,11102,flags.scene))return 1;
     char state[800];int t,w;
     describe(&flags,state,sizeof state,&t,&w);
+    if(!strstr(state,"arrivalRequest=1 arrivalReplies=3"))return 16;
     if(!strstr(state,"run=0123 role=host arena=1 wave=1 stage=ai_sent") ||
        !strstr(state,"spawned=003 loaded=001 combat=001"))return 2;
     HANDLE file=new_log();
