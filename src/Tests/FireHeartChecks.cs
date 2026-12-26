@@ -62,8 +62,10 @@ partial class Program
                     case (1000,1):if(cond[a[2]]==(a[1]==1))j+=a[0];break;
                     case (1003,1):
                         int flag=Int(a,4);
-                        Check(flag>=Access(2,true)&&flag<=Access(8,true),"Ash gate");
-                        if(flag>Access(level+1,true))j+=a[0];
+                        bool local=s.Events.Any(x=>x.ID==personalSettlement);
+                        int first=local?PersonalClear(1,true):Access(2,true);
+                        Check(flag>=first&&flag<first+lastStage,"Ash gate");
+                        if(flag>=first+level)j+=a[0];
                         break;
                     case (2003,4):
                         Check(Int(a)==FireLot(expected)&&d==null,"Fire Heart award");

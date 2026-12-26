@@ -64,9 +64,14 @@ partial class Program
         int id=FireEvent(arena);
         Prefix(s.Events.Single(x=>x.ID==0),()=>Init(id));
         New(s,id,false,restartOnRest:true);
+        FireEffect(arena,false);
+    }
+    static void FireEffect(Arena arena,bool personal)
+    {
         LocalEvent();
         bool hold=arena==null;
-        if(hold)
+        if(personal) IfFlag(personalReady);
+        else if(hold)
         {
             Wait(1f);
             I(1003,5,B(1),(sbyte)1);
@@ -78,7 +83,7 @@ partial class Program
         {
             I(3,16,(sbyte)t,B(3),FireItem(t),B(1));
             I(1000,101,B(t),B(1),(sbyte)t);
-            if(hold)WhenSet(Access(t+1,true),()=>{
+            if(hold)WhenSet(personal?PersonalClear(t,true):Access(t+1,true),()=>{
                 Give(FireLot(t));
                 I(3,16,(sbyte)0,B(3),FireItem(t),B(1));
                 Jump(t);

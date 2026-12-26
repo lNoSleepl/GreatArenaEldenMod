@@ -186,6 +186,15 @@ partial class Program
         if(f.Phantom) WhenSet(RedWave(w),SelectedFighter);
         else SelectedFighter();
     }
+    static void WavePlacementDelay(int w)
+    {
+        // Let the short warp settle before enabling AI. Keep the old delay
+        // for solo play, boss waves and their reinforcements.
+        if(w%5==0) { I(1001,1,3); return; }
+        SkipOff(PartyFlag(w),1);
+        I(1001,1,2);
+        I(1001,1,1);
+    }
     static void SpawnTeam(Arena d, int w, Fighter[] team, int phase)
     {
         for (int j = 0; j < team.Length; j++)
@@ -214,7 +223,7 @@ partial class Program
                 }
             });
         }
-        I(1001, 1, 3);
+        WavePlacementDelay(w);
         foreach (var f in team.Where(x => x.Phase == phase))
             ForFighter(w, f, () =>
             {

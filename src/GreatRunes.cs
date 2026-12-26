@@ -249,8 +249,8 @@ partial class Program
             if(!online) Alive();
             EndIf(death);
             if(hard){EndIf(retreat);EndIf(wiped);EndIf(retired);}
-            if(champions[i].Good!=0)
-                I(2003,online?36:4,duelLot+10*i);
+            if(!online && champions[i].Good!=0)
+                Give(duelLot+10*i);
             if(online){Net(duelWin);Label(0);IfFlag(duelWin);}
             else Flag(duelWin);
             Label(1);

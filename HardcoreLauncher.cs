@@ -12,7 +12,7 @@ using System.Windows.Forms;
 internal static partial class HardcoreLauncher
 {
     const string FileName = "ER0000.gbh", Profile = "profiles/Hardcore.me3", Package = "hardcore-coop";
-    const string Title = "Great Battle 0.38.2  |  ХАРДКОР";
+    const string Title = "Great Battle 0.38.3  |  ХАРДКОР";
     const int Size = 28967888, Slot = 0x280000, Meta = 0x19003B0, Active = Meta+0x1954, Summary = Active+10;
     static int At(int index) { return 0x310 + index * (Slot + 16); }
     static void Require(bool ok, string reason) { if (!ok) throw new InvalidDataException(reason); }

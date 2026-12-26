@@ -14,7 +14,7 @@ internal static class FlagRegistry
     // Reserved gaps within the existing persistent flag bank. No reuse of released IDs.
     static readonly (int First,int Last)[] Free = [
         (11100491,11100499), (11100510,11100519), (11100534,11100539),
-        (11100548,11100549), (11100567,11100569), (11100670,11100679), (11100928,11100949), (11100951,11100954), (11100960,11100978)
+        (11100548,11100549), (11100558,11100559), (11100567,11100569), (11100579,11100579), (11100670,11100679), (11100681,11100689), (11100716,11100719), (11100771,11100779), (11100928,11100949), (11100951,11100954), (11100960,11100978)
     ];
     internal static int Start(string key) => Legacy.TryGetValue(key,out var b) ? b.Start : Extensions[key].Start;
     internal static IEnumerable<int> Additional => Extensions.Values.SelectMany(b=>Enumerable.Range(b.Start,b.Count));

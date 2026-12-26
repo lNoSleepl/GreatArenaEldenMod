@@ -102,8 +102,12 @@ partial class Program
         EndIf(death);
         if(hard) EndIf(retreat);
         I(2003,11,(sbyte)0,spiritActor,(short)0,spiritName);
-        SkipOff(heraldSlain,1);
-        Flag(spiritDefeated);
+        // Online rewards are recorded by the local Court observer.
+        if(!online)
+        {
+            SkipOff(heraldSlain,1);
+            Flag(spiritDefeated);
+        }
         if(online){Net(active,0);Net(finalClear);}
         else {Flag(active,0);Flag(finalClear);}
         Save();

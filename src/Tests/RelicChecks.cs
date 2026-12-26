@@ -34,7 +34,7 @@ partial class Program
             Check(V(lot,"lotItemId01")==r.Item && V(lot,"lotItemCategory01")== (r.Charm?4:3)
                 && V(lot,"lotItemNum01")==1 && V(lot,"lotItemBasePoint01")==1000
                 && lots.Values.Single(x=>V(x,"getItemFlagId")==r.Claim).ID==id && !lots.ContainsKey(id+1),"Unique trophy "+id);
-            Check(settlement.Instructions.Count(i=>i.Bank==2003 && i.ID==(online?36:4) && Int(i.ArgData)==id)==1,"Trophy recipients "+id);
+            Check(settlement.Instructions.Count(i=>i.Bank==2003 && i.ID==4 && Int(i.ArgData)==id)==1,"Trophy recipients "+id);
         }
         void Stat(int id,string field,float expected)=>Check(Math.Abs(Convert.ToSingle(effects[id][field].Value)-expected)<0.0001f,"Trophy "+id+" "+field);
         // Run both routes in both orders, with a returning character and a
@@ -48,8 +48,20 @@ partial class Program
             {
                 var flags=new HashSet<int>(returning){attempt,firstTier+t,lastTier+t,lastWave+14,60000,singleArena,finalClear};
                 if(ash) flags.Add(ashRun);
+                if(online)
+                {
+                    StoryReturn(flags,(ash?ashPath:stages)[t]);
+                    int expected=ash?11100490+t:11100570+t;
+                    if(returning.Contains(expected))
+                    {
+                        Check(!Collect(settlement,flags).Contains(TrophyLot(t,ash)),"Repeated personal relic");
+                        flags.Remove(expected);
+                        StoryReturn(flags,(ash?ashPath:stages)[t]);
+                    }
+                }
                 int lotId=Collect(settlement,flags).Single(id=>id>=8989100 && id<=8989240);
                 int claim=V(lots[lotId],"getItemFlagId");
+                if(online)flags.Add(claim); // The item lot records its native claim.
                 Check(claim==(ash?11100490+t:11100570+t) && returning.IsSubsetOf(flags),"Wrong trophy route or save reset");
                 returning.Add(claim);
                 fresh.Add(claim);

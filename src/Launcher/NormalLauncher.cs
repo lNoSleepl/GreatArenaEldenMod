@@ -10,7 +10,7 @@ internal static class NormalLauncher
 {
     const string Profile = "profiles/GreatBattle.me3";
     const string Settings = @"SeamlessCoop\ersc_settings.ini";
-    const string Title = "Great Battle 0.38.2  |  Обычный режим";
+    const string Title = "Great Battle 0.38.3  |  Обычный режим";
 
     static void Require(bool ok, string message)
     {

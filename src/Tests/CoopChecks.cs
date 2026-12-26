@@ -46,7 +46,7 @@ partial class Program
         Check(area.Position==d.Start && area.Shape is MSB.Shape.Sphere sphere && sphere.Radius>=40f,"Arrival area");
         var ctor=s.Events.Single(x=>x.ID==0).Instructions;
         List<EMEVD.Instruction> Code(int offset)=>s.Events.Single(x=>x.ID==d.Base+offset).Instructions;
-        foreach(int n in new[]{ArenaOffset.Arrival,ArenaOffset.Timeout,ArenaOffset.Cancel,ArenaOffset.Trace,ArenaOffset.Confirm})
+        foreach(int n in new[]{ArenaOffset.Arrival,ArenaOffset.Timeout,ArenaOffset.Cancel,ArenaOffset.Trace,ArenaOffset.Confirm,ArenaOffset.WaveTicket})
         {
             Check(ctor.Count(i=>i.Bank==2000 && i.ID==0 && Int(i.ArgData,4)==d.Base+n)==1,"Arrival initializer");
             foreach(var i in Code(n))
@@ -64,7 +64,8 @@ partial class Program
         var observer=s.Events.Single(e=>e.ID==d.Base + ArenaOffset.Monitor);
         foreach(var i in observer.Instructions)
             Check(coopLengths.Value.TryGetValue((i.Bank,i.ID),out var lengths) && lengths.Contains(i.ArgData.Length),"Observer layout "+i.Bank+"/"+i.ID);
-        Check(observer.Parameters.Count==9 && observer.Instructions.Count(i=>i.Bank==4 && i.ID is 7 or 9)==2,"Trace observer");
+        Check(observer.Parameters.Count==10 && observer.Instructions.Count(i=>i.Bank==4 && i.ID is 7 or 9)==2,"Trace observer");
+        CheckPartyReplan(observer);
         var poll=Code(ArenaOffset.Arrival);
         var timer=Code(ArenaOffset.Timeout);
         var cancel=Code(ArenaOffset.Cancel);
@@ -148,6 +149,26 @@ partial class Program
                 if(Publishes(i,partyReady,1))started=true;
             }
             Check(started==(before>=expected && after>=expected && mask==3),"Party loading race");
+        }
+    }
+    static void CheckPartyReplan(Event observer)
+    {
+        var ops=observer.Instructions;
+        int combat=ops.FindIndex(i=>i.Bank==4 && i.ID==9 && i.ArgData[8]==3);
+        int at=ops.FindIndex(i=>i.Bank==1003 && i.ID==6);
+        int plan=ops.FindIndex(i=>i.Bank==2004 && i.ID==20);
+        Check(combat>0 && at>combat && plan>at && observer.Parameters.Any(p=>p.InstructionIndex==plan &&
+            p.TargetStartByte==0 && p.SourceStartByte==0 && p.ByteCount==4),"Combat replan binding");
+        foreach(int role in new[]{0,1,4})
+        for(int w=1;w<=15;w++)
+        {
+            int count=0;
+            foreach(var op in ops.Skip(at)){
+                if(op.Bank==1003 && op.ID==6 && op.ArgData[1]==role)break;
+                if(op.Bank==1003 && op.ID==2 && Int(op.ArgData,4)==spawnSignal+w-1)break;
+                if(op.Bank==2004 && op.ID==20)count++;
+            }
+            Check(count==(role==0 && w%5!=0?1:0),"Replan ordinary waves on the party host only");
         }
     }
     static void CheckPartyWave(EMEVD s, MSBE map, Event moves, Arena d, int w, int? forcedShadow=null, bool darkWaves=false)
@@ -234,6 +255,7 @@ partial class Program
                 var fixedRate = new HashSet<int>();
                 var authority = new HashSet<int>();
                 bool released=false;
+                int placementFrames=0;
                 var awake = new HashSet<int>();
                 var killed = new HashSet<int>();
                 bool ready = false, lethal = false, finished = false;
@@ -329,8 +351,16 @@ partial class Program
                             Test(enabled.Add(Int(a)), "duplicate spawn"); break;
                         case (2004, 41):
                             Test(enabled.Contains(Int(a)), "party transfer before activation");
+                            placementFrames=0;
                             coords.Add(Int(a), (Int(a,8),phase)); break;
-                        case (2004, 1): if (a[4] == 1) awake.Add(Int(a)); break;
+                        case (1001, 1): placementFrames+=Int(a); break;
+                        case (2004, 1):
+                            if(a[4]==1){
+                                Test(coords.ContainsKey(Int(a)) && placementFrames==(w%5!=0 && size>1?1:3),
+                                    "AI timing after placement");
+                                awake.Add(Int(a));
+                            }
+                            break;
                         case (2003, 11): if (a[0] == 1) boss = Int(a,4); break;
                         case (4, 2):
                             Test(!guest && Int(a,4) == boss && a[8] == 5, "boss HP gate");

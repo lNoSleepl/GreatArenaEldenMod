@@ -82,7 +82,7 @@ partial class Program
         for(int t=1;t<=lastStage;t++)
             WhenSet(shadeRun,()=>WhenSet(attempt,()=>WhenSet(lastTier+t,()=>{
                 for(int w=1;w<=15;w++) WhenSet(lastWave+w-1,()=>{
-                    void Award(int kind)=>I(2003,36,ShadeLot(t,w,kind));
+                    void Award(int kind)=>I(2003,kind==0?4:36,ShadeLot(t,w,kind));
                     if(hardcore && w<15)
                     {
                         SkipOff(retreat,4);
@@ -208,6 +208,11 @@ partial class Program
         int receipt=d.Base+2496;
         Prefix(ctor,()=>Init(receipt));
         New(s,receipt,false);
+        BearerReward(d);
+    }
+    static void BearerReward(Arena d)
+    {
+        int index=CarrierIndex(d);
         LocalEvent();
         EndIf(BearerClaim(index));
         IfFlag(shadeRun);
@@ -215,6 +220,9 @@ partial class Program
         IfFlag(complete+14);
         EndIf(retreat);
         EndIf(wiped);
+        EndIf(retired);
+        EndIf(arrivalCancelled);
+        RequireBearerPath(d);
         Give(soulLot);
         I(2004,8,10000,bearerPayout+index);
         Flag(BearerClaim(index));

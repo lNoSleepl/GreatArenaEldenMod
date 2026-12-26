@@ -161,7 +161,7 @@ partial class Program
         int endOfRun=body.FindIndex(i=>i.Bank==1014 && i.ID==18);
         Check(endOfRun>0,"Missing settlement cleanup");
         ev.Instructions.AddRange(body.Take(endOfRun));
-        foreach(var (t,arena) in Battles())
+        if(!online) foreach(var (t,arena) in Battles())
         {
             bool ash=arena.AshTier>0;
             int branch=t==0?0:1;
@@ -181,10 +181,14 @@ partial class Program
         if(online)
             foreach(var i in ev.Instructions)
             {
-                if(i.Bank==2003 && i.ID==4) i.ID=36;
+                if(i.Bank==2003 && i.ID==4 && !IsWaveBundle(Int(i.ArgData))) i.ID=36;
                 if(i.Bank==2003 && (i.ID==66 && Int(i.ArgData,4)!=hubReady || i.ID==22)) Share(i);
             }
-        if(online) PriestRewards(s,true);
+        if(online)
+        {
+            PersonalRewards(s,true);
+            PriestRewards(s,true);
+        }
         s.Write(path);
     }
     static void WatchKills(EMEVD s,int start,bool online)
@@ -401,6 +405,7 @@ partial class Program
         {
             I(2004,15,10000,B(1));
             Flag(trace+6);
+            Reset(personalTicket,personalTicket+3);
             // Keep the host on the arena until the guests start their warp.
             I(1003,5,B(1),(sbyte)1);
             Wait(2f);

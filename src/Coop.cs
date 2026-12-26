@@ -82,12 +82,22 @@ partial class Program
             Arg(4,8+4*n);
             Flag(0);
         }
+        // The initial replan can run before the actor has acquired a target.
+        // Retry once on the authority after backread and the combat transition.
+        HostOnly();
+        I(1003,6,B(0),(sbyte)4);
+        for(int w=5;w<=15;w+=5) EndIf(spawnSignal+w-1);
+        Arg(0,0);
+        I(2004,20,0);
         Stop();
     }
     static void SnapshotParty()
     {
         int start=ev.Instructions.Count;
         TraceKey();
+        Net(personalWin,0);
+        Net(waveReceipt,0);
+        Net(shadeReceipt,0);
         Net(arrivalCancelled,0);
         Net(partyReady,0);
         I(2003,63,revealWave,revealWave+14,B(0));
@@ -299,7 +309,7 @@ partial class Program
         Flag(trace+2);
         Stop();
         var settle = s.Events.Single(x => x.ID == settleRun);
-        // Only the host requests the bundle. The native award command includes clients.
+        // The host settles progress. Wave bundles are claimed locally on each peer.
         foreach (var i in settle.Instructions)
         {
             if (i.Bank == 2003 && i.ID == 4)
@@ -309,6 +319,8 @@ partial class Program
             if (i.Bank == 2003 && i.ID == 22)
                 Share(i);
         }
+        MoveStoryRewards(s,settle);
+        LocalWaveRewards(s,settle);
         Prefix(settle, () => { HostOnly(); PartyDelay(2f); });
         var lobby = s.Events.Single(x => x.ID == launchArena);
         foreach (var i in lobby.Instructions)
@@ -413,6 +425,7 @@ partial class Program
         }
         TraceActor(s,d);
         ArrivalEvents(s,d,zero);
+        RegisterWaveGuest(s,d,zero);
         var watcher = s.Events.Single(x => x.ID == d.Base + ArenaOffset.Watch);
         // A downed host can spectate. Seamless handles the party wipe and respawn.
         foreach (var i in watcher.Instructions)
@@ -535,15 +548,18 @@ partial class Program
         CheckPriest(party,false);
         CheckPurification(s,archive);
         var ordinary=Built(hub).Events.Single(e=>e.ID==settleRun).Instructions.Where(i=>i.Bank==2003 && i.ID==4).Select(i=>Int(i.ArgData));
-        var sharedAwards=awards.Where(i=>i.Bank==2003 && i.ID==36).Select(i=>Int(i.ArgData)).ToList();
-        Check(!awards.Any(i=>i.Bank==2003 && i.ID==4) &&
-            sharedAwards.Where(id=>id<ShadeLot(1,1,0)||id>ShadeLot(7,15,0)).SequenceEqual(ordinary) &&
-            sharedAwards.Count==ordinary.Count()+7*15,"Party rewards");
+        CheckGuestWaves(s,false);
+        CheckPersonalRewards(s,false);
+        ordinary=ordinary.Where(id=>!StoryLot(id));
+        var partyAwards=awards.Where(i=>i.Bank==2003 && i.ID is 4 or 36).Select(i=>Int(i.ArgData)).ToList();
+        Check(partyAwards.Where(id=>id<ShadeLot(1,1,0)||id>ShadeLot(7,15,0)).SequenceEqual(ordinary) &&
+            partyAwards.Count==ordinary.Count()+7*15,"Party rewards");
         var lobby = s.Events.Single(e => e.ID == launchArena).Instructions;
         foreach (var (t,d) in Battles())
         {
             s = EMEVD.Read(party + evPath(d.Map));
             CheckShadowOwner(s,d.Base+2492);
+            CheckStoryRun(s,d);
             Check(lobby.Count(i => i.Bank == 2003 && i.ID == 14 && Int(i.ArgData, 4) == d.Base + ArenaOffset.PlayerEntry) == 2, "Host and guest routes");
             Check(!s.Events.Single(e => e.ID == d.Base + ArenaOffset.Battle).Instructions.Any(i => i.Bank == 1003 && i.ID == 2 && Int(i.ArgData, 4) == death), "Spectator stall");
             var map = MSBE.Read(party + mapPath(d.Map));

@@ -39,21 +39,47 @@ partial class Program
         // Arena constructors stop before the vanilla tail on a live run.
         Prefix(s.Events.Single(x=>x.ID==0),()=>Init(eventId));
         New(s,eventId,false,restartOnRest:true);
-        ShadowPassive(eventId==shadowHoldEvent);
+        ShadowPassive(eventId);
     }
-    static void ShadowPassive(bool inHold)
+    static void ShadowPassive(int eventId)
     {
         LocalEvent();
+        if(eventId==stages[0].Base+2492)
+        {
+            // A client can lag behind the shared battle script. Listen for
+            // the host's kill while this player is in the Court encounter.
+            Goto(0,heraldSlain);
+            IfFlag(partyReady);
+            EndIf(active,0);
+            EndIf(arrivalCancelled);
+            EndIf(spiritRun);
+            EndIf(trialWon);
+            IfFlag(trialWon);
+            EndIf(spiritRun);
+            EndIf(death);
+            EndIf(retreat);
+            EndIf(wiped);
+            EndIf(retired);
+            EndIf(darkPath,0);
+            Goto(0,heraldSlain);
+            Flag(heraldSlain);
+            Flag(heraldRetry,0);
+            Flag(retryLinePending,0);
+            Save();
+            Label(0);
+        }
+        IfFlag(darkPath);
         IfFlag(heraldSlain);
-        if(inHold)
+        if(eventId==shadowHoldEvent)
         {
             // The host settles the run. Guests have no local hubReady signal.
             Wait(3.1f);
-            I(1003,5,B(1),(sbyte)1);
-            IfFlag(hubReady);
+            IfFlag(hubReady,1,-1);
+            I(3,6,(sbyte)-1,(sbyte)1);
+            I(0,0,(sbyte)0,B(1),(sbyte)-1);
             I(3,16,(sbyte)1,B(3),shadowShard,B(1));
             I(1000,1,B(1),B(1),(sbyte)1);
-            I(2003,36,shadowLot);
+            Give(shadowLot);
         }
         I(3,16,(sbyte)0,B(3),shadowShard,B(1));
         I(4,5,(sbyte)0,10000,shadowGift,B(0),(sbyte)0,1f);

@@ -50,6 +50,8 @@ partial class Program
             CheckAfterRest(h,MSBE.Read(root+mapPath(hub)));
             if(online) {
                 CheckPartyLoss(h.Events.Single(x=>x.ID==hardWatch));
+                CheckGuestWaves(h,true);
+                CheckPersonalRewards(h,true);
                 CheckPriest(root,true);
             }
             var settlement=h.Events.Single(x=>x.ID==settleRun);
@@ -64,11 +66,12 @@ partial class Program
             if(online) { CheckShadowItems(archive); CheckShadowOwner(h,shadowHoldEvent); }
             VerifyStory(root,archive);
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
-            CheckPhysick(settlement,lots);
+            var story=online?h.Events.Single(e=>e.ID==personalSettlement):settlement;
+            CheckPhysick(story,lots);
             var goods=Table("EquipParamGoods",archive);
             int V(PARAM.Row r,string field)=>Convert.ToInt32(r[field].Value);
             var armor=Table("EquipParamProtector",archive);
-            CheckRelics(archive,lots,settlement,online);
+            CheckRelics(archive,lots,story,online);
             var original=armor.Rows.Single(x=>x.ID==pumpkinBase);
             var helm=armor.Rows.Single(x=>x.ID==pumpkinHelm);
             var life=Table("SpEffectParam",archive).Rows.Single(x=>x.ID==pumpkinLife);
@@ -78,7 +81,7 @@ partial class Program
             Check(V(lots[pumpkinLot],"lotItemId01")==pumpkinHelm && V(lots[pumpkinLot],"lotItemCategory01")==3
                 && V(lots[pumpkinLot],"lotItemNum01")==1 && V(lots[pumpkinLot],"lotItemBasePoint01")==1000
                 && lots.Values.Single(x=>V(x,"getItemFlagId")==pumpkinClaim).ID==pumpkinLot,"Pumpkin lot");
-            Check(settlement.Instructions.Count(i=>i.Bank==2003 && i.ID==(online?36:4) && Int(i.ArgData)==pumpkinLot)==1,"Trophy recipients");
+            Check(story.Instructions.Count(i=>i.Bank==2003 && i.ID==4 && Int(i.ArgData)==pumpkinLot)==1,"Trophy recipients");
             var shop=Table("ShopLineupParam",archive).Rows.Single(x=>x.ID==shardShop);
             Check(V(shop,"equipId")==shard && V(shop,"value")==Content.Hard.ShardPrice && V(shop,"eventFlag_forRelease")==gear,"HC shop");
             foreach(bool paid in new[]{false,true})
@@ -124,7 +127,7 @@ partial class Program
                     if(t>0) CheckBearer(arena,arenaMap,d);
                 }
                 CheckRelicEvents(arena,d.Base);
-                if(online) CheckShadowOwner(arena,d.Base+2492);
+                if(online) {CheckShadowOwner(arena,d.Base+2492);CheckStoryRun(arena,d);}
                 var fight=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Battle);
                 if (!online && d.Id == "limgrave_colosseum")
                 {
@@ -171,14 +174,16 @@ partial class Program
                             Check(Collect(escape,run).Count==0 && Collect(settlement,run).Count==0 &&
                                 !run.Contains(exitAwarded) && !run.Contains(retreat),"Repeated exit payment");
                             var warp=arena.Events.Single(e=>e.ID==d.Base + ArenaOffset.Return).Instructions;
+                            Check(warp.Any(i=>i.Bank==2003 && i.ID==22 && Int(i.ArgData)==personalTicket &&
+                                Int(i.ArgData,4)==personalTicket+3),"No story settlement on retreat");
                             Check(warp[0].Bank==2000 && warp[0].ID==2 && warp[0].ArgData[0]==0 &&
                                 warp.Any(i=>i.Bank==3 && i.ID==0 && Int(i.ArgData,4)==exitAwarded) &&
                                 warp.Any(i=>i.Bank==2003 && i.ID==14 && Int(i.ArgData,4)==homePlayer),"Local party return");
                         }
                         foreach(int fatal in new[]{wiped,retired,death})
                             Check(Collect(settlement,new HashSet<int>(flags){fatal}).Count==0,"Loss reward");
-                        var expected=w==15?new[]{PartialLot(t,w),TrophyLot(t,d.AshTier>0)}:w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
-                        if(w==15)
+                        var expected=w==15?(online?new[]{PartialLot(t,w)}:new[]{PartialLot(t,w),TrophyLot(t,d.AshTier>0)}):w==0?Array.Empty<int>():new[]{ExitLot(t,w,paid)};
+                        if(w==15 && !online)
                             Check(Collect(settlement,new HashSet<int>(flags){seedEligible}).SequenceEqual(expected.Prepend(FirstRuneLot(t)).Prepend(extra)),"First clear seed and runes");
                         Check(Collect(settlement,flags).SequenceEqual(expected) && Collect(settlement,flags).Count==0 && !flags.Contains(retreat),"Exit payout");
                         if(w>0 && w<15)

@@ -132,6 +132,7 @@ partial class Program
         Flag(hasSoul,0);
         Flag(shadeRequest,0);
         EndIf(purifiedReceived);
+        EndIf(darkPath);
         Goto(3,forgePending);
         Goto(0,handover);
         I(3,16,(sbyte)0,B(3),darkSoul,B(1));

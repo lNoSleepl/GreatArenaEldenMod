@@ -95,6 +95,38 @@
     "start": 11100976,
     "count": 1
   },
+  "rewards.party": {
+    "start": 11100558,
+    "count": 2
+  },
+  "rewards.party.shade": {
+    "start": 11100579,
+    "count": 1
+  },
+  "rewards.personal.memory": {
+    "start": 11100681,
+    "count": 8
+  },
+  "rewards.personal.ready": {
+    "start": 11100689,
+    "count": 1
+  },
+  "rewards.personal.ticket": {
+    "start": 11100716,
+    "count": 4
+  },
+  "rewards.personal.ash": {
+    "start": 11100771,
+    "count": 7
+  },
+  "rewards.personal.migrated": {
+    "start": 11100778,
+    "count": 1
+  },
+  "rewards.personal.won": {
+    "start": 11100779,
+    "count": 1
+  },
   "story.second.seal": {
     "start": 11100567,
     "count": 1

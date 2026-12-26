@@ -44,11 +44,14 @@ partial class Program
             int killed=code.FindIndex(x=>x.Bank==4&&x.ID==0&&Int(x.ArgData,4)==DuelActor(i));
             Check(killed>0 && code.Any(x=>x.Bank==2003&&x.ID==14&&Int(x.ArgData,4)==homePlayer),"Duel end");
             var prizes=code.Where(x=>x.Bank==2003&&x.ID is 4 or 36).ToList();
-            Check(prizes.Count==(goods[i]==0?0:1),"Duel reward count");
+            Check(prizes.Count==(online||goods[i]==0?0:1),"Duel reward count");
+            if(online)prizes=lake.Events.Single(e=>e.ID==Lake.Base+ArenaOffset.StoryTicket).Instructions
+                .Where(x=>x.Bank==2003 && x.ID==4 && Int(x.ArgData)==duelLot+10*i).ToList();
+            Check(prizes.Count==(goods[i]==0?0:1),"Personal duel reward count");
             if(goods[i]!=0){
                 var prize=prizes.Single();
                 var row=lots[Int(prize.ArgData)];
-                Check(code.IndexOf(prize)>killed && prize.ID==(online?36:4) && V(row,"lotItemId01")==goods[i] &&
+                Check((online || code.IndexOf(prize)>killed) && prize.ID==4 && V(row,"lotItemId01")==goods[i] &&
                     V(row,"getItemFlagId")==runeClaims+claim++ && V(row,"lotItemNum01")==1,"Duel prize");
             }
             foreach(bool dark in new[]{false,true})
@@ -79,7 +82,7 @@ partial class Program
                 for(int k=0;k<8;k++){
                     var test=new HashSet<int>(flags);
                     var awards=Collect(lake.Events.Single(e=>e.ID==DuelEvent(k)),test);
-                    Check(test.Contains(duelWin)==(k==i) && awards.Count==(k==i&&goods[i]!=0?1:0) &&
+                    Check(test.Contains(duelWin)==(k==i) && awards.Count==(!online&&k==i&&goods[i]!=0?1:0) &&
                         !test.Contains(finalClear)&&!test.Contains(lastWave+14),"Duel isolation");
                 }
                 foreach(int loss in hard?new[]{death,retreat,wiped,retired}:new[]{death})
