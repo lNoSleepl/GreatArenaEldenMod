@@ -170,9 +170,48 @@ partial class Program
         }
         return awards;
     }
+    static void CheckPhysick(Event settlement,Dictionary<int,PARAM.Row> items)
+    {
+        int V(PARAM.Row r,string name)=>Convert.ToInt32(r[name].Value);
+        var receipts=new Dictionary<int,int>();
+        for(int t=1;t<=lastStage;t++)
+        {
+            int key=PhysickLot(t);
+            for(int i=0;i<(t==1?3:5);i++)
+            {
+                var r=items[key++];
+                int good=V(r,"lotItemId01"),claim=V(r,"getItemFlagId");
+                Check(claim>0 && receipts.TryAdd(claim,good) && V(r,"lotItemCategory01")==1 &&
+                    V(r,"lotItemNum01")==1 && V(r,"lotItemBasePoint01")==1000,"Physick bundle");
+                Check(items.Values.Any(x=>x.ID!=r.ID && V(x,"getItemFlagId")==claim &&
+                    V(x,"lotItemId01")==good && V(x,"lotItemCategory01")==1),"Native Physick receipt "+good);
+            }
+            Check(!items.ContainsKey(key),"Physick boundary");
+        }
+        Check(receipts.Values.Order().SequenceEqual(Enumerable.Range(11000,32).Prepend(250)) &&
+            physick[0].SequenceEqual(new[]{250,11002,11004}),"Flask and all base game tears");
+        for(int memory=0;memory<=lastStage;memory++)
+        for(int ash=0;ash<=lastStage;ash++)
+        {
+            var flags=new HashSet<int>{Top(1),milestoneBase};
+            for(int n=1;n<=memory;n++)flags.Add(Access(n+1,false));
+            for(int n=1;n<=ash;n++)flags.Add(Access(n+1,true));
+            var claimed=new HashSet<int>();
+            for(int visit=0;visit<2;visit++)
+            {
+                var awarded=new List<int>();
+                foreach(int id in Collect(settlement,flags).Where(x=>x>=PhysickLot(1)&&x<=PhysickLot(lastStage)))
+                    for(int k=id;items.TryGetValue(k,out var r);k++)
+                        if(claimed.Add(V(r,"getItemFlagId")))awarded.Add(V(r,"lotItemId01"));
+                Check(awarded.SequenceEqual(physick.Take(visit==0?memory:0).SelectMany(x=>x)),"Memory path Physick payout");
+            }
+        }
+        WriteLine("VERIFIED flask, 32 tears, 64 path combinations and repeat claims.");
+    }
     static void TestSettlement(EMEVD hubFile, Dictionary<int, PARAM.Row> items)
     {
         var e = hubFile.Events.Single(x => x.ID == settleRun);
+        CheckPhysick(e,items);
         var entry = hubFile.Events.Single(x => x.ID == enterHub);
         Check(!entry.Instructions.Any(i => i.Bank == 2003 && i.ID == 4 && Int(i.ArgData) == 2000), "Flasks at entry");
         var progress = new HashSet<int> { Top(0) };

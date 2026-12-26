@@ -305,7 +305,9 @@ partial class Program
                 {
                     bool ash=role==1;
                     var actor=role<0 ? npc : a.Parts.Enemies.Single(x=>x.EntityID==guide+role);
-                    var menu=ESD.Read(es.Files.Single(f=>f.Name.EndsWith("t"+actor.TalkID+".esd")).Bytes).StateGroups[2147483644];
+                    var dialogue=ESD.Read(es.Files.Single(f=>f.Name.EndsWith("t"+actor.TalkID+".esd")).Bytes);
+                    if(role>=0) CheckGuideGreeting(dialogue,ash);
+                    var menu=dialogue.StateGroups[2147483644];
                     int count=role<0?1:stageCount-1;
                     Check(menu[2].EntryCommands.Count==count+1 && menu[4].Conditions.Count==count+1
                         && menu[4].Conditions.Last().TargetState==7 && menu[7].Conditions[0].TargetState==24,"Guide leave");

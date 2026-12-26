@@ -34,6 +34,35 @@ partial class Program
             Give(FirstRuneLot(t));
         }
     }
+    // One bundle per Memory arena. Paired tears have separate IDs and can be mixed together.
+    static readonly int[][] physick = [
+        [250,11002,11004],                    // Flask, half HP and half FP
+        [11016,11017,11019,11006,11018],      // Situational effects and resistance
+        [11003,11005,11012,11001,11015],      // Second healing halves, load and mobility
+        [11021,11022,11023,11024,11000],      // Four offensive stats and maximum HP
+        [11028,11029,11030,11031,11014],      // Elements and charged attacks
+        [11027,11013,11026,11020,11009],      // Mohg counter, combos, stance break, recovery
+        [11007,11008,11010,11011,11025]       // Emergency healing, protection, stamina and free FP
+    ];
+    static int PhysickLot(int tier) => extra+300+tier*10;
+    static void PhysickRewards()
+    {
+        var rows=Tab("ItemLotParam_map");
+        for(int t=1;t<=lastStage;t++)
+        {
+            int key=PhysickLot(t);
+            foreach(int good in physick[t-1])
+            {
+                // Use the original item receipt on each recipient, including prior saves.
+                int receipt=good==250?60020:65000+(good-11000)*10;
+                Lot(key,good);
+                Set(rows.Rows.Single(r=>r.ID==key),"getItemFlagId",receipt);
+                key++;
+            }
+            SkipOff(Access(t+1,false),1);
+            Give(PhysickLot(t));
+        }
+    }
     static void Settlement()
     {
         FirstRuneLots();
@@ -81,6 +110,7 @@ partial class Program
             }
         }
         Label(18);
+        PhysickRewards();
         // Permanent unlocks also cover characters who cleared these arenas before 0.15.
         for (int t = 0; t < stageCount; t++)
         {

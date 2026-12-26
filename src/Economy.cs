@@ -89,6 +89,7 @@ partial class Program
         StoryClasses();
         DoomedWeapon();
         ShadowGoods();
+        FireGoods();
     }
     static int EnemyStats(Arena d, int t, int w, string unit, int seq, string budget)
     {

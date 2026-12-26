@@ -302,6 +302,7 @@ partial class Program
         ArcUnlock(s);
         SpiritBell(s);
         SpiritReset(s);
+        FireHeart(s);
         WriteMap(hub, a);
         WriteEvents(hub, s);
     }

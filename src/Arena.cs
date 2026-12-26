@@ -277,6 +277,7 @@ partial class Program
         WriteMap(d.Map, a);
         AttachCounter(s,d,false);
         if(t==0) AttachSpirit(s,d);
+        FireHeart(s,d);
         WriteEvents(d.Map, s);
     }
 }

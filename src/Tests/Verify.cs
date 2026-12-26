@@ -69,6 +69,8 @@ partial class Program
         var param = SFUtil.DecryptERRegulation(target + "regulation.bin");
         CheckDeathFade(param,false);
         CheckLevelCost(param);
+        CheckFireGoods(param);
+        CheckFireEvent(n);
         Check(Table("TutorialParam",param).Rows.All(r=>Convert.ToInt32(r["triggerType"].Value)==0 &&
             Convert.ToInt32(r["unlockEventFlagId"].Value)==FlagRegistry.Start("ui.tutorials")),"Base tutorial popups");
         var classes = Table("CharaInitParam", param).Rows.ToDictionary(x => x.ID);
@@ -99,6 +101,7 @@ partial class Program
             var a = MSBE.Read(target + mapPath(d.Map));
             var s = Built(d.Map);
             var zero = s.Events.Single(e => e.ID == 0);
+            CheckFireEvent(s,d);
             CheckColosseumMap(s,a,d);
             CheckAshSpawns(s,a,d);
             int stone=Stone(d), area=stone+2000;

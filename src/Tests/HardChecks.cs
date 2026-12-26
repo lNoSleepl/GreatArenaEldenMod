@@ -54,9 +54,12 @@ partial class Program
             CheckRuneTrials(root,archive,online,true);
             CheckDeathFade(archive,true);
             CheckLevelCost(archive);
+            CheckFireGoods(archive);
+            CheckFireEvent(h);
             if(online) { CheckShadowItems(archive); CheckShadowOwner(h,shadowHoldEvent); }
             VerifyStory(root,archive);
             var lots=Table("ItemLotParam_map",archive).Rows.ToDictionary(x=>x.ID);
+            CheckPhysick(settlement,lots);
             var goods=Table("EquipParamGoods",archive);
             int V(PARAM.Row r,string field)=>Convert.ToInt32(r[field].Value);
             var armor=Table("EquipParamProtector",archive);
@@ -109,6 +112,7 @@ partial class Program
             foreach(var (t,d) in Battles())
             {
                 var arena=EMEVD.Read(root+evPath(d.Map));
+                CheckFireEvent(arena,d);
                 if(online) CheckArrival(arena,MSBE.Read(root+mapPath(d.Map)),t,d,true);
                 CheckRelicEvents(arena,d.Base);
                 if(online) CheckShadowOwner(arena,d.Base+2492);

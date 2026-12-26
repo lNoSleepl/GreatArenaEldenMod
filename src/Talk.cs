@@ -112,6 +112,7 @@ partial class Program
         }
         m[2].EntryCommands.Add(leave);
         m[4].Conditions.Add(back);
+        if(role>=0) GuideGreeting(e,ash);
         if(role==-1) AddGreeting(e,heraldMet,heraldText,heraldLines.Length);
         if(role==-2) AddGreeting(e,strangerMet,strangerGreeting,1);
     }
@@ -222,7 +223,7 @@ partial class Program
         m[16].EntryCommands = [new ESD.CommandCall(1, 52, Number(3), Number(8185), Number(-1))];
         m[16].Conditions = [Go(24)];
     }
-    const string titleVersion = "Great Battle 0.36.1";
+    const string titleVersion = "Great Battle 0.37";
     static IEnumerable<(int key,string name)> BossNames(bool ru)
     {
         // Use the same wave keys as the solo and party health bars on both paths.
@@ -268,7 +269,11 @@ partial class Program
                         throw new Exception("Duplicate message " + key);
                     fm.Entries.Add(new FMG.Entry(fm, key, value));
                 }
-                if(id is 10 or 20 or 24) Add(shadowShard,ShadowText(id,ru));
+                if(id is 10 or 20 or 24)
+                {
+                    Add(shadowShard,ShadowText(id,ru));
+                    for(int t=1;t<=lastStage;t++) Add(FireItem(t),FireText(id,t,ru));
+                }
                 if(id==11) Add(dullBlade,Text("dullBlade",ru));
                 if(id==21) Add(dullBlade,Text("dullInfo",ru));
                 if(id==25) Add(dullBlade,Text("dullLore",ru));
@@ -288,6 +293,7 @@ partial class Program
                 }
                 RuneText(fm,id,ru);
                 if(id==32) Add(strangerName,Text("stranger",ru));
+                if(id==33) GuideText(ru,Add);
                 if(id==33) Add(strangerGreeting,Text("strangerGreeting",ru));
                 if(id==33) Add(retryText,Text("strangerRetry",ru));
                 if(id==33) Add(victoryText,Text("strangerVictory",ru));

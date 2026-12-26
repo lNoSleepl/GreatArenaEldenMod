@@ -47,6 +47,14 @@
     "start": 11100539,
     "count": 1
   },
+  "story.guide.memory": {
+    "start": 11100960,
+    "count": 8
+  },
+  "story.guide.ash": {
+    "start": 11100968,
+    "count": 8
+  },
   "story.duel": {
     "start": 11100670,
     "count": 4
